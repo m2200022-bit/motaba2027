@@ -1,0 +1,180 @@
+/* ══════════════════════════════════════════════════════════════════
+   theme.css — الهوية البصرية الموحّدة
+   نظام متابعة خطط إدارة الدعوة والإرشاد الديني
+   الهوية تُختار من «لوحة المدير ← الهوية البصرية» وتُحفظ في Firebase:
+   orgs/dawah/settings/theme  (ونسخة في localStorage لفتح سريع)
+   التعديل هنا على المظهر فقط: الألوان والخط والحواف.
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── الهويات الخمس ── */
+[data-theme="qatari"]  { --primary:#8A1538; --primary-dark:#5E0E26; --accent:#C9A227; --bg:#FAF6F2; --surface:#FFFFFF; --text:#2B1A1F; --muted:#7A6267; --soft:#F3E9EC; --font:'Cairo',sans-serif; }
+[data-theme="emerald"] { --primary:#0F5C4A; --primary-dark:#0A3F33; --accent:#B8913A; --bg:#F4F8F6; --surface:#FFFFFF; --text:#13261F; --muted:#5B6F67; --soft:#E3EFEA; --font:'Tajawal',sans-serif; }
+[data-theme="navy"]    { --primary:#1B3A6B; --primary-dark:#11264A; --accent:#1FA3A3; --bg:#F4F6FA; --surface:#FFFFFF; --text:#16213A; --muted:#5E6A80; --soft:#E4EAF4; --font:'IBM Plex Sans Arabic',sans-serif; }
+[data-theme="sand"]    { --primary:#7A4E2D; --primary-dark:#55361F; --accent:#2F6F6A; --bg:#FAF5EC; --surface:#FFFDF8; --text:#33251A; --muted:#7D6A58; --soft:#F1E6D3; --font:'Noto Kufi Arabic',sans-serif; }
+[data-theme="night"]   { --primary:#1E2733; --primary-dark:#141B24; --accent:#D4AF37; --bg:#10151C; --surface:#1A222D; --text:#ECE7DA; --muted:#9AA3AE; --soft:#232E3B; --font:'Almarai',sans-serif; }
+
+/* ── نمط الأشكال ── */
+[data-shape="soft"]   { --radius:14px; --radius-sm:8px; --radius-pill:20px; }
+[data-shape="formal"] { --radius:6px;  --radius-sm:4px; --radius-pill:4px; }
+[data-shape="sharp"]  { --radius:0;    --radius-sm:0;   --radius-pill:0; }
+
+/* ── ألوان الحالات: ثابتة في كل الهويات (منجز أخضر، جارٍ أصفر، متأخر/ملغى أحمر) ── */
+html[data-theme]{
+  --st-ok:#1E7A46;   --st-ok-bg:#E8F5EE;
+  --st-wip:#9A6A00;  --st-wip-bg:#FFF4DE;
+  --st-bad:#B3261E;  --st-bad-bg:#FDECEA;
+  --st-done:#1E7A46; --st-done-bg:#E8F5EE;
+  --st-late:#B3261E; --st-late-bg:#FDECEA;
+}
+
+/* ── ربط متغيرات النظام القديمة بالهوية (حتى تتبعها كل المكوّنات التي تستخدمها) ── */
+html[data-theme]{
+  --plane:var(--bg); --sunken:var(--soft);
+  --ink:var(--text); --ink2:color-mix(in srgb,var(--text) 78%,var(--muted));
+  --grid:color-mix(in srgb,var(--primary) 14%,var(--surface));
+  --axis:color-mix(in srgb,var(--primary) 22%,var(--surface));
+  --ring:color-mix(in srgb,var(--primary) 20%,transparent);
+  --brand:var(--primary); --brand2:var(--primary-dark); --brand-ink:var(--primary-dark);
+  --brand-soft:var(--soft); --brand-line:color-mix(in srgb,var(--primary) 16%,var(--surface));
+  --nav:var(--primary-dark); --nav2:var(--primary-dark); --nav-soft:var(--primary);
+  --grad:linear-gradient(135deg,var(--primary) 0%,var(--primary-dark) 100%);
+  --gold:var(--accent); --gold2:color-mix(in srgb,var(--accent) 80%,#000); --gold-ink:color-mix(in srgb,var(--accent) 60%,#000);
+  --gold-soft:color-mix(in srgb,var(--accent) 10%,var(--surface)); --gold-lt:color-mix(in srgb,var(--accent) 55%,#fff);
+  --gold-line:color-mix(in srgb,var(--accent) 35%,var(--surface));
+  --grad-gold:linear-gradient(135deg,color-mix(in srgb,var(--accent) 70%,#fff) 0%,var(--accent) 55%,color-mix(in srgb,var(--accent) 75%,#000) 100%);
+  --g-primary:var(--primary); --g-dark:var(--primary-dark); --g-light:var(--soft); --g-bg:var(--bg); --g-surface:var(--surface);
+  --g-border:color-mix(in srgb,var(--primary) 16%,var(--surface)); --g-gold:var(--accent); --g-text:var(--text);
+  --g-th:var(--primary); --g-th-ink:#fff; --g-hover:var(--soft);
+  --r:var(--radius);
+  --shadow:0 1px 2px color-mix(in srgb,var(--primary) 8%,transparent),0 4px 14px color-mix(in srgb,var(--primary) 7%,transparent);
+}
+
+@media screen{
+  /* الخط والخلفية */
+  html[data-theme] body{font-family:var(--font),'Lusail',system-ui,sans-serif!important;background:var(--bg)!important;color:var(--text)!important}
+  html[data-theme] button,html[data-theme] input,html[data-theme] select,html[data-theme] textarea{font-family:inherit}
+  html[data-theme] ::selection{background:color-mix(in srgb,var(--accent) 35%,transparent);color:var(--text)}
+
+  /* الشريط العلوي */
+  html[data-theme] .topbar{background:var(--surface)!important;color:var(--text)!important;
+    box-shadow:0 2px 10px color-mix(in srgb,var(--primary) 10%,transparent)!important}
+
+  html[data-theme] .topbar{border-bottom:0!important}
+  html[data-theme] .topbar::after{background:linear-gradient(90deg,var(--primary),var(--accent),var(--primary))!important}
+  /* القائمة الجانبية */
+  html[data-theme] .sidebar{background:linear-gradient(180deg,var(--primary) 0%,var(--primary-dark) 100%)!important}
+  html[data-theme] .navGroup{border-radius:var(--radius)!important;box-shadow:inset 0 2px 0 color-mix(in srgb,var(--accent) 60%,transparent)!important}
+  html[data-theme] .navGroup>h5{color:color-mix(in srgb,var(--accent) 70%,#fff)!important}
+  html[data-theme] .tab{border-radius:var(--radius-sm)!important}
+  html[data-theme] .tab.on{background:var(--soft)!important;color:var(--primary-dark)!important;
+    box-shadow:inset -4px 0 0 var(--accent),0 4px 12px rgba(0,0,0,.18)!important}
+  html[data-theme] .tab.on .tabIc{background:var(--primary)!important;color:#fff!important}
+
+  /* الأزرار */
+  html[data-theme] .btn{border-radius:var(--radius-sm)!important}
+  html[data-theme] .btn-p,html[data-theme] .tkAct .tkOpen,html[data-theme] #loginForm button[type=submit]{
+    background:var(--primary)!important;border-color:var(--primary)!important;color:#fff!important}
+  html[data-theme] .btn-p:hover:not(:disabled),html[data-theme] .tkAct .tkOpen:hover{background:var(--primary-dark)!important;border-color:var(--primary-dark)!important}
+  html[data-theme] .rowbtn,html[data-theme] .pgEd{border-radius:var(--radius-sm)!important}
+  html[data-theme] .pgEd{color:var(--primary)!important}
+  html[data-theme] .pgEd:hover{background:var(--soft)!important}
+  html[data-theme] .tkSeg{border-radius:var(--radius-sm)!important}
+  html[data-theme] .tkSeg .btn.on,html[data-theme] .tkPager .pg button.on{background:var(--primary)!important;color:#fff!important}
+
+  /* البطاقات */
+  html[data-theme] .card,html[data-theme] .kpi,html[data-theme] .tkC,html[data-theme] .tkStat,html[data-theme] .annStat,
+  html[data-theme] .revCard,html[data-theme] .pgTool,html[data-theme] .tkBar{border-radius:var(--radius)!important;background-color:var(--surface)}
+  html[data-theme] .card{background:var(--surface)!important}
+  html[data-theme] .kpi .ki{background:var(--soft)!important;color:var(--primary)!important;border-radius:var(--radius-sm)!important}
+  html[data-theme] .kpi.gold .ki{background:color-mix(in srgb,var(--accent) 14%,var(--surface))!important;color:color-mix(in srgb,var(--accent) 80%,#000)!important}
+  html[data-theme] .tkStat.c-all{background:var(--soft)!important;color:var(--primary)!important}
+  html[data-theme] .tkStat.c-all .ico{background:color-mix(in srgb,var(--primary) 14%,var(--surface))!important}
+  html[data-theme] .pgHero,html[data-theme] .pgHero.hGreen{background:linear-gradient(135deg,var(--primary-dark) 0%,var(--primary) 100%)!important;border-radius:var(--radius)!important}
+  html[data-theme] .pgHero .bc b{color:color-mix(in srgb,var(--accent) 70%,#fff)!important}
+  html[data-theme] .pgHero .heroNote{border-inline-start-color:var(--accent)!important}
+  html[data-theme] .pgHero .mBtn.on,html[data-theme] .pgHero.hGreen .mBtn.on{color:var(--primary-dark)!important}
+  html[data-theme] .selBar{background:var(--soft)!important;border-color:color-mix(in srgb,var(--primary) 22%,var(--surface))!important;border-radius:var(--radius)!important}
+  html[data-theme] .selBar .selN{color:var(--primary-dark)!important}
+  html[data-theme] .selBar .selN .ic{background:var(--primary)!important}
+  html[data-theme] .tkProg i{background:var(--primary)}
+  html[data-theme] .tkMore summary,html[data-theme] .tkMore .mn{border-radius:var(--radius-sm)!important}
+
+  /* الجداول: رأس الجدول بلون الهوية */
+  html[data-theme] .gridT thead th,html[data-theme] .pgTbl .gridT thead th,html[data-theme] .miniTbl thead th,html[data-theme] .miniTbl th{
+    background:var(--primary)!important;color:#fff!important;border-color:color-mix(in srgb,var(--primary-dark) 60%,var(--primary))!important}
+  html[data-theme] .gridT thead th input[type=checkbox]{accent-color:var(--accent)}
+  html[data-theme] .pgTbl,html[data-theme] .tw{border-radius:var(--radius)!important}
+  html[data-theme] .gridT tbody tr:hover td{background:color-mix(in srgb,var(--soft) 70%,var(--surface))!important}
+
+  /* الحقول */
+  html[data-theme] input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),html[data-theme] select,html[data-theme] textarea{border-radius:var(--radius-sm)!important}
+  html[data-theme] input:focus,html[data-theme] select:focus,html[data-theme] textarea:focus{border-color:var(--primary)!important;
+    box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 18%,transparent)!important}
+  html[data-theme] input[type=checkbox],html[data-theme] input[type=radio]{accent-color:var(--primary)}
+
+  /* النوافذ المنبثقة */
+  html[data-theme] .drawer,html[data-theme] .modal{background:var(--surface)!important;color:var(--text)}
+  html[data-theme] .drawer .dhead,html[data-theme] .modal .dhead{border-bottom:3px solid var(--primary)!important}
+  html[data-theme] .drawer .dhead h2,html[data-theme] .modal .dhead h2{color:var(--primary-dark)!important}
+  html[data-theme] .modal,html[data-theme] .loginCard{border-radius:var(--radius)!important}
+  html[data-theme] .sec>h3{color:var(--primary-dark)}
+
+  /* الشارات */
+  html[data-theme] .badge,html[data-theme] .chip,html[data-theme] .tkPill,html[data-theme] .wfPill{border-radius:var(--radius-pill)!important}
+  html[data-theme] .chip{border-color:color-mix(in srgb,var(--primary) 25%,var(--surface))!important;color:var(--primary-dark)}
+
+  /* صفحة الدخول */
+  html[data-theme] #login{background:linear-gradient(135deg,var(--primary) 0%,var(--primary-dark) 100%)!important}
+  html[data-theme] .loginCard{background:var(--surface)!important;border-top:4px solid var(--accent)!important}
+  html[data-theme] .loginCard h1{color:var(--primary-dark)!important}
+
+  /* الإنفوجرافيك والإحصائيات */
+  html[data-theme] .igBar{border-bottom-color:var(--primary)!important}
+  html[data-theme] .igHd{background:linear-gradient(135deg,var(--primary) 0%,var(--primary-dark) 60%,color-mix(in srgb,var(--accent) 60%,var(--primary-dark)) 100%)!important}
+  html[data-theme] .igK::before,html[data-theme] .igBr .f,html[data-theme] .igCols .c i,html[data-theme] .igIns li::before{background:var(--primary)!important}
+  html[data-theme] .igK .n,html[data-theme] .igMini b,html[data-theme] .igC h3{color:var(--primary-dark)!important}
+  html[data-theme] .igC h3::before{background:linear-gradient(var(--primary),var(--accent))!important}
+  html[data-theme] .igTags span{background:var(--soft)!important;border-color:color-mix(in srgb,var(--primary) 20%,var(--surface))!important;color:var(--primary-dark)!important}
+  html[data-theme] .btn.icoB.btn-p{background:var(--primary)!important;border-color:var(--primary)!important}
+  html[data-theme] .sidebar{border-top-color:var(--accent)!important}
+
+  /* ردود الجهات */
+  html[data-theme] .repCard{border-radius:var(--radius-sm)!important;border-inline-start-color:var(--accent)!important;background:var(--surface)!important}
+  html[data-theme] .repCard.on{border-inline-start-color:var(--st-ok)!important}
+
+  /* الهوية الليلية: نص فاتح على أسطح داكنة */
+  html[data-theme="night"] .topbar,html[data-theme="night"] .card,html[data-theme="night"] .kpi,html[data-theme="night"] .tkC,
+  html[data-theme="night"] .drawer,html[data-theme="night"] .modal{color:var(--text)!important}
+  html[data-theme="night"] .gridT td,html[data-theme="night"] .miniTbl td{color:var(--text)}
+  html[data-theme="night"] .tab.on{background:var(--accent)!important;color:#141B24!important}
+  html[data-theme="night"] .btn-p,html[data-theme="night"] .tkAct .tkOpen,html[data-theme="night"] #loginForm button[type=submit],
+  html[data-theme="night"] .tkSeg .btn.on,html[data-theme="night"] .tkPager .pg button.on{background:var(--accent)!important;border-color:var(--accent)!important;color:#141B24!important}
+  html[data-theme="night"] .tkStat.c-all{color:var(--accent)!important}
+  html[data-theme="night"] .kpi .ki,html[data-theme="night"] .kpi.gold .ki{background:var(--soft)!important;color:var(--accent)!important}
+  html[data-theme="night"] .pgEd{color:var(--accent)!important}
+  html[data-theme="night"] .pgHero{border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+  html[data-theme="night"] .gridT thead th,html[data-theme="night"] .miniTbl th{background:var(--soft)!important;color:var(--accent)!important}
+  html[data-theme="night"] .drawer .dhead h2,html[data-theme="night"] .modal .dhead h2,html[data-theme="night"] .sec>h3,
+  html[data-theme="night"] .loginCard h1{color:var(--accent)!important}
+  html[data-theme="night"] .chip{color:var(--text)}
+}
+
+/* ── الطباعة وملفات PDF: الخلفية بيضاء دائماً، والهوية للترويسة والعناوين والخط فقط ── */
+@media print{
+  html[data-theme],html[data-theme] body{background:#fff!important;color:#000!important}
+  html[data-theme] body,html[data-theme] #printArea,html[data-theme] #printArea *{font-family:var(--font),'Sakkal Majalla',serif!important}
+  html[data-theme] #printArea{background:#fff!important;color:#000!important}
+  html[data-theme] #printArea h1,html[data-theme] #printArea h2,html[data-theme] #printArea h3,
+  html[data-theme] #printArea .pzHead h1,html[data-theme] #printArea .pzHead h2{color:var(--primary)!important}
+  html[data-theme="night"] #printArea h1,html[data-theme="night"] #printArea h2,html[data-theme="night"] #printArea h3{color:#1E2733!important}
+  /* رؤوس جداول التقارير تبقى بتصميمها المعتمد، ويأخذ لونها من الهوية */
+  html[data-theme] #printArea .pz th{color:var(--primary-dark)!important}
+  html[data-theme] #printArea .cmT th,html[data-theme] #printArea .rpT th{background:var(--primary)!important;border-color:var(--primary-dark)!important;color:#fff!important}
+  html[data-theme] #printArea .pz h2.psec{background:var(--primary)!important;color:#fff!important}
+  html[data-theme] #printArea .pz h3.ptbl{color:var(--primary-dark)!important}
+  html[data-theme="night"] #printArea .pz th,html[data-theme="night"] #printArea .pz h3.ptbl{color:#141B24!important}
+  html[data-theme="night"] #printArea .pz h2.psec,html[data-theme="night"] #printArea .cmT th,html[data-theme="night"] #printArea .rpT th{background:#1E2733!important}
+  html[data-theme] #printArea td{color:#000}
+  html[data-theme] #printArea .pzHead{border-color:var(--primary)!important}
+  html[data-theme] #printArea .pz .cmT th,html[data-theme] #printArea .pz .rpT th{color:#fff!important}
+}
