@@ -587,6 +587,90 @@ textarea{resize:vertical;min-height:64px;line-height:1.65}
 .annStat .m{margin-top:8px}
 /* لوحة القيادة */
 .drawer.wide{width:min(1200px,100%)}
+/* ── الصفحات بالتصميم المدمج الجديد ── */
+.pgNew>.crumb,.pgNew>.pageHead{display:none!important}
+.pgHero{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px 22px;border-radius:14px;color:#fff;margin:0 0 12px;
+  background:linear-gradient(135deg,#123446 0%,#1c4a5e 60%,#245a6c 100%);box-shadow:0 2px 10px rgba(16,40,52,.12)}
+.pgHero.hGreen{background:linear-gradient(135deg,#0b4733 0%,#0f5c42 60%,#1a6b4f 100%)}
+.pgHero h2{margin:0;font-size:22px;font-weight:800;color:#fff;border:0;padding:0}
+.pgHero .bc{font-size:12.5px;opacity:.85;margin-top:3px}.pgHero .bc span{opacity:.6;margin:0 4px}.pgHero .bc b{color:#f1d99a}
+.pgHero .heroNote{font-size:13px;opacity:.85;border-inline-start:3px solid #c9a24a;padding-inline-start:10px}
+.pgHero .monthBar{display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0;background:none;border:0}
+.pgHero .mBtn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;padding:5px 10px;font-size:12.5px;border-radius:8px;min-height:0}
+.pgHero .mBtn.on{background:#fff;color:#123446;font-weight:800;border-color:#fff}
+.pgHero.hGreen .mBtn.on{color:#0b4733}
+.pgHero .mBtn.lockd{opacity:.65}.pgHero .mBtn .dot{background:#f1d99a}
+.kpiRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 12px}
+.kpi{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:12px 16px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.kpi .n{font-size:24px;font-weight:800;line-height:1.1;color:var(--ink)}.kpi .l{font-size:13px;color:var(--muted);margin-top:2px;font-weight:600}
+.kpi .ki{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;flex:none;background:#e6f2ec;color:#0f6b4a}
+.kpi .ki .ic{width:24px;height:24px}.kpi.gold .ki{background:#f8efd9;color:#a8781c}
+.pgTool{padding:12px 14px!important;margin-bottom:12px}
+.tlRow{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.tlRow .btn{padding:8px 12px;font-size:13px}
+.tlRow .f{display:flex;flex-direction:column;gap:3px;margin:0;flex:1 1 150px;max-width:230px}
+.tlRow .f label{font-size:12px;color:var(--muted)}
+.tlRow .f select{padding:7px 10px}
+.tlSp{flex:1}
+.tlSearch{position:relative;flex:0 1 360px;min-width:220px}
+.tlSearch .ic{position:absolute;inset-inline-start:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted)}
+.tlSearch input{padding-inline-start:34px!important;width:100%}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.tlFil{margin-top:10px;padding-top:10px;border-top:1px solid var(--ring)}
+.tlMore{margin-top:8px;align-items:center}.tlMore .btn{font-size:12px;padding:5px 9px}
+.tlSm{align-self:flex-end}
+.pgTbl{margin-bottom:0}
+.pgTbl .gridT thead th{background:#eef6f1!important;color:#21483a!important;font-weight:700;font-size:12.5px;padding:8px 8px;border-bottom:1px solid #d5e7dc}
+.pgTbl .gridT td{padding:7px 8px;font-size:13px}
+#vSchools .pgTbl .gridT td{white-space:nowrap;line-height:1.45}
+#vSchools .pgTbl .gridT td:nth-child(3),#vSchools .pgTbl .gridT td:nth-child(9),#vSchools .pgTbl .gridT td:nth-child(13){white-space:normal;min-width:120px}
+#vSchools .pgTbl .gridT td:nth-child(13){font-size:12px;max-width:190px}
+#vSchools .pgTbl .gridT td .schMv{font-size:10.5px}
+.repCard .repTop{padding:6px 10px!important;min-height:0!important}
+.repCard .repDate input{height:30px!important;min-height:0!important}
+.repCard .repChk input{width:18px;height:18px}
+.pgTbl .gridT tbody tr:hover td{background:#f7fbf8}
+.stickyH{max-height:72vh;overflow:auto}.stickyH thead th{position:sticky;top:0;z-index:2}
+.pgEd{width:32px;height:30px;display:inline-grid;place-items:center;border:1px solid var(--ring);border-radius:8px;background:var(--surface);cursor:pointer;color:#1d5a44}
+.pgEd:hover{background:#eef6f1}.pgEd .ic{width:16px;height:16px}
+.wfPill{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;background:#eef0f2;color:#5b6570}
+.wfPill i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.wfPill.w-approved{background:#e1f3e8;color:#0b6b47}.wfPill.w-pending{background:#e5effb;color:#2563a8}
+.wfPill.w-returned{background:#fde8e6;color:#c0392b}.wfPill.w-draft{background:#f1f2f4;color:#5b6570}
+.selBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0;padding:10px 14px;border:1px solid #cfe5d8;border-radius:12px;background:#f2f9f5}
+.selBar .selN{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:#0b5e43;margin-inline-end:auto}
+.selBar .selN .ic{width:20px;height:20px;background:#0b6b47;color:#fff;border-radius:50%;padding:3px}
+.selBar .btn{padding:7px 12px;font-size:13px;background:#fff}
+.selBar .selGrp{display:inline-flex;gap:4px;align-items:center}
+.selBar select{padding:6px 8px;border-radius:8px;border:1px solid var(--ring);font-size:12.5px}
+.btn-del{color:#c0392b!important;border-color:#f1c4bf!important;background:#fff5f4!important}
+.dash{color:#a7adb4}
+html.dark .kpi{background:#17201c}html.dark .pgTbl .gridT thead th{background:#1d2a24!important;color:#cfe3d7!important}
+html.dark .selBar{background:#17221d;border-color:#2c4136}html.dark .selBar .btn{background:#1a2420}
+@media(max-width:1000px){.kpiRow{grid-template-columns:repeat(2,1fr)}.tlRow .f{max-width:none}}
+@media(max-width:560px){.kpiRow{grid-template-columns:1fr 1fr}.kpi{padding:10px}.kpi .n{font-size:19px}.pgHero{padding:12px 14px}.pgHero h2{font-size:18px}}
+/* ردود الجهات: بطاقات رسمية */
+.repWrap{display:flex;flex-direction:column;gap:8px}
+.repCard{border:1px solid #d9e8df!important;border-inline-start:4px solid #d9b45a!important;border-radius:10px!important;background:#fff;padding:0!important;overflow:hidden;margin:0!important}
+.repCard.on{border-inline-start-color:#1f9d5c!important;border-color:#bfe0cc!important}
+.repCard .repTop{display:flex;align-items:center;gap:10px;padding:9px 12px;flex-wrap:wrap}
+.repCard .repChk{flex:1 1 200px;display:flex;align-items:center;gap:8px;margin:0;cursor:pointer}
+.repCard .repChk b{font-size:14.5px}
+.repCard .repDate{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ring);border-radius:8px;padding:2px 8px;background:#fff}
+.repCard .repDate .ic{width:16px;height:16px;color:#5f6b66}
+.repCard .repDate input{border:0!important;padding:4px 0!important;width:130px;background:transparent;box-shadow:none!important}
+.repCard .badge{border-radius:999px;font-size:12px}
+.repCard .badge.b-done{background:#e1f3e8;color:#0b6b47}
+.repCard .repTg{border:0;background:none;cursor:pointer;width:28px;height:28px;border-radius:6px;display:grid;place-items:center;color:#46524d;transition:transform .2s}
+.repCard .repTg:hover{background:#f0f4f2}
+.repCard.open .repTg{transform:rotate(90deg)}
+.repCard .repBody{display:none;padding:0 12px 10px}
+.repCard.open .repBody{display:block}
+.repCard textarea{width:100%;min-height:64px;margin:0}
+.repCard .repBy{font-size:12px;color:#6b7570;margin-top:6px}
+.repNote{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#5f6b66}
+html.dark .repCard,html.dark .repCard .repDate{background:#17201c}
+.alX{border:0;background:none;cursor:pointer;font-size:20px;line-height:1;color:inherit;opacity:.6;padding:0 4px}.alX:hover{opacity:1}
 /* ── المهام والمتابعات: الشكل المعتمد ── */
 .tkStats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:0 0 14px}
 .tkStat{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 20px;border-radius:14px;border:1px solid var(--ring);background:var(--surface);cursor:pointer;text-align:start;font:inherit;color:inherit;transition:box-shadow .2s,transform .2s}
@@ -1719,7 +1803,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
     <div class="gsBox"><svg class="ic"><use href="#i-search"/></svg>
       <input type="search" id="gsQ" placeholder="بحث شامل: رقم مذكرة أو مهمة، مدرسة، داعية، فعالية…" autocomplete="off" aria-label="بحث شامل في كل الصفحات"></div>
     <div class="gsRes" id="gsRes" hidden></div>
-    <button class="gsTools" id="gsTools" type="button" title="أدوات: وضع الميدان، التقارير الدورية، سلة المحذوفات، النسخ الاحتياطي" aria-label="الأدوات"><svg class="ic"><use href="#i-sparkle"/></svg>أدوات</button>
+    <button class="gsTools" id="gsTools" type="button" title="أدوات: التقارير الدورية، سلة المحذوفات، النسخ الاحتياطي" aria-label="الأدوات"><svg class="ic"><use href="#i-sparkle"/></svg>أدوات</button>
     <div class="gsMenu" id="gsMenu" hidden role="menu"></div>
   </div>
   <div class="who">
@@ -1752,7 +1836,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <button class="tab" data-view="dir"><span class="tabIc"><svg class="ic"><use href="#i-phone"/></svg></span>الدليل والمراسلات</button>
     </div>
   </div>
-  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.11.29 — v7</div></div>
+  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.11.29 — v8</div></div>
 </nav>
 
 <div class="vtabs" id="vtabs" hidden><div class="vtList" id="vtList" role="tablist" aria-label="الصفحات المفتوحة"></div>
@@ -1910,35 +1994,39 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
 </main>
 
-<main class="wrap view" id="vDir" hidden>
+<main class="wrap view pgNew" id="vDir" hidden>
   <div class="crumb" id="crumb_dir"></div>
   <h1 class="pageHead" id="head_dir"></h1>
-  <section class="card" style="margin-bottom:var(--s3)">
-    <h2>سجل الأرقام <span class="note">أرقام التحويل والجوال والبريد لموظفي الإدارة</span></h2>
-    <div class="in"><div class="annStats" id="d_stats"></div></div>
+  <div class="pgHero hGreen"><div class="ht"><h2>دليل الأرقام والمراسلات</h2>
+    <div class="bc">الرئيسية <span>‹</span> مكتب الإدارة <span>‹</span> دليل الأرقام والمراسلات</div></div>
+    <div class="heroNote">أرقام التحويل والجوال والبريد لموظفي الإدارة</div></div>
+  <section class="kpiRow" id="d_stats"></section>
+  <section class="card pgTool">
+    <div class="tlRow">
+      <div class="tlSearch" style="flex:1 1 280px"><svg class="ic"><use href="#i-search"/></svg><label for="d_q" class="sr">بحث</label>
+        <input type="text" id="d_q" placeholder="ابحث باسم الموظف أو رقم الخط أو الجوال أو البريد الإلكتروني…"></div>
+      <div class="f"><label for="d_fUnit" class="sr">الإدارة</label><select id="d_fUnit" title="الإدارة"></select></div>
+      <div class="f" id="d_fDeptWrap"><label for="d_fDept" class="sr">القسم</label><select id="d_fDept" title="القسم"></select></div>
+      <button class="btn btn-p" id="d_add"><svg class="ic"><use href="#i-plus"/></svg>إضافة</button>
+    </div>
+    <div class="tlRow tlMore">
+      <button class="btn" id="d_clear"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>مسح الفلاتر</button>
+      <button class="btn" id="d_exp" title="تصدير الأرقام المعروضة إلى ملف Excel"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg>تصدير</button>
+      <button class="btn" id="d_mail" title="مراسلة المحدَّد بالبريد الإلكتروني"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-11 11M22 2l-7 20-4-9-9-4 20-7z"/></svg>إرسال</button>
+      <button class="btn" id="d_report" title="تقرير الدليل — طباعة / PDF"><svg class="ic"><use href="#i-print"/></svg>طباعة</button>
+      <button class="btn" id="d_seed" title="يضيف أرقام التهيئة الناقصة فقط"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>استعادة أرقام التهيئة</button>
+      <button class="btn" id="d_imp"><svg class="ic"><use href="#i-up"/></svg>استيراد من ملف</button>
+      <span class="tlSp"></span><span class="chip" id="d_cnt">—</span>
+    </div>
   </section>
-  <section class="card filters">
-    <div class="f" style="flex:1 1 220px"><label for="d_q">بحث</label>
-      <input type="text" id="d_q" placeholder="الاسم أو الخط أو الجوال أو البريد…"></div>
-    <div class="f" style="min-width:200px"><label for="d_fUnit">الإدارة</label>
-      <select id="d_fUnit"></select></div>
-    <div class="f" id="d_fDeptWrap" style="min-width:200px"><label for="d_fDept">القسم</label>
-      <select id="d_fDept"></select></div>
-    <button class="btn" id="d_clear"><svg class="ic"><use href="#i-close"/></svg>مسح التصفية</button>
-    <button class="btn" id="d_imp"><svg class="ic"><use href="#i-up"/></svg>استيراد من ملف</button>
-    <button class="btn" id="d_mail"><svg class="ic"><use href="#i-mail"/></svg>مراسلة المحدَّد</button>
-    <button class="btn btn-p" id="d_report"><svg class="ic"><use href="#i-print"/></svg>تقرير الدليل</button>
-    <button class="btn" id="d_seed" title="يضيف أرقام التهيئة الناقصة فقط">استعادة أرقام التهيئة</button>
-    <button class="btn btn-p" id="d_add"><svg class="ic"><use href="#i-plus"/></svg>إضافة رقم</button>
-    <span class="chip" id="d_cnt">—</span>
-  </section>
-  <section class="card tw"><table class="gridT"><thead><tr>
-    <th style="width:42px"><input type="checkbox" id="d_all" aria-label="تحديد الكل"></th>
-    <th style="width:54px">م</th><th style="width:220px">اسم الموظف</th>
-    <th style="width:100px">الخط</th><th style="width:130px">الجوال</th>
-    <th style="width:220px">البريد الإلكتروني</th><th style="width:180px">الصفة</th>
-    <th style="width:200px">الإدارة</th><th style="width:220px">القسم</th><th style="width:96px"></th>
+  <section class="card tw pgTbl stickyH"><table class="gridT"><thead><tr>
+    <th style="width:38px"><input type="checkbox" id="d_all" aria-label="تحديد الكل"></th>
+    <th style="width:46px">م</th><th style="width:210px">اسم الموظف</th>
+    <th style="width:80px">الخط</th><th style="width:120px">الجوال</th>
+    <th style="width:220px">البريد الإلكتروني</th><th style="width:160px">الصفة</th>
+    <th style="width:180px">الإدارة</th><th style="width:200px">القسم</th><th style="width:56px">إجراء</th>
   </tr></thead><tbody id="d_tbody"></tbody></table></section>
+  <div class="tkPager" id="d_pager"></div>
 </main>
 
 <main class="wrap view" id="vTasks" hidden>
@@ -2045,68 +2133,72 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </tr></thead><tbody id="a_tbody"></tbody></table></section>
 </main>
 
-<main class="wrap view" id="vSchools" hidden>
+<main class="wrap view pgNew" id="vSchools" hidden>
   <div class="crumb" id="crumb_schools"></div>
   <h1 class="pageHead" id="head_schools"></h1>
+  <div class="pgHero hPetrol"><div class="ht"><h2>فعاليات المدارس</h2>
+    <div class="bc">الرئيسية <span>‹</span> فعاليات المدارس <span>·</span> <b id="h_monName">—</b></div></div>
+    <div class="monthBar" id="h_months" role="tablist" aria-label="شهور السنة"></div></div>
   <div id="h_lock"></div>
-  <section class="card" style="margin-bottom:var(--s3)">
-    <h2>فعاليات <span id="h_monName">—</span> <span class="note">اختر الشهر ثم سجّل فعاليات المدارس</span></h2>
-    <div class="in">
-      <div class="monthBar" id="h_months" role="tablist" aria-label="شهور السنة"></div>
-      <div class="annStats" id="h_stats" style="margin-top:var(--s3)"></div>
+  <section class="kpiRow" id="h_stats"></section>
+  <section class="card pgTool">
+    <div class="tlRow">
+      <button class="btn btn-p" id="h_add"><svg class="ic"><use href="#i-plus"/></svg>إضافة فعالية</button>
+      <button class="btn" id="h_ig" title="إحصائيات وإنفوجرافيك شامل لكل المدخلات حسب الفترة التي تختارها — للعرض والطباعة PDF"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>إحصائيات</button>
+      <button class="btn" id="h_exp" title="تصدير الفعاليات المعروضة إلى ملف Excel"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg>تصدير</button>
+      <button class="btn" id="h_report" title="تقرير الفعاليات المدرسية — طباعة / PDF"><svg class="ic"><use href="#i-print"/></svg>طباعة</button>
+      <span class="tlSp"></span>
+      <div class="tlSearch"><svg class="ic"><use href="#i-search"/></svg><label for="h_q" class="sr">بحث</label>
+        <input type="text" id="h_q" placeholder="ابحث بالمدرسة أو الموضوع أو المقدِّم…"></div>
+    </div>
+    <div class="tlRow tlFil">
+      <div class="f"><label for="h_fYear">السنة</label><select id="h_fYear"></select></div>
+      <div class="f" id="h_fDeptWrap"><label for="h_fDept">القسم</label><select id="h_fDept"></select></div>
+      <div class="f"><label for="h_fDom">الميدان</label><select id="h_fDom">
+        <option value="">كل الميادين</option><option value="بنين">بنين</option><option value="بنات">بنات</option></select></div>
+      <div class="f"><label for="h_fWeek">الأسبوع</label><select id="h_fWeek">
+        <option value="">كل الأسابيع</option><option value="1">الأسبوع الأول</option>
+        <option value="2">الأسبوع الثاني</option><option value="3">الأسبوع الثالث</option>
+        <option value="4">الأسبوع الرابع</option></select></div>
+      <div class="f"><label for="h_fSt">الحالة</label><select id="h_fSt">
+        <option value="">كل الحالات</option><option value="draft">مسودة</option>
+        <option value="pending">تحت الاعتماد</option><option value="returned">يجب مراجعتها</option>
+        <option value="approved">معتمدة</option></select></div>
+      <button class="btn tlSm" id="h_clear" title="مسح التصفية"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>مسح</button>
+    </div>
+    <div class="tlRow tlMore">
+      <button class="btn" id="h_imp"><svg class="ic"><use href="#i-up"/></svg>استيراد من ملف</button>
+      <button class="btn" id="h_paste"><svg class="ic"><use href="#i-edit"/></svg>نسخ ولصق</button>
+      <button class="btn" id="h_undoImp" hidden><svg class="ic"><use href="#i-trash"/></svg>تراجع عن استيراد اليوم</button>
+      <button class="btn icoRep" id="h_repDate" title="طباعة تقرير حسب فترة أو تاريخ معيّن" aria-label="طباعة تقرير حسب فترة أو تاريخ معيّن"><svg class="ic"><use href="#i-print"/></svg><svg class="ic"><use href="#i-cal"/></svg> تقرير بفترة</button>
+      <button class="btn" id="h_lvls" title="إضافة مرحلة دراسية أو تعديلها"><svg class="ic"><use href="#i-cog"/></svg>المراحل</button>
+      <button class="btn btn-d" id="h_del"><svg class="ic"><use href="#i-trash"/></svg>حذف المعروض</button>
+      <span class="tlSp"></span><span class="chip" id="h_cnt">—</span>
     </div>
   </section>
-  <section class="card filters">
-    <div class="f" style="flex:1 1 200px"><label for="h_q">بحث</label>
-      <input type="text" id="h_q" placeholder="المدرسة أو الموضوع أو المقدِّم…"></div>
-    <div class="f" style="min-width:110px"><label for="h_fYear">السنة</label>
-      <select id="h_fYear"></select></div>
-    <div class="f" id="h_fDeptWrap" style="min-width:200px"><label for="h_fDept">القسم</label>
-      <select id="h_fDept"></select></div>
-    <div class="f" style="min-width:140px"><label for="h_fDom">الميدان</label><select id="h_fDom">
-      <option value="">الميدانان</option><option value="بنين">بنين</option><option value="بنات">بنات</option></select></div>
-    <div class="f" style="min-width:150px"><label for="h_fWeek">الأسبوع</label><select id="h_fWeek">
-      <option value="">كل الأسابيع</option><option value="1">الأسبوع الأول</option>
-      <option value="2">الأسبوع الثاني</option><option value="3">الأسبوع الثالث</option>
-      <option value="4">الأسبوع الرابع</option></select></div>
-    <div class="f" style="min-width:165px"><label for="h_fSt">الحالة</label><select id="h_fSt">
-      <option value="">كل الحالات</option><option value="draft">مسودة</option>
-      <option value="pending">تحت الاعتماد</option><option value="returned">يجب مراجعتها</option>
-      <option value="approved">معتمدة</option></select></div>
-    <button class="btn" id="h_clear"><svg class="ic"><use href="#i-close"/></svg>مسح التصفية</button>
-    <button class="btn" id="h_imp"><svg class="ic"><use href="#i-up"/></svg>استيراد من ملف</button>
-    <button class="btn" id="h_paste"><svg class="ic"><use href="#i-edit"/></svg>نسخ ولصق</button>
-    <button class="btn" id="h_undoImp" hidden><svg class="ic"><use href="#i-trash"/></svg>تراجع عن استيراد اليوم</button>
-    <button class="btn btn-p" id="h_report"><svg class="ic"><use href="#i-print"/></svg>تقرير الفعاليات المدرسية</button>
-    <button class="btn" id="h_ig" title="إنفوجرافيك شامل لكل المدخلات حسب الفترة التي تختارها — للعرض والطباعة PDF"><svg class="ic"><use href="#i-chart"/></svg>إنفوجرافيك</button>
-    <button class="btn icoRep" id="h_repDate" title="طباعة تقرير حسب فترة أو تاريخ معيّن" aria-label="طباعة تقرير حسب فترة أو تاريخ معيّن"><svg class="ic"><use href="#i-print"/></svg><svg class="ic"><use href="#i-cal"/></svg></button>
-    <button class="btn btn-p" id="h_add"><svg class="ic"><use href="#i-plus"/></svg>إضافة فعالية مدرسية</button>
-    <button class="btn" id="h_lvls" title="إضافة مرحلة دراسية أو تعديلها"><svg class="ic"><use href="#i-cog"/></svg>المراحل</button>
-    <button class="btn btn-d" id="h_del"><svg class="ic"><use href="#i-trash"/></svg>حذف المعروض</button>
-    <span class="chip" id="h_cnt">—</span>
-  </section>
-  <div class="schBar" id="h_bar" hidden>
-    <span class="schSel" id="h_selN">—</span><span style="flex:1"></span>
-    <select id="h_deptTo" class="chMode" style="min-width:200px;padding:7px 10px;border-radius:8px;border:1px solid var(--ring)" aria-label="القسم الجديد" hidden></select>
-    <button class="btn" id="h_moveDept" hidden title="نقل الفعاليات المحدَّدة إلى القسم المختار"><svg class="ic"><use href="#i-edit"/></svg>تعديل القسم للمحدَّد</button>
-    <select id="h_weekTo" class="chMode" style="min-width:150px;padding:7px 10px;border-radius:8px;border:1px solid var(--ring)" aria-label="الأسبوع الجديد" hidden>
-      <option value="">— الأسبوع الجديد —</option><option value="1">الأسبوع الأول</option><option value="2">الأسبوع الثاني</option><option value="3">الأسبوع الثالث</option><option value="4">الأسبوع الرابع</option></select>
-    <button class="btn" id="h_moveWeek" hidden title="نقل الفعاليات المحدَّدة إلى الأسبوع المختار (يُعدَّل تاريخها إلى أول يوم فيه إن كان خارجه)"><svg class="ic"><use href="#i-cal"/></svg>تعديل الأسبوع للمحدَّد</button>
-    <button class="btn" id="h_spread" hidden title="توزيع تواريخ الفعاليات المحدَّدة على أيام العمل في أسبوعها (الأحد – الخميس) بالتتابع"><svg class="ic"><use href="#i-sparkle"/></svg>توزيع على أيام الأسبوع</button>
-    <button class="btn" id="h_send"><svg class="ic"><use href="#i-up"/></svg>رفع للاعتماد</button>
-    <button class="btn btn-p" id="h_appr"><svg class="ic"><use href="#i-check"/></svg>اعتماد المحدَّد</button>
-    <button class="btn btn-d" id="h_back"><svg class="ic"><use href="#i-alert"/></svg>إرجاع للمراجعة</button>
-    <button class="btn btn-d" id="h_delSel" disabled><svg class="ic"><use href="#i-trash"/></svg>حذف المحدد</button>
-  </div>
-  <section class="card tw"><table class="gridT"><thead><tr>
-    <th style="width:42px"><input type="checkbox" id="h_all" aria-label="تحديد الكل"></th>
-    <th style="width:54px">م</th><th style="width:220px">المدرسة</th><th style="width:90px">الميدان</th>
-    <th style="width:130px">المرحلة</th><th style="width:120px">الأسبوع</th><th style="width:120px">التاريخ</th>
-    <th style="width:170px">نوع الفعالية</th><th style="width:240px">الموضوع</th>
-    <th style="width:170px">المقدِّم</th><th style="width:105px">المستفيدون</th>
-    <th style="width:120px">التفاعل</th>
-    <th style="width:210px">القسم</th><th style="width:140px">الحالة</th><th style="width:96px"></th>
+  <section class="card tw pgTbl"><table class="gridT"><thead><tr>
+    <th style="width:38px"><input type="checkbox" id="h_all" aria-label="تحديد الكل"></th>
+    <th style="width:44px">م</th><th style="width:200px">المدرسة</th><th style="width:76px">الميدان</th>
+    <th style="width:110px">المرحلة</th><th style="width:104px">الأسبوع</th><th style="width:104px">التاريخ</th>
+    <th style="width:140px">نوع الفعالية</th><th style="width:210px">الموضوع</th>
+    <th style="width:150px">المقدِّم</th><th style="width:90px">المستفيدون</th>
+    <th style="width:100px">التفاعل</th>
+    <th style="width:180px">القسم</th><th style="width:110px">الحالة</th><th style="width:56px">إجراء</th>
   </tr></thead><tbody id="h_tbody"></tbody></table></section>
+  <div class="selBar" id="h_bar" hidden>
+    <span class="selN"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><span class="schSel" id="h_selN">—</span></span>
+    <button class="btn" id="h_appr"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>اعتماد</button>
+    <span class="selGrp"><select id="h_weekTo" class="chMode" aria-label="الأسبوع الجديد" hidden>
+      <option value="">— الأسبوع —</option><option value="1">الأسبوع الأول</option><option value="2">الأسبوع الثاني</option><option value="3">الأسبوع الثالث</option><option value="4">الأسبوع الرابع</option></select>
+      <button class="btn" id="h_moveWeek" hidden title="نقل الفعاليات المحدَّدة إلى الأسبوع المختار"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>تغيير الأسبوع</button></span>
+    <span class="selGrp"><select id="h_deptTo" class="chMode" aria-label="القسم الجديد" hidden></select>
+      <button class="btn" id="h_moveDept" hidden title="نقل الفعاليات المحدَّدة إلى القسم المختار"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>تغيير القسم</button></span>
+    <button class="btn" id="h_send"><svg class="ic"><use href="#i-up"/></svg>رفع للاعتماد</button>
+    <button class="btn" id="h_back"><svg class="ic"><use href="#i-alert"/></svg>إرجاع للمراجعة</button>
+    <button class="btn" id="h_spread" hidden title="توزيع تواريخ الفعاليات المحدَّدة على أيام التجميع في أسبوعها (الأحد – الأربعاء)"><svg class="ic"><use href="#i-sparkle"/></svg>توزيع على الأيام</button>
+    <button class="btn btn-del" id="h_delSel" disabled><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>حذف المحدد</button>
+  </div>
+  <div class="tkPager" id="h_pager"></div>
 </main>
 <main class="wrap view" id="vDash" hidden>
   <div class="crumb" id="crumb_dash"></div>
@@ -4923,37 +5015,43 @@ function dRestoreSeed(force){
 function dRender(){
   if(isManager()&&!(OFF().contacts||[]).length){const n=dRestoreSeed(false); if(n)toast(`أُعيدت ${n} رقماً من أرقام التهيئة`)}
   offSelect($('#d_fUnit'),unitList(),'كل الإدارات',$('#d_fUnit').value);
-  offSelect($('#d_fDept'),deptList(),'كل أقسام الإدارة',$('#d_fDept').value);
+  dDeptOpts();
   $('#d_add').disabled=!offCanEdit('contacts',null);
   dStats(); dTable();
 }
-let dView=[];
+let dView=[], dPg={p:1,sig:''};
+/* أقسام فلتر الدليل تتبع الإدارة المختارة */
+function dDeptOpts(){
+  const u=$('#d_fUnit').value, A=offAll('contacts');
+  const L=u?[...new Set(A.filter(c=>c.unit===u).map(c=>c.dept||c.sec).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar')):deptList();
+  const cur=$('#d_fDept').value; offSelect($('#d_fDept'),L,u?'كل أقسام هذه الإدارة':'كل الأقسام',L.includes(cur)?cur:'');
+}
 function dStats(){
   const A=offAll('contacts');
   const withMail=A.filter(c=>c.email).length, withMob=A.filter(c=>c.mob).length;
   const secs=new Set(A.map(c=>c.unit).filter(Boolean)).size;
-  $('#d_stats').innerHTML=`
-    <div class="annStat"><div class="n tnum">${A.length}</div><div class="l">رقم مسجَّل</div></div>
-    <div class="annStat"><div class="n tnum">${withMail}</div><div class="l">له بريد إلكتروني</div></div>
-    <div class="annStat"><div class="n tnum">${withMob}</div><div class="l">له رقم جوال</div></div>
-    <div class="annStat"><div class="n tnum">${secs}</div><div class="l">إدارة ممثَّلة</div></div>`;
+  $('#d_stats').innerHTML=kpi('phone',A.length,'إجمالي الأرقام المسجَّلة')+kpi('mob',withMob,'لديهم رقم جوال',true)
+    +kpi('mail',withMail,'لديهم بريد إلكتروني')+kpi('org',secs,'الإدارات الممثَّلة',true);
 }
 function dTable(){
   const q=$('#d_q').value.trim(), d=$('#d_fDept').value, u=$('#d_fUnit').value;
   dView=offAll('contacts').filter(c=>{
-    if(d&&c.dept!==d)return false;
+    if(d&&c.dept!==d&&c.sec!==d)return false;
     if(u&&c.unit!==u)return false;
     if(q&&!`${c.name} ${c.ext} ${c.mob} ${c.email} ${c.title} ${c.unit} ${c.dept} ${c.sec}`.includes(q))return false;
     return true;
   }).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ar'));
-  $('#d_tbody').innerHTML=dView.length?dView.map((c,i)=>`<tr>
+  const sl=pgSlice(dPg,[q,d,u].join('|'),dView.length,'_dpp',50);
+  pgPaint($('#d_pager'),dPg,sl,dView.length,'رقماً','_dpp',dTable);
+  const V=x=>x?esc(x):'<span class="dash">—</span>';
+  $('#d_tbody').innerHTML=dView.length?dView.slice(sl.a,sl.b).map((c,i0)=>`<tr>
     <td><input type="checkbox" class="dPick" data-id="${esc(c.id)}"></td>
-    <td class="tnum">${i+1}</td><td>${esc(c.name||'')}</td>
-    <td class="tnum">${esc(c.ext||'')}</td><td class="tnum" dir="ltr">${esc(c.mob||'')}</td>
-    <td dir="ltr" style="text-align:right">${esc(c.email||'')}</td>
-    <td>${esc(c.title||'')}</td><td>${esc(c.unit||'')}</td>
-    <td>${esc(c.dept||c.sec||'')}</td>
-    ${offRowBtns('contacts',c.id,offCanEdit('contacts',c))}</tr>`).join('')
+    <td class="tnum">${sl.a+i0+1}</td><td><b style="font-weight:600">${V(c.name)}</b></td>
+    <td class="tnum">${V(c.ext)}</td><td class="tnum" dir="ltr" style="text-align:right">${V(c.mob)}</td>
+    <td dir="ltr" style="text-align:right">${c.email?`<a href="mailto:${esc(c.email)}" style="color:inherit">${esc(c.email)}</a>`:V('')}</td>
+    <td>${V(c.title)}</td><td>${V(c.unit)}</td>
+    <td>${V(c.dept||c.sec)}</td>
+    <td class="rowAct"><button class="pgEd" data-off="contacts" data-id="${esc(c.id)}" title="${offCanEdit('contacts',c)?'تعديل':'عرض'}">${offCanEdit('contacts',c)?svgI('pencil'):icon('info')}</button></td></tr>`).join('')
     :`<tr><td colspan="10" class="emptyRow">لا توجد أرقام مطابقة</td></tr>`;
   $('#d_cnt').textContent=`${dView.length} من ${offAll('contacts').length}`;
   $('#d_all').checked=false;
@@ -5157,7 +5255,8 @@ function tStats(){
   /* تنبيه: أقسام حان موعد تذكيرها */
   {const D=isManager()?tkRemDue():[], el=$('#t_remBar');
    if(el){el.hidden=!D.length; el.innerHTML=D.length?`${icon('alert')}<span><b>${D.length}</b> ${D.length===1?'قسم حان':'أقسام حان'} موعد تذكيرها بمهامها المتأخرة: ${esc(D.map(x=>x[0]).join(' · '))}</span>
-     <button class="btn btn-p" data-remopen>${icon('up')}فتح التذكير</button>`:''}}
+     <button class="btn btn-p" data-remopen>${icon('up')}فتح التذكير</button><button type="button" class="alX" data-alx="rem" title="إغلاق التنبيه (يعود عند تغيّر الأقسام أو في اليوم التالي)" aria-label="إغلاق التنبيه">×</button>`:'';
+   if(el){const sg=todayISO()+'|'+D.map(x=>x[0]).join(','); el.dataset.sig=sg; if(D.length&&store.get(KEY+'_alx_rem_'+(me&&me.u))===sg)el.hidden=true}}}
   const c=k=>st.filter(x=>x.k===k).length, td=todayISO(), nToday=A.filter(t=>!t.done&&String(t.due||'')===td).length;
   const cur=$('#t_fSt').value, scope=($('#t_scope')||{}).value;
   const tile=(cls,f,l,n,ic,tip)=>`<button type="button" class="tkStat ${cls}${(f==='all'?(!cur&&scope==='all'):f==='done'?scope==='done':(f===cur&&scope!=='done'))?' on':''}" data-tkst="${f}" title="${esc(tip||'')}">
@@ -5174,7 +5273,8 @@ function tStats(){
     const D=Object.keys(M).sort((a,b)=>M[b]-M[a]); el.hidden=!D.length||!isManager();
     el.innerHTML=D.length?`${icon('alert')}<div><b>${D.length} ${D.length===1?'قسم لم يستكمل':D.length<=10?'أقسام لم تستكمل':'قسماً لم تستكمل'} الردود</b>
       <small>يوجد ${D.length} ${D.length<=10&&D.length>2?'أقسام':'قسماً'} لم تستكمل الردود على المهام الموكلة لها: ${esc(D.slice(0,6).map(d=>`${d} (${M[d]})`).join(' · '))}${D.length>6?' …':''}</small></div>
-      <button class="btn" data-tknorep>عرض التفاصيل ←</button>`:''}}
+      <button class="btn" data-tknorep>عرض التفاصيل ←</button><button type="button" class="alX" data-alx="norep" title="إغلاق التنبيه (يعود عند تغيّر الأقسام أو في اليوم التالي)" aria-label="إغلاق التنبيه">×</button>`:'';
+    const sg=todayISO()+'|'+D.join(','); el.dataset.sig=sg; if(store.get(KEY+'_alx_norep_'+(me&&me.u))===sg)el.hidden=true}}
   const due=A.filter(t=>{const s=taskStatus(t);return s.k==='soon'||s.k==='near'||s.k==='late'})
     .sort((a,b)=>String(a.due).localeCompare(String(b.due))).slice(0,8);
   /* شريط المهام المستحقة أُزيل بطلب الإدارة */
@@ -5183,6 +5283,31 @@ function tStats(){
     return `<span class="dueChip${s.k==='late'||s.k==='near'?' late':''}" title="${esc(t.title||'')}">${
       icon(s.k==='late'?'alert':'cal')}${esc((t.title||'').slice(0,44))} — ${esc(s.t)}</span>`}).join('')}</div>`:'';
 }
+const SVGI={cal:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>',school:'<path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6M12 9v.01"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',appr:'<path d="M7 3h7l5 5v6"/><path d="M14 3v5h5M5 7v14h8"/><path d="m14 19 2 2 4-4"/>',phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',mob:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',org:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M6.5 10v4M10 17.5h4M17.5 10V14"/>',dl:'<path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/>',stat:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',send:'<path d="m22 2-11 11M22 2l-7 20-4-9-9-4 20-7z"/>',pencil:'<path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/>',check:'<path d="m5 12 5 5 9-10"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',reset:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'};
+const svgI=(k,c)=>`<svg class="ic${c?' '+c:''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${SVGI[k]||''}</svg>`;
+/* ترقيم عام للجداول: يحفظ عدد العناصر لكل صفحة، ويعود للصفحة الأولى عند تغيير التصفية */
+function pgSlice(st,sig,N,key,def){
+  if(sig!==st.sig){st.sig=sig; st.p=1}
+  const raw=store.get(KEY+key), per=raw===null||raw===undefined||raw===''?def:(+raw||0), pages=per?Math.max(1,Math.ceil(N/per)):1;
+  if(st.p>pages)st.p=pages; const a=per?(st.p-1)*per:0; return {a,b:per?a+per:N,per,pages};
+}
+function pgPaint(el,st,sl,N,word,key,rerender){
+  if(!el)return; const nb=(l,to,dis,on)=>`<button type="button" data-pg="${to}"${dis?' disabled':''}${on?' class="on"':''}>${l}</button>`;
+  let nums=''; const lo=Math.max(1,Math.min(st.p-2,sl.pages-4)), hi=Math.min(sl.pages,lo+4); for(let i=lo;i<=hi;i++)nums+=nb(i,i,false,i===st.p);
+  el.innerHTML=N?`<span class="tnum">عرض ${N?sl.a+1:0} – ${Math.min(sl.b,N)} من ${N} ${word}</span>
+    <span class="pg">${nb('»',1,st.p===1)}${nb('›',st.p-1,st.p===1)}${nums}${nb('‹',st.p+1,st.p===sl.pages)}${nb('«',sl.pages,st.p===sl.pages)}</span>
+    <label>عدد العناصر في الصفحة <select data-pp>${[10,25,50,100,0].map(v=>`<option value="${v}"${v===sl.per?' selected':''}>${v||'الكل'}</option>`).join('')}</select></label>`:'';
+  el.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{st.p=+b.dataset.pg; rerender()});
+  const ps=el.querySelector('[data-pp]'); if(ps)ps.onchange=()=>{store.set(KEY+key,ps.value); st.p=1; rerender()};
+}
+/* تصدير جدول إلى Excel */
+function xlsQuick(name,head,rows,w){
+  if(!rows.length){toast('لا توجد سجلات للتصدير',true);return}
+  const R=[head.map(h=>({v:h,s:1})),...rows.map(r=>r.map(v=>typeof v==='number'?{n:v}:{v:v==null?'':String(v)}))];
+  dl(new Blob([zip(xlsxFiles([{name:name.slice(0,31),rows:R,w:w||head.map(()=>18)}]))],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),name+'.xlsx');
+  toast(`صُدِّر ${rows.length} سجلاً`);
+}
+const kpi=(ic,n,l,gold)=>`<div class="kpi${gold?' gold':''}"><div><div class="n tnum">${n}</div><div class="l">${l}</div></div><span class="ki">${svgI(ic)}</span></div>`;
 let tPg={p:1,sig:''};
 function tTable(){
   const q=$('#t_q').value.trim(), k=$('#t_fKind').value, s=$('#t_fSt').value,
@@ -6166,7 +6291,6 @@ function hRender(){
     esc(MN[HM()])} مقفل في الفعاليات — الإضافة والتعديل للمدير${isManager()?' (وأنت المدير)':''}</span></div>`:'';
   $('#h_add').disabled=!(isManager()||(mineDept()&&!L));
   if($('#h_lvls'))$('#h_lvls').hidden=!isManager();
-  $('#h_bar').hidden=!isManager()&&!mineDept();
   hStats(); hTable();
 }
 function hStats(){
@@ -6174,12 +6298,10 @@ function hStats(){
   const ben=A.reduce((a,s)=>a+(parseFloat(String(s.count||'').replace(/[^\d.]/g,''))||0),0);
   const appr=A.filter(s=>s.state==='approved').length;
   const schools=new Set(A.map(s=>s.school).filter(Boolean)).size;
-  $('#h_stats').innerHTML=`
-    <div class="annStat"><div class="n tnum">${A.length}</div><div class="l">فعالية/${MN[HM()]} ${HY()}</div></div>
-    <div class="annStat"><div class="n tnum">${schools}</div><div class="l">مدرسة مستفيدة</div></div>
-    <div class="annStat"><div class="n tnum">${ben.toLocaleString('en')}</div><div class="l">إجمالي المستفيدين</div></div>
-    <div class="annStat"><div class="n tnum">${appr}</div><div class="l">فعالية معتمدة</div></div>`;
+  $('#h_stats').innerHTML=kpi('cal',A.length,`إجمالي الفعاليات — ${MN[HM()]} ${HY()}`)+kpi('school',schools,'المدارس المستفيدة',true)
+    +kpi('users',ben.toLocaleString('en'),'إجمالي المستفيدين')+kpi('appr',appr,'الفعاليات المعتمدة',true);
 }
+let hPg={p:1,sig:''};
 function hTable(){
   const q=$('#h_q').value.trim(), d=isManager()?$('#h_fDept').value:'',
         dom=$('#h_fDom').value, wk=$('#h_fWeek').value, st=$('#h_fSt').value;
@@ -6190,18 +6312,20 @@ function hTable(){
     if(dom&&schDomain(s)!==dom)return false;
     if(wk&&String(s.week)!==wk)return false;
     if(st&&s.state!==st)return false;
-    if(q&&!`${s.school} ${s.topic} ${s.by} ${s.type} ${s.desc}`.includes(q))return false;
+    if(q&&!`${s.school} ${s.topic} ${s.by} ${s.type} ${s.desc} ${s.lvl||''} ${s.dept||''} ${s.impact||''}`.includes(q))return false;
     return true;
   }).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
-  $('#h_tbody').innerHTML=hView.length?hView.map((s,i)=>`<tr>
+  const sl=pgSlice(hPg,[q,d,dom,wk,st,HM(),HY()].join('|'),hView.length,'_hpp',25);
+  pgPaint($('#h_pager'),hPg,sl,hView.length,'فعالية','_hpp',hTable);
+  $('#h_tbody').innerHTML=hView.length?hView.slice(sl.a,sl.b).map((s,i0)=>{const i=sl.a+i0; return `<tr>
     <td><input type="checkbox" class="hPick" data-id="${esc(s.id)}"></td>
     <td class="tnum">${i+1}</td><td>${esc(s.school||'')}</td><td>${esc(schDomain(s))}</td>
     <td>${esc(s.lvl||'')}</td><td>${esc(s.week?'الأسبوع '+(WK_NAMES[s.week]||s.week):'')}</td>
     <td class="tnum">${esc(dmy(s.date||''))}${schMoved(s.date)?`<div class="schMv" title="${esc(SCH_MOVED_MSG)}">↪ احتُسبت في الأسبوع التالي</div>`:''}</td><td>${esc(s.type||'')}</td><td>${esc(s.topic||'')}</td>
     <td>${esc(s.by||'')}</td><td class="tnum">${esc(s.count||'')}</td>
     <td>${esc(s.impact||'')}</td><td>${esc(s.dept||'')}</td>
-    <td><span class="badge b-${WF_BADGE[s.state]||'none'}"><span class="d"></span>${esc(WF_TXT[s.state]||'مسودة')}</span></td>
-    ${offRowBtns('schools',s.id,offCanEdit('schools',s))}</tr>`).join('')
+    <td><span class="wfPill w-${esc(s.state||'draft')}"><i></i>${esc(WF_TXT[s.state]||'مسودة')}</span></td>
+    <td class="rowAct"><button class="pgEd" data-off="schools" data-id="${esc(s.id)}" title="${offCanEdit('schools',s)?'تعديل':'عرض'}">${offCanEdit('schools',s)?svgI('pencil'):icon('info')}</button></td></tr>`}).join('')
     :`<tr><td colspan="15" class="emptyRow">لا توجد فعاليات مطابقة في ${esc(MN[HM()])} ${esc(HY())}</td></tr>`;
   $('#h_cnt').textContent=`${hView.length} من ${offAll('schools').length}`;
   $('#h_all').checked=false; hSel();
@@ -6210,7 +6334,9 @@ const hPicked=()=>[...document.querySelectorAll('.hPick:checked')]
   .map(x=>OFF().schools.find(s=>s.id===x.dataset.id)).filter(Boolean);
 function hSel(){
   const n=hPicked().length;
-  $('#h_selN').textContent=n?`${n} فعالية محدَّدة`:'لم تُحدَّد فعالية';
+  $('#h_selN').textContent=n===1?'تم تحديد فعالية واحدة (1)':n===2?'تم تحديد فعاليتين (2)':n>2&&n<=10?`تم تحديد ${n} فعاليات (${n})`:`تم تحديد ${n} فعالية (${n})`;
+  $('#h_bar').hidden=!n||(!isManager()&&!mineDept());
+  $('#h_appr').hidden=$('#h_back').hidden=!isManager(); $('#h_send').hidden=isManager();
   $('#h_appr').disabled=$('#h_back').disabled=!isManager()||!n;
   $('#h_send').disabled=isManager()||!n;
   if($('#h_delSel'))$('#h_delSel').disabled=!n;
@@ -7076,18 +7202,21 @@ const repSecs=(k,o)=>{const a=(k==='memos'?o.waiting:o.secs)||[];
   return a.length?a.slice():memoSecs()};
 const repOf=(o,d)=>((o.rep||{})[d])||{done:false,date:'',txt:'',by:'',apBy:'',apAt:''};
 const repCan=(k,o,d)=>isManager()||(mineDept()&&mineDept()===d&&repSecs(k,o).includes(d));
-function repCard(k,o,d){
+function repCard(k,o,d,open){
   const r=repOf(o,d), can=repCan(k,o,d);
-  return `<div class="repCard${r.done?' on':''}" data-rep="${esc(d)}">
+  return `<div class="repCard${r.done?' on':''}${open?' open':''}" data-rep="${esc(d)}">
     <div class="repTop">
       <label class="repChk"><input type="checkbox" data-rd="${esc(d)}" ${r.done?'checked':''} ${can?'':'disabled'}>
         <b>${esc(d)}</b></label>
-      <input type="date" data-rt="${esc(d)}" value="${esc(r.date||'')}" ${can?'':'disabled'}>
       <span class="badge b-${r.done?'done':'none'}"><span class="d"></span>${r.done?'منجز ومعتمد':'غير منجز'}</span>
+      <span class="repDate"><input type="date" data-rt="${esc(d)}" value="${esc(r.date||'')}" ${can?'':'disabled'} aria-label="تاريخ الرد"></span>
+      <button type="button" class="repTg" aria-label="عرض الرد" title="عرض / إخفاء الرد"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button>
     </div>
-    <textarea data-rx="${esc(d)}" placeholder="نص الرد…" ${can?'':'disabled'}>${esc(r.txt||'')}</textarea>
-    ${r.done&&(r.by||r.apBy)?`<div class="repBy">الرد بواسطة: ${esc(r.by||'—')} · اعتمده: ${esc(r.apBy||r.by||'—')}${
-      r.apAt?' في '+esc(String(r.apAt).slice(0,10)):''}</div>`:''}
+    <div class="repBody">
+      <textarea data-rx="${esc(d)}" placeholder="نص الرد…" ${can?'':'disabled'}>${esc(r.txt||'')}</textarea>
+      ${r.done&&(r.by||r.apBy)?`<div class="repBy">الرد بواسطة: ${esc(r.by||'—')} · اعتمده: ${esc(r.apBy||r.by||'—')}${
+        r.apAt?' في '+esc(String(r.apAt).slice(0,10)):''}</div>`:''}
+    </div>
   </div>`;
 }
 function openReplies(kind,id){
@@ -7097,7 +7226,9 @@ function openReplies(kind,id){
   offDrawer(isM?`ردود الجهات · مذكرة ${o.no||''}`:`ردود الأقسام · مهمة ${o.no||''}`,
     o.title||'',
     `${isM?`<p class="hint" style="margin:0 0 var(--s3)">المذكرة محوَّلة إلى إدارة الدعوة والإرشاد الديني، والإدارة تنتظر ردود الأقسام أدناه؛ وبعد اكتمالها تُغلق المذكرة برد الإدارة إلى الجهة الطالبة.</p>`:''}
-     <div class="sec"><h3>${icon('bars')}${isM?'ردود الأقسام المحوَّل إليها':'ردود الأقسام'}</h3><div class="in repWrap">${secs.map(d=>repCard(kind,o,d)).join('')}</div></div>
+     <div class="sec"><h3>${icon('bars')}${isM?'ردود الأقسام المحوَّل إليها':'ردود الجهات'} <small style="font-weight:400;color:var(--muted);font-size:12px">— تسجيل الرد يعني اعتماده مباشرة</small></h3><div class="in repWrap">${
+       (()=>{const mine=mineDept(); let first=true; return secs.map(d=>{const r=repOf(o,d);
+         const op=(mine&&d===mine)||!!String(r.txt||'').trim()||(isManager()&&first&&!(first=false)); return repCard(kind,o,d,op)}).join('')})()}</div></div>
      ${isM&&isManager()?(()=>{const a=o.adminReply||{}; const allDone=secs.length&&secs.every(d=>repOf(o,d).done);
        return `<div class="sec" id="adminClose"><h3>${icon('check')}رد إدارة الدعوة والإرشاد الديني إلى الجهة الطالبة — إغلاق المذكرة</h3><div class="in">
         ${allDone?'':`<p class="hint" style="margin:0 0 var(--s2)">لم تكتمل ردود الأقسام بعد (${secs.filter(d=>repOf(o,d).done).length} من ${secs.length}). يمكن الإغلاق مع ذلك إن رأت الإدارة.</p>`}
@@ -7107,12 +7238,13 @@ function openReplies(kind,id){
         <div class="fg"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" data-o="closeMemo" style="width:auto" ${o.done?'checked':''}> إغلاق المذكرة (إنجاز نهائي)</label></div>
        </div></div>`})():''}`,
     `<button class="btn btn-p" id="dSave">${isM&&isManager()?'حفظ الردود والإغلاق':'حفظ الردود'}</button><button class="btn" id="dCancel">إغلاق</button>
-     <span class="note" style="flex:1;text-align:start">ضع ✓ لتسجيل الرد — يُعتمد مباشرة (لا يتطلب اعتماداً إضافياً).</span>`);
+     <span class="repNote" style="flex:1;justify-content:flex-start">${icon('info')}تسجيل الرد يعني اعتماده مباشرة (لا يتطلب اعتمادًا إضافيًا).</span>`);
   $('#dCancel').onclick=closeDrawer;
+  document.querySelectorAll('#dBody .repTg').forEach(b=>b.onclick=()=>b.closest('.repCard').classList.toggle('open'));
   const ct=$('#dBody [data-o="adminTxt"]'), cc=$('#dBody [data-o="closeMemo"]');
   if(ct&&cc)ct.addEventListener('input',()=>{if(ct.value.trim())cc.checked=true});
   document.querySelectorAll('#dBody [data-rd]').forEach(cb=>cb.addEventListener('change',()=>{
-    const c=cb.closest('.repCard'); c.classList.toggle('on',cb.checked);
+    const c=cb.closest('.repCard'); c.classList.toggle('on',cb.checked); if(cb.checked)c.classList.add('open');
     const b=c.querySelector('.badge');
     b.className='badge b-'+(cb.checked?'done':'none');
     b.innerHTML='<span class="d"></span>'+(cb.checked?'منجز ومعتمد':'غير منجز');
@@ -7918,8 +8050,8 @@ function offWire(){
   fill('#schTypes',SCH_TYPES);
   /* الدليل */
   on('#d_q','input',dTable);
-  ['#d_fDept','#d_fUnit'].forEach(s=>on(s,'change',dTable));
-  on('#d_clear','click',()=>{$('#d_q').value='';$('#d_fDept').value='';$('#d_fUnit').value='';dTable()});
+  on('#d_fDept','change',dTable); on('#d_fUnit','change',()=>{dDeptOpts(); dTable()});
+  on('#d_clear','click',()=>{$('#d_q').value='';$('#d_fUnit').value=''; dDeptOpts(); $('#d_fDept').value='';dTable()});
   on('#d_add','click',()=>openContact(''));
   on('#d_seed','click',()=>{if(!isManager()){toast('للمدير فقط',true);return} const n=dRestoreSeed(true); if(n){dRender();toast(`أُضيف ${n} رقماً`)}});
   on('#d_mail','click',dMailto);
@@ -7939,7 +8071,8 @@ function offWire(){
     else if(f==='done'){$('#t_fSt').value=''; $('#t_scope').value='done'}
     else{$('#t_scope').value='open'; $('#t_fSt').value=$('#t_fSt').value===f?'':f}
     tStats(); tTable()});
-  document.addEventListener('click',e=>{if(e.target.closest('[data-tknorep]'))repNoReply();
+  document.addEventListener('click',e=>{const ax=e.target.closest('[data-alx]'); if(ax){const box=ax.parentElement; store.set(KEY+'_alx_'+ax.dataset.alx+'_'+(me&&me.u),box.dataset.sig||''); box.hidden=true; toast('أُخفي التنبيه — يعود عند تغيّر الأقسام أو في اليوم التالي'); return}
+    if(e.target.closest('[data-tknorep]'))repNoReply();
     if(!e.target.closest('.tkMore'))document.querySelectorAll('.tkMore[open]').forEach(x=>x.open=false)});
   on('#t_mails','click',openDeptMails);
   on('#cal_add','click',()=>openCal(''));
@@ -7986,6 +8119,11 @@ function offWire(){
   on('#h_spread','click',hSpreadDays);
   on('#h_back','click',()=>hMark('returned','أُرجعت للمراجعة'));
   on('#h_del','click',delSchoolsShown);
+  on('#h_exp','click',()=>xlsQuick(`فعاليات المدارس - ${MN[HM()]} ${HY()}`,['م','المدرسة','الميدان','المرحلة','الأسبوع','التاريخ','نوع الفعالية','الموضوع','المقدِّم','المستفيدون','التفاعل','القسم','الحالة'],
+    hView.map((s,i)=>[i+1,s.school||'',schDomain(s),s.lvl||'',s.week?'الأسبوع '+(WK_NAMES[s.week]||s.week):'',dmy(s.date||''),s.type||'',s.topic||'',s.by||'',
+      parseFloat(String(s.count||'').replace(/[^\d.]/g,''))||String(s.count||''),s.impact||'',s.dept||'',WF_TXT[s.state]||'مسودة']),[5,26,9,14,13,12,18,30,20,11,12,26,13]));
+  on('#d_exp','click',()=>xlsQuick('دليل الأرقام والمراسلات',['م','اسم الموظف','الخط','الجوال','البريد الإلكتروني','الصفة','الإدارة','القسم'],
+    dView.map((c,i)=>[i+1,c.name||'',c.ext||'',c.mob||'',c.email||'',c.title||'',c.unit||'',c.dept||c.sec||'']),[5,28,9,14,30,20,24,26]));
   /* المؤسسات الإصلاحية والعقابية */
   on('#z_fSec','change',()=>{zStats();zTables()});
   on('#z_fMon','change',()=>{state.zm=+$('#z_fMon').value;save(true);zRender();paintHead()});
@@ -11714,7 +11852,7 @@ function startApp(){
   try{$('#gsWrap').hidden=false}catch(e){}
   try{if(!cloudOn())ledBase=fingerprint(state)}catch(e){}
   /* وضع الميدان: يُفتح تلقائياً أول دخول في اليوم */
-  try{const k=KEY+'_fs_'+me.u; if(store.get(k)!==todayISO()){store.set(k,todayISO()); setTimeout(()=>fsShow(false),900)}}catch(e){}
+  /* أُوقف الفتح التلقائي لوضع الميدان بطلب الإدارة */
   try{if(isManager()){ledPurge(); setTimeout(bkCheck,2500)}}catch(e){}
   try{darkApply(store.get(darkKey())==='1')}catch(e){}
   try{if(isManager()){setTimeout(()=>{tkAutoRepeat(); ntfCheck()},3500)} ntfPaint()}catch(e){}
@@ -11749,6 +11887,8 @@ function vtRender(){
   vtLoad();
   VT.list=VT.list.filter(vtOk);
   const bar=$('#vtabs'); if(!bar)return;
+  /* شريط التبويبات أُخفي بطلب الإدارة (التنقل من القائمة الجانبية) */
+  bar.hidden=true; document.body.classList.remove('hasVtabs'); vtSave(); return;
   bar.hidden=false; document.body.classList.add('hasVtabs');
   $('#vtList').innerHTML=VT.list.map(v=>`<div class="vt${v===view&&!VT.empty?' on':''}" role="tab" data-vt="${esc(v)}" aria-selected="${v===view&&!VT.empty}" title="${esc(vtLabel(v))}">
     <svg class="ic"><use href="${esc(vtIcon(v))}"/></svg><span class="vtN">${esc(vtLabel(v))}</span>
@@ -12507,8 +12647,7 @@ function gsRun(){
   addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&(e.key==='k'||e.key==='K'||e.key==='ل')){e.preventDefault(); Q.focus(); Q.select()}});
   $('#gsTools').addEventListener('click',e=>{e.stopPropagation();
     const mgr=isManager(), it=(a,ic,l,sm)=>`<button type="button" data-gst="${a}">${icon(ic)}${l}${sm?`<small>${sm}</small>`:''}</button>`;
-    Mn.innerHTML=it('morning','target','وضع الميدان اليوم','يفتح كل صباح')
-      +(canSeePlan('tasks')?it('tkmorn','print','التقرير الصباحي للمهام','PDF عرضي'):'')
+    Mn.innerHTML=(canSeePlan('tasks')?it('tkmorn','print','التقرير الصباحي للمهام','PDF عرضي'):'')
       +'<hr>'+it('weekly','cal','التقرير الأسبوعي','الخميس')+it('monthly','chart','التقرير الشهري الموحَّد','')
       +(mgr?it('quarter','print','التقرير الربعي الشامل','بغلاف وفهرس')+it('noreply','alert','تقرير من لم يرد','الأحد'):'')
       +'<hr>'+it('cal','cal','تقويم الإدارة','كل المواعيد')+(mgr?it('ntf','alert','الإشعارات','ردود الأقسام')+it('dq','check','جودة البيانات','السجلات الناقصة'):'')
