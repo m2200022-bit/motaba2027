@@ -1675,7 +1675,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <button class="tab" data-view="dir"><span class="tabIc"><svg class="ic"><use href="#i-phone"/></svg></span>الدليل والمراسلات</button>
     </div>
   </div>
-  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.11.29 — v4</div></div>
+  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.11.29 — v5</div></div>
 </nav>
 
 <div class="vtabs" id="vtabs" hidden><div class="vtList" id="vtList" role="tablist" aria-label="الصفحات المفتوحة"></div>
@@ -1993,6 +1993,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
     <button class="btn" id="h_clear"><svg class="ic"><use href="#i-close"/></svg>مسح التصفية</button>
     <button class="btn" id="h_imp"><svg class="ic"><use href="#i-up"/></svg>استيراد من ملف</button>
     <button class="btn" id="h_paste"><svg class="ic"><use href="#i-edit"/></svg>نسخ ولصق</button>
+    <button class="btn" id="h_undoImp" hidden><svg class="ic"><use href="#i-trash"/></svg>تراجع عن استيراد اليوم</button>
     <button class="btn btn-p" id="h_report"><svg class="ic"><use href="#i-print"/></svg>تقرير الفعاليات المدرسية</button>
     <button class="btn" id="h_ig" title="إنفوجرافيك شامل لكل المدخلات حسب الفترة التي تختارها — للعرض والطباعة PDF"><svg class="ic"><use href="#i-chart"/></svg>إنفوجرافيك</button>
     <button class="btn icoRep" id="h_repDate" title="طباعة تقرير حسب فترة أو تاريخ معيّن" aria-label="طباعة تقرير حسب فترة أو تاريخ معيّن"><svg class="ic"><use href="#i-print"/></svg><svg class="ic"><use href="#i-cal"/></svg></button>
@@ -6031,7 +6032,7 @@ const schYears=()=>[...new Set([...(OFF().schools||[]).map(schYear).filter(Boole
   String(state.year)])].sort();
 function hRender(){
   schWeekSync(); schWeekSelects();
-  $('#h_fDeptWrap').hidden=!isManager();
+  $('#h_fDeptWrap').hidden=!isManager(); if($('#h_undoImp'))$('#h_undoImp').hidden=!isManager();
   offSelect($('#h_fDept'),deptList(),'كل الأقسام',$('#h_fDept').value);
   offSelect($('#h_fYear'),schYears(),'',HY());
   const A0=offAll('schools').filter(s=>schYear(s)===HY());
@@ -7835,6 +7836,7 @@ function offWire(){
   on('#h_repDate','click',()=>offReport('schools','dates'));
   on('#h_ig','click',()=>igOpen('schools'));
   on('#h_imp','click',()=>openImport('schools'));
+  on('#h_undoImp','click',()=>impUndoDlg());
   on('#h_paste','click',()=>openImport('schools',{paste:true}));
   on('#h_all','change',e=>{document.querySelectorAll('.hPick').forEach(x=>x.checked=e.target.checked);hSel()});
   on('#h_send','click',()=>hMark('pending','رُفعت للاعتماد'));
@@ -8381,9 +8383,11 @@ function openImport(page,opts){
       <select id="impDept" ${isManager()?'':'disabled'}>
         ${isManager()?'<option value="">كما في الملف</option>':''}
         ${(kind==='prisons'?PZ_SECS:memoSecs()).map(d=>
-          `<option value="${esc(d)}"${(!isManager()&&mineDept()===d)?' selected':''}>${esc(d)}</option>`).join('')}
+          `<option value="${esc(d)}"${((!isManager()&&mineDept()===d)||(kind==='schools'&&isManager()&&$('#h_fDept')&&$('#h_fDept').value===d))?' selected':''}>${esc(d)}</option>`).join('')}
       </select></div>`:''}
-    ${kind==='schools'?`<div class="g2"><div class="fg"><label>الشهر</label><input type="text" value="${esc(MN[HM()])} ${esc(HY())}" disabled></div>
+    ${kind==='schools'?`<div class="okBox" style="margin:0 0 var(--s3);font-weight:400">القسم والشهر والأسبوع مأخوذة تلقائياً من اختيارك في الصفحة:
+      <b>${esc((isManager()?($('#h_fDept')||{}).value:mineDept())||'كما في الملف')}</b> · <b>${esc(MN[HM()])} ${esc(HY())}</b> · <b>${esc(($('#h_fWeek')||{}).value?schWeekLabel(HY(),HM(),+$('#h_fWeek').value):'كل الأسابيع (كما في الملف)')}</b></div>
+      <div class="g2"><div class="fg"><label>الشهر</label><input type="text" value="${esc(MN[HM()])} ${esc(HY())}" disabled></div>
       <div class="fg"><label for="impWeek">الأسبوع الذي تُسجَّل له الفعاليات ${help('كل الصفوف تُنسب إلى هذا الأسبوع من الشهر المعروض ويُشتق تاريخها منه، ولو لم يذكر الملف تاريخاً. اختر «كما في الملف» لتُقرأ خانة الأسبوع من كل صف.')}</label>
       <select id="impWeek"><option value="">كما في الملف (يُؤخذ التاريخ من عمود التاريخ إن وُجد)</option>${schWeekNums(HY(),HM()).map(w=>
         `<option value="${w}"${String(w)===$('#h_fWeek').value?' selected':''}>${esc(schWeekLabel(HY(),HM(),w))}</option>`).join('')}</select></div></div>`:''}
@@ -8601,7 +8605,8 @@ function impRun(){
       if(!ok){const set=new Set(outside); for(let i=pending.length-1;i>=0;i--)if(set.has(pending[i]))pending.splice(i,1); skipped=outside.length}
     }
   }
-  pending.forEach(x=>{arr.push(x.rec); added++; addedRecs.push(x.rec); if(x.miss)part++});
+  const impAt=new Date().toISOString();
+  pending.forEach(x=>{x.rec.impAt=impAt; arr.push(x.rec); added++; addedRecs.push(x.rec); if(x.miss)part++});
   /* فعاليات المدارس بتواريخ من الملف: يُعرض شهر أول تاريخ مستورد ليراها المستخدم مباشرة */
   if(kind==='schools'&&addedRecs.length){
     const ds=addedRecs.map(x=>String(x.date||'')).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
@@ -8637,7 +8642,7 @@ function schRevStart(){
       st:'',errs:[],sugg:'',log:[],res:''})});
   if(!items.length){toast('لا صفوف في الملف',true);return}
   items.sort((a,b)=>a.row-b.row);
-  impState.rev={items,mode:'check',partial:false,q:'',y,m,wk,ym:`${y}-${String(m).padStart(2,'0')}`,spreadI:0};
+  impState.rev={items,mode:'check',partial:false,q:'',y,m,wk,dept:impDeptPick(),ym:`${y}-${String(m).padStart(2,'0')}`,spreadI:0};
   items.forEach(it=>{if(it.st!=='miss')schRevCheck(it)});
   schRevDups(); items.forEach(it=>{if(it.dup==='file')it.dupLock=true});
   $('#drawer').classList.add('wide');
@@ -8881,12 +8886,12 @@ function schRevSet(it,nd,why){
 function schRevCommit(){
   const R=impState.rev, bad=schRevBad();
   if(bad.length&&!(R.partial&&isManager())){toast('لا يمكن الاعتماد مع وجود أخطاء جوهرية غير معالجة',true);return}
-  const arr=impArr('schools'), have=new Set(arr.map(schDupKey)), recs=[], excl=[];
+  const arr=impArr('schools'), have=new Set(arr.map(schDupKey)), recs=[], excl=[], impAt=new Date().toISOString();
   try{
     R.items.forEach(it=>{const c=schRevCls(it);
       if(c!=='ok'){excl.push(`السطر ${it.row}: ${c==='miss'?it.why:c==='dup'?'مكرر':'خطأ غير معالج — '+schRevType(it)}${it.school?' ('+it.school+')':''}`);return}
       const d=it.date; if(!schIsoOk(d))throw new Error('تاريخ غير صالح في السطر '+it.row);
-      const rec=impDefaults('schools',{...it.rec,date:d}); delete rec.__dated;
+      const rec=impDefaults('schools',{...it.rec,date:d,...(R.dept?{dept:R.dept}:{})}); delete rec.__dated; rec.impAt=impAt;
       rec.date=d; const e=schEffWeek(d); rec.week=e.w||1;
       if(schMoved(d)){rec.wd=e.wd; rec.moved=true}else{delete rec.wd; delete rec.moved}
       rec.impRow=it.row;
@@ -8903,8 +8908,63 @@ function schRevCommit(){
   sysLog('استيراد فعاليات المدارس (بعد فحص الملف)',`${MN[R.m]} ${R.y}${R.wk?' · الأسبوع '+WK_NAMES[R.wk]:''} · أُضيف ${recs.length} من ${R.items.length}`+
     `${nFix?` · عُدّل تاريخ ${nFix}`:''}${nMv?` · ${nMv} احتُسبت في الأسبوع التالي`:''}${R.partial?' · استيراد الصفوف الصحيحة فقط':''}`);
   if(excl.length)sysLog('استيراد فعاليات المدارس — الأسطر المستبعدة وأسبابها',excl.join(' | ').slice(0,3000));
-  save(); closeDrawer(); if($('#h_fWeek'))$('#h_fWeek').value=''; hRender();
+  save(); closeDrawer(); hRender(); if($('#h_fWeek')){$('#h_fWeek').value=R.wk?String(R.wk):''; hTable()}
   toast(`تم استيراد ${recs.length} فعالية${excl.length?` · استُبعد ${excl.length} سطراً`:''}${nMv?` · ${nMv} احتُسبت في الأسبوع التالي`:''}`);
+}
+/* ══════════ التراجع عن استيرادات اليوم ══════════
+   يُطابق كل عملية استيراد في سجل النظام اليوم بالسجلات التي أُنشئت معها (وقت إنشاء السجل من معرّفه،
+   أو impAt للاستيرادات الجديدة). لا يُحذف شيء إلا بعد المراجعة والتأكيد، والمحذوف يذهب إلى سلة المحذوفات. */
+const idTime=id=>{const s=String(id||''), now=Date.now(), lo=now-400*864e5;
+  const m=s.match(/^[a-zA-Z]+?(\d{13})/); if(m){const t=+m[1]; if(t>lo&&t<=now+6e4)return t}
+  for(let k=1;k<=3;k++){const t=parseInt(s.slice(k,k+8),36); if(t>lo&&t<=now+6e4)return t}
+  return 0};
+const IMP_COLS=[['schools','فعاليات المدارس'],['tasks','المهام'],['memos','المذكرات'],['contacts','الدليل'],['prisons','المؤسسات الإصلاحية']];
+function impTodayScan(){
+  const today=todayISO(), qd=t=>new Date(new Date(t).getTime()+3*3600*1000).toISOString().slice(0,10);
+  const logs=(state.sysLog||[]).filter(l=>l&&l.t&&qd(l.t)===today&&/^استيراد/.test(l.what||'')&&!/المستبعدة/.test(l.what||''))
+    .map(l=>({t:new Date(l.t).getTime(),what:l.what,detail:l.detail||'',u:l.u||'',recs:[]})).sort((a,b)=>a.t-b.t);
+  const all=[]; IMP_COLS.forEach(([c,lbl])=>(OFF()[c]||[]).forEach(r=>all.push({c,lbl,r})));
+  Object.keys(state.years||{}).forEach(y=>((state.years[y]||{}).events||[]).forEach(r=>all.push({c:'events',y,lbl:'الفعاليات '+y,r})));
+  const other=[], fit=(l,x)=>{const lb=(IMP_MAPS[x.c]||{}).label; return (x.c==='prisons'&&/المؤسسات/.test(l.what))||(lb?l.what.includes(lb):false)};
+  /* أولاً: السجلات الموسومة بوقت الاستيراد (مطابقة دقيقة) */
+  all.forEach(x=>{if(!x.r||x.r.led==='flag'||!x.r.impAt)return; const at=new Date(x.r.impAt).getTime(); if(qd(at)!==today)return;
+    const b=logs.find(l=>Math.abs(at-l.t)<5000&&fit(l,x)); if(b){b.recs.push(x); b.exact=true} else other.push(x)});
+  /* ثانياً: استيرادات سابقة بلا وسم — بوقت إنشاء السجل خلال الدقيقة السابقة للاستيراد */
+  all.forEach(x=>{if(!x.r||x.r.led==='flag'||x.r.impAt)return; const t=idTime(x.r.id); if(!t||qd(t)!==today)return;
+    const b=logs.find(l=>!l.exact&&t<=l.t+3000&&t>=l.t-60000&&fit(l,x)); if(b)b.recs.push(x); else if(x.r.impRow)other.push(x)});
+  return {logs:logs.filter(l=>l.recs.length),other};
+}
+function impUndoDlg(){
+  if(!isManager()){toast('التراجع عن الاستيراد للمدير فقط',true);return}
+  const S=impTodayScan(), G=[...S.logs.map(l=>({...l,on:true})),...(S.other.length?[{t:0,what:'سجلات مستوردة اليوم دون سطر في سجل النظام',detail:'',recs:S.other,on:true}]:[])];
+  const tm=t=>t?new Date(t).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'—';
+  const row=x=>{const r=x.r; return esc(r.school||r.name||r.title||r.topic||r.kind||r.id)+(r.date||r.dateFrom?` <small class="tnum">${esc(dmy(r.date||r.dateFrom))}</small>`:'')};
+  offDrawer('التراجع عن استيرادات اليوم',`${dmy(todayISO())} — كل الصفحات`,G.length?`
+    <div class="note-risk" style="margin-top:0">سيُحذف ما أضافته عمليات الاستيراد المحددة اليوم فقط. ما أدخلته يدوياً أو عدّلته لا يُمس.
+      المحذوف يذهب إلى «سلة المحذوفات» (30 يوماً) ويمكن استرجاعه.</div>
+    ${G.map((g,i)=>`<div class="revCard"><label style="display:flex;gap:8px;align-items:center;font-weight:700;cursor:pointer">
+      <input type="checkbox" class="iuPick" data-i="${i}" checked> ${esc(g.what)} — <span class="tnum">${tm(g.t)}</span> · ${g.recs.length} سجلاً</label>
+      ${g.detail||g.u?`<div class="hint" style="margin:2px 0 0">${esc(g.detail)}${g.u?' · '+esc(g.u):''}</div>`:''}
+      <details style="margin-top:4px"><summary>عرض السجلات</summary><ol style="margin:4px 0 0;padding-inline-start:20px;font-size:12.5px">${
+        g.recs.map((x,j)=>`<li><label style="cursor:pointer"><input type="checkbox" class="iuRec" data-i="${i}" data-j="${j}" checked> ${esc(x.lbl)}: ${row(x)}</label></li>`).join('')}</ol></details></div>`).join('')}`
+    :'<p class="hint">لا توجد عمليات استيراد اليوم.</p>',
+    `${G.length?`<button class="btn btn-d" id="iuGo">${icon('trash')}التراجع عن الاستيراد المحدد</button>`:''}<button class="btn" id="dCancel">إغلاق</button>`);
+  $('#dCancel').onclick=closeDrawer;
+  if(!$('#iuGo'))return;
+  document.querySelectorAll('.iuPick').forEach(b=>b.onchange=()=>document.querySelectorAll(`.iuRec[data-i="${b.dataset.i}"]`).forEach(x=>x.checked=b.checked));
+  $('#iuGo').onclick=()=>{
+    const sel=[...document.querySelectorAll('.iuPick:checked')].map(x=>G[+x.dataset.i]);
+    const R=[...document.querySelectorAll('.iuRec:checked')].filter(x=>document.querySelector(`.iuPick[data-i="${x.dataset.i}"]`).checked).map(x=>G[+x.dataset.i].recs[+x.dataset.j]);
+    if(!R.length){toast('حدِّد عملية استيراد واحدة على الأقل',true);return}
+    if(!confirm(`سيُحذف ${R.length} سجلاً أُضيفت بالاستيراد اليوم (${sel.length} عملية).\nتذهب إلى سلة المحذوفات ويمكن استرجاعها خلال 30 يوماً.\n\nهل تريد المتابعة؟`))return;
+    const ids=new Set(R.map(x=>x.c+'|'+(x.y||'')+'|'+x.r.id));
+    IMP_COLS.forEach(([c])=>{if(OFF()[c])OFF()[c]=OFF()[c].filter(r=>!ids.has(c+'||'+r.id))});
+    Object.keys(state.years||{}).forEach(y=>{const Y=state.years[y]; if(Y&&Y.events)Y.events=Y.events.filter(r=>!ids.has('events|'+y+'|'+r.id))});
+    sysLog('تراجع عن استيرادات اليوم',`حُذف ${R.length} سجلاً من ${sel.length} عملية استيراد: ${sel.map(g=>g.what+' '+tm(g.t)).join(' · ')}`);
+    save(); closeDrawer();
+    [hRender,vRender,zRender,tRender,aRender,dRender].forEach(f=>{try{f()}catch(e){}});
+    toast(`تم التراجع: حُذف ${R.length} سجلاً مستورداً اليوم`);
+  };
 }
 /* استكمال الحقول التي لم ترد في الملف بقيم معقولة */
 function impDefaults(kind,r){
@@ -12287,11 +12347,11 @@ function gsRun(){
       +'<hr>'+it('cal','cal','تقويم الإدارة','كل المواعيد')+(mgr?it('ntf','alert','الإشعارات','ردود الأقسام')+it('dq','check','جودة البيانات','السجلات الناقصة'):'')
       +it('dark','target',document.documentElement.classList.contains('dark')?'الوضع النهاري':'الوضع الليلي','')
       +(canSeePlan('tasks')?it('commit','chart','التزام الأقسام',''):'')
-      +(mgr?'<hr>'+it('trash','trash','سلة المحذوفات','30 يوماً')+it('hist','edit','آخر التغييرات','')+it('backup','dl','نسخة احتياطية الآن',ledBackupAgo()):'');
+      +(mgr?'<hr>'+it('trash','trash','سلة المحذوفات','30 يوماً')+it('hist','edit','آخر التغييرات','')+it('impundo','trash','التراجع عن استيرادات اليوم','كل الصفحات')+it('backup','dl','نسخة احتياطية الآن',ledBackupAgo()):'');
     Mn.hidden=!Mn.hidden; R.hidden=true});
   Mn.addEventListener('click',e=>{const b=e.target.closest('[data-gst]'); if(!b)return; Mn.hidden=true;
     ({morning:()=>fsShow(true),tkmorn:tkMorning,weekly:()=>repWeekly(),monthly:repMonthlyDlg,commit:tkCommitDlg,quarter:repQuarterDlg,noreply:()=>repNoReply(),cal:calOpen,ntf:ntfDlg,dq:dqDlg,dark:darkToggle,
-      trash:ledTrashDlg,hist:ledRecentDlg,backup:()=>{downloadBackup()}})[b.dataset.gst]()});
+      trash:ledTrashDlg,hist:ledRecentDlg,impundo:impUndoDlg,backup:()=>{downloadBackup()}})[b.dataset.gst]()});
 })();
 
 
