@@ -1671,7 +1671,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <button class="tab" data-view="dir"><span class="tabIc"><svg class="ic"><use href="#i-phone"/></svg></span>الدليل والمراسلات</button>
     </div>
   </div>
-  <div class="navFoot"><span class="saveState" id="saveState">—</span></div>
+  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.11.29 — v3</div></div>
 </nav>
 
 <div class="vtabs" id="vtabs" hidden><div class="vtList" id="vtList" role="tablist" aria-label="الصفحات المفتوحة"></div>
@@ -5958,18 +5958,20 @@ function schWeekOf(iso){
 const SCH_DAYN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const schSl=iso=>`${iso.slice(8,10)}/${iso.slice(5,7)}/${iso.slice(0,4)}`;
 const schDayN=iso=>SCH_DAYN[new Date(iso+'T12:00:00').getDay()];
-const schWeekLabel=(y,m,w)=>{const W=schWeeks(y,m)[w-1]; if(!W)return `الأسبوع ${WK_NAMES[w]||w}`; const r=schWeekRange(y,m,w);
-  return `الأسبوع ${WK_NAMES[w]||w} | من ${schDayN(r.from)} ${schSl(r.from)} إلى ${schDayN(r.to)} ${schSl(r.to)}`};
+/* الأسبوع يُعرض بفترة التجميع: من الخميس السابق إلى الأربعاء (يُقفل نهاية الأربعاء) */
+const schWeekLabel=(y,m,w)=>{const W=schWeeks(y,m)[w-1]; if(!W)return `الأسبوع ${WK_NAMES[w]||w}`; const win=schWin(y,m,w);
+  if(!win.length)return `الأسبوع ${WK_NAMES[w]||w}`; const a=win[0], b=win[win.length-1];
+  return `الأسبوع ${WK_NAMES[w]||w} | من ${schDayN(a)} ${schSl(a)} إلى ${schDayN(b)} ${schSl(b)}`};
 /* التحقق: تاريخ الفعالية داخل نطاق الأسبوع المختار من الشهر المختار */
 function schWeekCheck(y,m,w,date){
-  const r=schWeekRange(y,m,w), d=String(date||'').slice(0,10);
-  const ok=/^\d{4}-\d{2}-\d{2}$/.test(d)&&d>=r.from&&d<=r.to;
-  return {ok,r,msg:ok?'':`تاريخ المرفق لا يتوافق مع الأسبوع المختار. يجب أن يكون المرفق ضمن الفترة من ${schSl(r.from)} إلى ${schSl(r.to)}.`};
+  const r=schWeekRange(y,m,w), d=String(date||'').slice(0,10), win=schWin(y,m,w);
+  const ok=/^\d{4}-\d{2}-\d{2}$/.test(d)&&win.includes(d), a=win[0]||r.from, b=win[win.length-1]||r.to;
+  return {ok,r,msg:ok?'':`تاريخ المرفق لا يتوافق مع الأسبوع المختار. يجب أن يكون المرفق ضمن الفترة من ${schSl(a)} إلى ${schSl(b)}.`};
 }
 /* سجل صالح: تاريخه يقع في أسبوعه المسجَّل (يُستخدم قبل الحفظ في السحابة أيضاً) */
 const schRecValid=x=>{if(!x||!x.date||!x.week)return true; const d=String(x.date).slice(0,10);
   if(!schIsoOk(d))return true;
-  return schWeekCheck(+d.slice(0,4),+d.slice(5,7),+x.week,d).ok||+x.week===schEffWeek(d).w};
+  return +x.week===schWeekOf(d)||+x.week===schEffWeek(d).w};
 /* منع التكرار: المدرسة + الداعية + العنوان + التاريخ */
 const schDupKey=x=>`${impNorm(x.school)}|${impNorm(x.by)}|${impNorm(x.topic)}|${String(x.date||'').slice(0,10)}`;
 /* ── أسبوع التجميع: يبدأ الأحد ويُقفل نهاية الأربعاء ويُرفع التقرير الخميس.
@@ -6167,7 +6169,7 @@ function openSchool(id){
         return [y0-1,y0,y0+1].flatMap(y=>Array.from({length:12},(_,i)=>[y,i+1])).filter(([y,m])=>Math.abs((y-y0)*12+m-m0)<=12)
           .map(([y,m])=>`<option value="${y}-${m}"${y===y0&&m===m0?' selected':''}>${MN[m]} ${y}</option>`).join('')})()}</select></div>
     </div>
-    <div class="fg"><label>الأسبوع <small class="hij">من الأحد إلى السبت — 4 أسابيع في الشهر</small></label><select data-o="week" id="schW"></select>
+    <div class="fg"><label>الأسبوع <small class="hij">التجميع من الخميس إلى الأربعاء — 4 أسابيع في الشهر</small></label><select data-o="week" id="schW"></select>
       <div id="schWr" class="hint" style="margin:4px 0 0"></div></div>
     <div class="g2">
       <div class="fg"><label>تاريخ التنفيذ</label><input type="date" data-o="date" value="${esc(s.date||'')}"><div class="fieldErr" id="schDErr"></div><div class="schMv" id="schMvN" style="white-space:normal"></div></div>
@@ -6209,14 +6211,15 @@ function openSchool(id){
   const wkPaint=(keepW)=>{const [y,m]=$('#schM').value.split('-').map(Number), W=$('#schW'), cur=keepW||+W.value||schWeekOf(s.date)||+s.week||1;
     W.innerHTML=schWeekNums(y,m).map(x=>`<option value="${x}"${x===Math.min(cur,4)?' selected':''}>${esc(schWeekLabel(y,m,x))}</option>`).join('');
     const r=schWeekRange(y,m,+W.value), dI=$('#dBody [data-o="date"]');
-    $('#schWr').innerHTML=`${icon('cal')}الأسبوع ${WK_NAMES[+W.value]} | من ${schDayN(r.from)} <b>${schSl(r.from)}</b> إلى ${schDayN(r.to)} <b>${schSl(r.to)}</b>`;
-    const win=schWin(y,m,+W.value); dI.min=win[0]&&win[0]<r.from?win[0]:r.from; dI.max=r.to; if(!dI.value)dI.value=win.find(d=>d>=r.from)||r.from; wkCheck()};
+    const win=schWin(y,m,+W.value), wa=win[0]||r.from, wb=win[win.length-1]||r.to;
+    $('#schWr').innerHTML=`${icon('cal')}الأسبوع ${WK_NAMES[+W.value]} | من ${schDayN(wa)} <b>${schSl(wa)}</b> إلى ${schDayN(wb)} <b>${schSl(wb)}</b> <small>(يُقفل التجميع نهاية الأربعاء)</small>`;
+    dI.min=wa; dI.max=wb; if(!dI.value)dI.value=win.find(d=>d>=r.from)||r.from; wkCheck()};
   /* مقبول: داخل الأسبوع (الأحد–السبت) أو داخل نافذة تجميعه (خميس الأسبوع السابق–الأربعاء) */
   const wkCheck=()=>{const [y,m]=$('#schM').value.split('-').map(Number), w=+$('#schW').value, d=fv('date'), c=schWeekCheck(y,m,w,d);
     if(!c.ok&&schWin(y,m,w).includes(d))c.ok=true;
     $('#schDErr').textContent=d&&!c.ok?c.msg:'';
     $('#schMvN').textContent=c.ok&&schMoved(d)?SCH_MOVED_MSG+' ('+schWkName(d)+')':''; return c};
-  wkPaint(schWeekOf(s.date)||+s.week||1);
+  wkPaint((s.date&&schIsoOk(s.date)&&schEffWeek(s.date).w)||+s.week||1);
   $('#schM').onchange=()=>wkPaint(); $('#schW').onchange=()=>wkPaint(+$('#schW').value);
   $('#dBody [data-o="date"]').addEventListener('input',wkCheck);
   if(ro)$('#dBody').querySelectorAll('input,select,textarea').forEach(el=>el.disabled=true);
