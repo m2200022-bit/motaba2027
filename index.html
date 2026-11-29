@@ -587,6 +587,14 @@ textarea{resize:vertical;min-height:64px;line-height:1.65}
 .annStat .m{margin-top:8px}
 /* لوحة القيادة */
 .drawer.wide{width:min(1200px,100%)}
+.schMv{font-size:11px;color:#a15c12;font-weight:600;margin-top:2px;white-space:nowrap}
+.revCard{border:1px solid var(--line,#ddd);border-radius:10px;padding:10px 12px;margin:0 0 10px;background:var(--card,#fff)}
+.revCard.ok{border-color:#9cc9a8;background:#f3faf5}
+.revCard .rh{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:6px}
+.revCard .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.revAsk{background:#fff7e6;border:1px solid #f0c98a;border-radius:8px;padding:8px 10px;margin-top:8px}
+html.dark .revCard{background:#1d2622}html.dark .revCard.ok{background:#1b2a20}html.dark .revAsk{background:#2e2715;border-color:#6b5524}
+.revSum td{padding:6px 10px}
 .ntfN{position:absolute;top:-4px;left:-4px;min-width:17px;height:17px;border-radius:9px;background:#B42318;color:#fff;font-size:10.5px;font-weight:700;line-height:17px;text-align:center;padding:0 4px}
 .calG{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .calH{text-align:center;font-weight:700;font-size:12.5px;color:var(--ink2);padding:4px 0}
@@ -5907,8 +5915,9 @@ function openMemo(id,pre){
 
 /* ══════════ فعاليات المدارس ══════════ */
 let hView=[];
-const schMonth=s=>{const d=String(s.date||''); return d?+d.slice(5,7):0};
-const schYear =s=>{const d=String(s.date||''); return d?d.slice(0,4):''};
+/* الشهر والسنة يتبعان «التاريخ المحتسب» (فعالية الخميس–السبت تُحتسب في الأسبوع التالي ولو وقع في شهر جديد) */
+const schMonth=s=>{const d=String(s.date||''); return d?+schEff(d).slice(5,7):0};
+const schYear =s=>{const d=String(s.date||''); return d?schEff(d).slice(0,4):''};
 const HY=()=>String(state.hy||state.year);
 const WK_NAMES=['','الأول','الثاني','الثالث','الرابع','الخامس','السادس'];
 /* ميدان الفعالية: أقسام النشاط النسائي بنات دائماً، وإلا كما سُجِّل */
@@ -5958,10 +5967,30 @@ function schWeekCheck(y,m,w,date){
   return {ok,r,msg:ok?'':`تاريخ المرفق لا يتوافق مع الأسبوع المختار. يجب أن يكون المرفق ضمن الفترة من ${schSl(r.from)} إلى ${schSl(r.to)}.`};
 }
 /* سجل صالح: تاريخه يقع في أسبوعه المسجَّل (يُستخدم قبل الحفظ في السحابة أيضاً) */
-const schRecValid=x=>{if(!x||!x.date||!x.week)return true; const d=String(x.date);
-  return schWeekCheck(+d.slice(0,4),+d.slice(5,7),+x.week,d).ok};
+const schRecValid=x=>{if(!x||!x.date||!x.week)return true; const d=String(x.date).slice(0,10);
+  if(!schIsoOk(d))return true;
+  return schWeekCheck(+d.slice(0,4),+d.slice(5,7),+x.week,d).ok||+x.week===schEffWeek(d).w};
 /* منع التكرار: المدرسة + الداعية + العنوان + التاريخ */
 const schDupKey=x=>`${impNorm(x.school)}|${impNorm(x.by)}|${impNorm(x.topic)}|${String(x.date||'').slice(0,10)}`;
+/* ── أسبوع التجميع: يبدأ الأحد ويُقفل نهاية الأربعاء ويُرفع التقرير الخميس.
+   فعاليات الخميس والجمعة والسبت تُحفظ بتاريخها الحقيقي وتُحتسب تلقائياً في الأسبوع التالي
+   (ولو كان في شهر أو سنة جديدة). التواريخ تُخزَّن ISO وتُعرض DD/MM/YYYY بتوقيت قطر. ── */
+const schAdd=(iso,n)=>{const d=new Date(iso+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10)};
+const schIsoOk=iso=>{const t=String(iso||''); if(!/^\d{4}-\d{2}-\d{2}$/.test(t))return false;
+  const d=new Date(t+'T12:00:00Z'); return !isNaN(d)&&d.toISOString().slice(0,10)===t};
+const schWd=iso=>new Date(iso+'T12:00:00Z').getUTCDay();
+/* التاريخ المحتسب: الخميس/الجمعة/السبت ← الأحد التالي، وما عداها كما هو */
+const schEff=iso=>{const t=String(iso||'').slice(0,10); if(!schIsoOk(t))return t; const w=schWd(t); return w>=4?schAdd(t,7-w):t};
+const schEffWeek=iso=>{const e=schEff(iso); return {wd:e,y:+e.slice(0,4),m:+e.slice(5,7),w:schWeekOf(e)}};
+const SCH_MOVED_MSG='تم احتساب هذه الفعالية ضمن الأسبوع التالي لأن تاريخها يقع بعد إقفال فترة التجميع الأسبوعية يوم الأربعاء.';
+/* هل نقل الإقفالُ الفعاليةَ إلى أسبوع آخر؟ */
+const schMoved=iso=>{const t=String(iso||'').slice(0,10); if(!schIsoOk(t))return false; const e=schEff(t);
+  return e!==t&&(e.slice(0,7)!==t.slice(0,7)||schWeekOf(e)!==schWeekOf(t))};
+/* نافذة التجميع لأسبوع: كل الأيام التي تُحتسب فيه */
+function schWin(y,m,w){const r=schWeekRange(y,m,w), out=[];
+  for(let d=schAdd(r.from,-6);d<=r.to;d=schAdd(d,1)){const e=schEff(d); if(e>=r.from&&e<=r.to)out.push(d)} return out}
+/* اسم الأسبوع المحتسب لتاريخ: «الأسبوع الثاني — نوفمبر 2026» */
+const schWkName=iso=>{if(!schIsoOk(String(iso||'')))return '—'; const e=schEffWeek(iso); return `الأسبوع ${WK_NAMES[e.w]||e.w} — ${MN[e.m]} ${e.y}`};
 /* قوائم الأسابيع في الصفحة تتبع أسابيع الشهر المعروض */
 function schWeekSelects(){
   const y=HY(), m=HM(), N=schWeekNums(y,m);
@@ -5980,7 +6009,10 @@ document.addEventListener('change',e=>{
 });
 /* السجلات القديمة: الأسبوع يُعاد حسابه من تاريخ التنفيذ بالقاعدة الجديدة */
 function schWeekSync(){
-  (OFF().schools||[]).forEach(s=>{const w=schWeekOf(s.date); if(w&&+s.week!==w)s.week=w});
+  (OFF().schools||[]).forEach(s=>{const d=String(s.date||'').slice(0,10); if(!schIsoOk(d))return;
+    const e=schEffWeek(d); if(e.w&&+s.week!==e.w)s.week=e.w;
+    if(schMoved(d)){if(s.wd!==e.wd)s.wd=e.wd; if(s.moved!==true)s.moved=true}
+    else{if('wd' in s)delete s.wd; if('moved' in s)delete s.moved}});
 }
 /* تاريخ الفعالية المستوردة: أول يوم في أسبوعها */
 const schWeekDate=(y,m,w)=>schWeekRange(y,m,w).from;
@@ -6040,7 +6072,7 @@ function hTable(){
     <td><input type="checkbox" class="hPick" data-id="${esc(s.id)}"></td>
     <td class="tnum">${i+1}</td><td>${esc(s.school||'')}</td><td>${esc(schDomain(s))}</td>
     <td>${esc(s.lvl||'')}</td><td>${esc(s.week?'الأسبوع '+(WK_NAMES[s.week]||s.week):'')}</td>
-    <td class="tnum">${esc(dmy(s.date||''))}</td><td>${esc(s.type||'')}</td><td>${esc(s.topic||'')}</td>
+    <td class="tnum">${esc(dmy(s.date||''))}${schMoved(s.date)?`<div class="schMv" title="${esc(SCH_MOVED_MSG)}">↪ احتُسبت في الأسبوع التالي</div>`:''}</td><td>${esc(s.type||'')}</td><td>${esc(s.topic||'')}</td>
     <td>${esc(s.by||'')}</td><td class="tnum">${esc(s.count||'')}</td>
     <td>${esc(s.impact||'')}</td><td>${esc(s.dept||'')}</td>
     <td><span class="badge b-${WF_BADGE[s.state]||'none'}"><span class="d"></span>${esc(WF_TXT[s.state]||'مسودة')}</span></td>
@@ -6061,11 +6093,11 @@ function hSel(){
     if(!ds.dataset.f){ds.dataset.f='1'; offSelect(ds,deptList(),'— اختر القسم الجديد —','')}}
   const ws=$('#h_weekTo'), wb=$('#h_moveWeek'), sb=$('#h_spread'); if(ws&&wb){const ok=isManager()||!!mineDept(); ws.hidden=wb.hidden=!ok; wb.disabled=!n; if(sb){sb.hidden=!ok; sb.disabled=!n}}
 }
-/* توزيع الفعاليات المحدَّدة على أيام العمل في أسبوعها: كل فعالية بتاريخ متتابع (الأحد–الخميس) بدل يوم واحد */
+/* توزيع الفعاليات المحدَّدة على أيام التجميع في أسبوعها (الأحد–الأربعاء) بالتتابع بدل يوم واحد */
 function hSpreadDays(){
   const sel=hPicked().filter(s=>offCanEdit('schools',s)); if(!sel.length){toast('حدِّد فعاليات يمكنك تعديلها أولاً',true);return}
   if(!confirm(`توزيع ${sel.length} فعالية على أيام أسبوعها بالتتابع؟`))return;
-  const workDays=(a,b)=>{const out=[]; for(let d=a;d<=b;d=plusDays(d,1)){const wd=new Date(d+'T00:00:00').getDay(); if(wd!==5&&wd!==6)out.push(d)} return out.length?out:[a]};
+  const workDays=(a,b)=>{const out=[]; for(let d=a;d<=b;d=schAdd(d,1)){if(schWd(d)<=3)out.push(d)} return out.length?out:[a]};
   const groups={};
   sel.forEach(s=>{const y=schYear(s)||HY(), m=schMonth(s)||HM(), w=+s.week||1; const k=`${y}-${m}-${w}`;
     if(!groups[k]){const r=schWeekRange(y,m,w); groups[k]={days:workDays(r.from,r.to),i:0}}
@@ -6082,7 +6114,8 @@ function hMoveWeek(){
   let moved=0;
   sel.forEach(s=>{const y=schYear(s)||HY(), m=schMonth(s)||HM(); const r=schWeekRange(y,m,w);
     const old=s.week, oldD=s.date; s.week=w;
-    if(!(s.date>=r.from&&s.date<=r.to)){s.date=r.from; moved++}
+    const okW=schIsoOk(String(s.date||''))&&schEffWeek(s.date).w===w&&schEff(s.date).slice(0,7)===r.from.slice(0,7);
+    if(!okW){s.date=schWin(y,m,w).find(d=>d>=r.from)||r.from; moved++}
     s.log=s.log||[]; s.log.push({at:new Date().toISOString(),by:me.name||me.u,what:`تعديل الأسبوع: ${WK_NAMES[old]||old||'—'} ← ${WK_NAMES[w]}${oldD!==s.date?' · التاريخ '+oldD+' ← '+s.date:''}`})});
   sysLog('تعديل أسبوع فعاليات مدرسية',`${sel.length} فعالية ← الأسبوع ${WK_NAMES[w]}`);
   save(); hRender(); toast(`نُقلت ${sel.length} فعالية إلى الأسبوع ${WK_NAMES[w]}${moved?' (عُدّل تاريخ '+moved+' منها)':''}`);
@@ -6130,14 +6163,14 @@ function openSchool(id){
       <div class="fg"><label>المرحلة ${isManager()?`<button type="button" class="rowbtn" id="lvQuick" title="إضافة مرحلة جديدة" style="margin-inline-start:6px;padding:0 6px">${icon('plus')}</button>`:''}</label><select data-o="lvl">
         <option value="">— غير محددة —</option>${SCH_LVLS().map(x=>
         `<option ${x===s.lvl?'selected':''} value="${esc(x)}">${esc(x)}</option>`).join('')}</select></div>
-      <div class="fg"><label>الشهر</label><select id="schM">${(()=>{const y0=s.date?+s.date.slice(0,4):+HY(), m0=s.date?+s.date.slice(5,7):HM();
+      <div class="fg"><label>الشهر</label><select id="schM">${(()=>{const e0=s.date?schEff(s.date):'', y0=e0?+e0.slice(0,4):+HY(), m0=e0?+e0.slice(5,7):HM();
         return [y0-1,y0,y0+1].flatMap(y=>Array.from({length:12},(_,i)=>[y,i+1])).filter(([y,m])=>Math.abs((y-y0)*12+m-m0)<=12)
           .map(([y,m])=>`<option value="${y}-${m}"${y===y0&&m===m0?' selected':''}>${MN[m]} ${y}</option>`).join('')})()}</select></div>
     </div>
     <div class="fg"><label>الأسبوع <small class="hij">من الأحد إلى السبت — 4 أسابيع في الشهر</small></label><select data-o="week" id="schW"></select>
       <div id="schWr" class="hint" style="margin:4px 0 0"></div></div>
     <div class="g2">
-      <div class="fg"><label>تاريخ التنفيذ</label><input type="date" data-o="date" value="${esc(s.date||'')}"><div class="fieldErr" id="schDErr"></div></div>
+      <div class="fg"><label>تاريخ التنفيذ</label><input type="date" data-o="date" value="${esc(s.date||'')}"><div class="fieldErr" id="schDErr"></div><div class="schMv" id="schMvN" style="white-space:normal"></div></div>
       <div class="fg"><label>نوع الفعالية</label>
         <input type="text" data-o="type" list="schTypes" value="${esc(s.type||'')}"></div>
     </div>
@@ -6163,7 +6196,12 @@ function openSchool(id){
     <table class="miniTbl"><thead><tr><th style="width:120px">التاريخ</th><th style="width:190px">بواسطة</th>
       <th>الإجراء</th></tr></thead><tbody>${(s.log||[]).map(l=>
       `<tr><td class="tnum">${esc((l.at||'').slice(0,10))}</td><td>${esc(l.by||'')}</td>
-       <td>${esc(WF_TXT[l.to]||l.to||'')}</td></tr>`).join('')}</tbody></table></div></div>`:''}`,
+       <td>${esc(WF_TXT[l.to]||l.to||'')}</td></tr>`).join('')}</tbody></table></div></div>`:''}
+  ${(s.dateLog||[]).length?`<div class="sec"><h3>${icon('info')}سجل تدقيق التاريخ</h3><div class="in" style="overflow:auto">
+    <table class="miniTbl"><thead><tr><th>السطر</th><th>التاريخ الأصلي</th><th>من</th><th>إلى</th><th>الأسبوع قبل ← بعد</th><th>السبب</th><th>بواسطة</th><th>الوقت</th><th>المصدر</th></tr></thead><tbody>${
+      s.dateLog.map(l=>`<tr><td class="tnum">${esc(String(l.row||'—'))}</td><td class="tnum">${esc(l.orig||'—')}</td><td class="tnum">${esc(l.from?schSl(l.from):'—')}</td>
+        <td class="tnum">${esc(l.act==='keep'?'(أُبقي)':(l.to?schSl(l.to):'—'))}</td><td>${esc((l.wBefore||'—')+' ← '+(l.wAfter||'—'))}</td><td>${esc(l.reason||'')}</td>
+        <td>${esc(l.by||'')}</td><td class="tnum">${esc(String(l.at||'').replace('T',' ').slice(0,16))}</td><td>${esc(l.src||'')}</td></tr>`).join('')}</tbody></table></div></div>`:''}`,
     ro?`<button class="btn" id="dCancel">إغلاق</button>`
       :`<button class="btn btn-p" id="dSave">حفظ</button>${!isNew&&isManager()?
         `<button class="btn btn-d" id="dDel">${icon('trash')}حذف</button>`:''}<button class="btn" id="dCancel">إلغاء</button>`);
@@ -6172,9 +6210,12 @@ function openSchool(id){
     W.innerHTML=schWeekNums(y,m).map(x=>`<option value="${x}"${x===Math.min(cur,4)?' selected':''}>${esc(schWeekLabel(y,m,x))}</option>`).join('');
     const r=schWeekRange(y,m,+W.value), dI=$('#dBody [data-o="date"]');
     $('#schWr').innerHTML=`${icon('cal')}الأسبوع ${WK_NAMES[+W.value]} | من ${schDayN(r.from)} <b>${schSl(r.from)}</b> إلى ${schDayN(r.to)} <b>${schSl(r.to)}</b>`;
-    dI.min=r.from; dI.max=r.to; if(!dI.value)dI.value=r.from; wkCheck()};
-  const wkCheck=()=>{const [y,m]=$('#schM').value.split('-').map(Number), c=schWeekCheck(y,m,+$('#schW').value,fv('date'));
-    $('#schDErr').textContent=fv('date')&&!c.ok?c.msg:''; return c};
+    const win=schWin(y,m,+W.value); dI.min=win[0]&&win[0]<r.from?win[0]:r.from; dI.max=r.to; if(!dI.value)dI.value=win.find(d=>d>=r.from)||r.from; wkCheck()};
+  /* مقبول: داخل الأسبوع (الأحد–السبت) أو داخل نافذة تجميعه (خميس الأسبوع السابق–الأربعاء) */
+  const wkCheck=()=>{const [y,m]=$('#schM').value.split('-').map(Number), w=+$('#schW').value, d=fv('date'), c=schWeekCheck(y,m,w,d);
+    if(!c.ok&&schWin(y,m,w).includes(d))c.ok=true;
+    $('#schDErr').textContent=d&&!c.ok?c.msg:'';
+    $('#schMvN').textContent=c.ok&&schMoved(d)?SCH_MOVED_MSG+' ('+schWkName(d)+')':''; return c};
   wkPaint(schWeekOf(s.date)||+s.week||1);
   $('#schM').onchange=()=>wkPaint(); $('#schW').onchange=()=>wkPaint(+$('#schW').value);
   $('#dBody [data-o="date"]').addEventListener('input',wkCheck);
@@ -6199,15 +6240,26 @@ function openSchool(id){
     const twin=(OFF().schools||[]).find(x=>x.id!==s.id&&schDupKey(x)===dk);
     if(twin){toast('هذه الفعالية مسجَّلة مسبقاً بنفس المدرسة والداعية والعنوان والتاريخ',true);return}
     const base=isNew?{id:uid('s'),log:[]}:s;
-    const rec={...base,school,domain:fv('domain'),domX:true,lvl:fv('lvl'),week:+fv('week')||schWeekOf(date)||1,
+    /* تعديل تاريخ فعالية موجودة يُسجَّل في سجل التدقيق (لا يُحذف التاريخ الأصلي أبداً) */
+    let dateLog=s.dateLog||undefined;
+    if(!isNew&&s.date&&s.date!==date){
+      const why=(prompt(`سبب تعديل التاريخ من ${schSl(s.date)} إلى ${schSl(date)}:`,'')??null); if(why===null)return;
+      dateLog=[...(s.dateLog||[]),{row:s.impRow||'',id:s.id,school,title:fv('topic'),orig:(s.dateLog&&s.dateLog[0]&&s.dateLog[0].orig)||schSl(s.date),
+        from:s.date,to:date,reason:why.trim(),by:me.name||me.u,at:new Date(Date.now()+3*3600*1000).toISOString().slice(0,19),
+        wBefore:schWkName(s.date),wAfter:schWkName(date),src:'بعد الاستيراد'}];
+    }
+    const rec={...base,school,domain:fv('domain'),domX:true,lvl:fv('lvl'),week:schEffWeek(date).w||+fv('week')||1,
       date,type:fv('type'),topic:fv('topic'),desc:fv('desc'),by:fv('by'),count:fv('count'),
       impact:fv('impact'),photos:fv('photos'),
       dept:isManager()?fv('dept'):(s.dept||mineDept()),
       state:isManager()?fv('state'):(isNew?'draft':s.state)};
-    if(isNew)OFF().schools.push(rec); else Object.assign(s,rec);
-    /* الشهر والسنة يتبعان تاريخ التنفيذ حتى لا تختفي الفعالية عن صاحبها */
-    const mo=+date.slice(5,7); if(mo>=1&&mo<=12)state.hm=mo;
-    state.hy=date.slice(0,4);
+    if(dateLog)rec.dateLog=dateLog;
+    if(schMoved(date)){rec.wd=schEff(date); rec.moved=true}else{delete rec.wd; delete rec.moved}
+    if(isNew)OFF().schools.push(rec); else{Object.assign(s,rec); if(!rec.moved){delete s.wd; delete s.moved}}
+    if(rec.moved)setTimeout(()=>toast(SCH_MOVED_MSG),900);
+    /* الشهر والسنة يتبعان التاريخ المحتسب حتى لا تختفي الفعالية عن صاحبها */
+    const ed=schEff(date), mo=+ed.slice(5,7); if(mo>=1&&mo<=12)state.hm=mo;
+    state.hy=ed.slice(0,4);
     sysLog(isNew?'إضافة فعالية مدرسية':'تعديل فعالية مدرسية',`${school} · ${rec.dept}`);
     save(); closeDrawer(); hRender(); toast(isNew?'أُضيفت الفعالية':'حُفظ التعديل')};
 }
@@ -8372,7 +8424,8 @@ function openImport(page,opts){
     const rows=t.split(/\r?\n/).filter(l=>l.trim()).map(l=>(l.includes('\t')?l.split('\t'):l.includes('|')?l.split('|'):l.split(/\s{2,}/)).map(impTxt));
     try{ load(rows,'النص الملصق') }catch(e){ fail(e) }
   },250)};
-  $('#impGo').onclick=impRun;
+  $('#impGo').onclick=kind==='schools'?schRevStart:impRun;
+  if(kind==='schools')$('#impGo').textContent='فحص الملف ومعاينة البيانات';
   $('#ov').classList.add('on');
   if(opts&&opts.paste)setTimeout(()=>{const ta=$('#impPaste'); if(ta)ta.focus()},50);
 }
@@ -8464,14 +8517,16 @@ function impBuild(){
       }
     }
     /* فعاليات المدارس: الصف الذي ينقصه التاريخ أو العنوان أو المدرسة يُتجاهل مع بيان السبب */
-    if(kind==='schools'){const need=[!rec.date&&'التاريخ',!String(rec.topic||'').trim()&&'العنوان (الموضوع)',!String(rec.school||'').trim()&&'اسم المدرسة'].filter(Boolean);
-      if(need.length){(impState.skip=impState.skip||[]).push({row:i+1,why:'لا يتوفر '+need.join(' و')}); return}}
+    if(kind==='schools'){const need=[!String(rec.topic||'').trim()&&'العنوان (الموضوع)',!String(rec.school||'').trim()&&'اسم المدرسة'].filter(Boolean);
+      const rawD=map.date!==undefined?impTxt(row[map.date]):'';
+      if(need.length){(impState.skip=impState.skip||[]).push({row:i+1,why:'لا يتوفر '+need.join(' و'),school:rec.school||'',topic:rec.topic||'',raw:rawD}); return}
+      rec.__rawDate=rawD}
     rec.__row=i+1; rec.__miss=miss;
     out.push(rec);
   });
   return out;
 }
-const impClean=r=>{const o={...r}; delete o.__row; delete o.__miss; return o};
+const impClean=r=>{const o={...r}; delete o.__row; delete o.__miss; delete o.__rawDate; return o};
 /* المرحلة من اسم المدرسة حين لا يذكرها الملف */
 function schStage(name){
   const n=impTxt(name);
@@ -8555,6 +8610,246 @@ function impRun(){
     prisons:zRender}[kind])();
   toast(added?`أُضيف ${added} سجلاً${dup?` · تُخطّي ${dup} مكرراً`:''}${skipped?` · استُبعد ${skipped} خارج الاختيار`:''}${
     part?` · ${part} فيه خانات فارغة تحتاج تكملة`:''}`:(skipped?`لم يُستورد شيء — ${skipped} صفاً خارج الشهر/الأسبوع المختار`:'كل الصفوف موجودة مسبقاً'),!added);
+}
+/* ══════════ فعاليات المدارس: فحص الملف ومعاينة البيانات قبل الاستيراد ══════════
+   لا يُعدَّل أي تاريخ إلا بموافقة المستخدم، والتعديلات على نسخة مؤقتة حتى الاعتماد،
+   ثم يُستورد كل شيء دفعة واحدة مع سجل تدقيق لكل تعديل تاريخ. */
+const SCH_REV_ERR='تم فحص الملف، وتبين وجود أخطاء أو تواريخ غير متوافقة مع فترة التقرير المختارة. يرجى مراجعة التفاصيل أدناه قبل اعتماد الملف.';
+const schNowQ=()=>new Date(Date.now()+3*3600*1000).toISOString().slice(0,19);   /* توقيت قطر */
+/* التاريخ المسجل كما يظهر في الملف */
+const schRawShow=it=>{const r=String(it.raw||''); if(/^\d{5}(\.\d+)?$/.test(r)&&it.orig)return schIsoOk(it.orig)?schSl(it.orig):r;
+  if(r)return r; return it.orig?(schIsoOk(it.orig)?schSl(it.orig):it.orig):'—'};
+const schDShow=d=>!d?'—':schIsoOk(d)?schSl(d):d;
+function schRevStart(){
+  const list=impBuild(); const y=+HY(), m=HM(), wk=+(($('#impWeek')||{}).value||0);
+  const items=[];
+  (impState.skip||[]).forEach(x=>items.push({row:x.row,school:x.school||'',topic:x.topic||'',raw:x.raw||'',orig:'',date:'',
+    st:'miss',why:x.why,errs:[{t:x.why,c:'miss'}],log:[],res:''}));
+  list.forEach(r=>{const c=impClean(r);
+    items.push({row:r.__row,rec:c,school:c.school||'',topic:c.topic||'',raw:r.__rawDate||'',orig:c.date||'',date:c.date||'',
+      st:'',errs:[],sugg:'',log:[],res:''})});
+  if(!items.length){toast('لا صفوف في الملف',true);return}
+  items.sort((a,b)=>a.row-b.row);
+  impState.rev={items,mode:'check',partial:false,q:'',y,m,wk,ym:`${y}-${String(m).padStart(2,'0')}`,spreadI:0};
+  items.forEach(it=>{if(it.st!=='miss')schRevCheck(it)});
+  schRevDups();
+  $('#drawer').classList.add('wide');
+  schRevPaint(schRevBad().length?'check':'sum');
+}
+/* فحص تاريخ سطر واحد */
+function schRevCheck(it){
+  const R=impState.rev, d=String(it.date||''); it.errs=[]; it.sugg=''; it.msg='';
+  const inYm=x=>schIsoOk(x)&&(x.slice(0,7)===R.ym||schEff(x).slice(0,7)===R.ym);
+  if(!d){
+    if(it.raw){it.errs.push({t:'صيغة التاريخ غير صحيحة',c:'format'}); it.msg=`لم يُفهم التاريخ «${it.raw}». أدخل التاريخ بصيغة يوم/شهر/سنة.`}
+    else{it.errs.push({t:'التاريخ غير موجود',c:'nodate'}); it.msg='لا يوجد تاريخ لهذه الفعالية في الملف.'}
+    if(R.wk){const win=schWin(R.y,R.m,R.wk).filter(x=>schWd(x)<=3&&x.slice(0,7)===R.ym); if(win.length){it.sugg=win[(R.spreadI++)%win.length];
+      it.msg+=` هل تقصد ${schSl(it.sugg)} (من أيام الأسبوع المختار)؟`}}
+    return}
+  const sw=/^\d{4}-\d{2}-\d{2}$/.test(d)&&+d.slice(8,10)<=12?`${d.slice(0,4)}-${d.slice(8,10)}-${d.slice(5,7)}`:'';
+  if(!schIsoOk(d)){
+    it.errs.push({t:'تاريخ غير حقيقي',c:'invalid'}); it.msg=`التاريخ ${schDShow(d)} غير موجود في التقويم.`;
+    if(sw&&inYm(sw)){it.sugg=sw; it.errs[0].t+=' — احتمال تبديل اليوم والشهر'; it.msg+=` هل تقصد ${schSl(sw)}؟`}
+    return}
+  if(!inYm(d)){
+    const ms=R.ym+'-01', me=schAdd(schAdd(ms,32).slice(0,7)+'-01',-1);
+    let t='لا يتوافق مع شهر التقرير المختار';
+    if(sw&&sw!==d&&inYm(sw)){t='احتمال تبديل اليوم والشهر'; it.sugg=sw}
+    else{if(d<schAdd(ms,-90))t='تاريخ قديم غير متوقع'; else if(d>schAdd(me,90))t='تاريخ مستقبلي غير متوقع';
+      const same=`${R.ym}-${d.slice(8,10)}`; if(schIsoOk(same))it.sugg=same}
+    it.errs.push({t,c:'month'});
+    it.msg=`التاريخ المسجل ${schSl(d)} لا يتوافق مع شهر التقرير المختار: ${MN[R.m]} ${R.y}.${it.sugg?` هل تقصد ${schSl(it.sugg)}؟`:''}`;
+    return}
+  if(R.wk){const win=schWin(R.y,R.m,R.wk);
+    if(!win.includes(d)){it.errs.push({t:'خارج الأسبوع المختار',c:'week'});
+      it.msg=`تاريخ المرفق لا يتوافق مع الأسبوع المختار. يجب أن يكون المرفق ضمن الفترة من ${schSl(win[0])} إلى ${schSl(win[win.length-1])}.`}}
+}
+/* المكرر: داخل الملف (يُستبقى أول ظهور) أو موجود مسبقاً في النظام */
+function schRevDups(){
+  const R=impState.rev, have=new Set((OFF().schools||[]).map(schDupKey)), seen=new Set();
+  R.items.forEach(it=>{it.dup=''; if(it.st==='miss'||!it.rec||!schIsoOk(String(it.date||'')))return;
+    const k=schDupKey({...it.rec,date:it.date});
+    if(have.has(k))it.dup='have'; else if(seen.has(k))it.dup='file'; else seen.add(k)});
+}
+/* تصنيف السطر */
+function schRevCls(it){
+  if(it.st==='miss')return 'miss';
+  if(it.dup)return 'dup';
+  if(it.errs.length&&it.res!=='kept')return 'err';
+  return 'ok';
+}
+const schRevBad=()=>impState.rev.items.filter(it=>schRevCls(it)==='err');
+const schRevActTxt=it=>{const c=schRevCls(it);
+  return c==='miss'?'سيتم تجاهل السطر':c==='dup'?(it.dup==='have'?'مكرر — موجود مسبقاً، سيُستبعد':'مكرر داخل الملف، سيُستبعد')
+    :c==='err'?(it.res==='ign'?'مُتجاهَل مؤقتًا — بحاجة لمعالجة':'بحاجة لمراجعة')
+    :it.res==='fixed'?'عُدِّل التاريخ':it.res==='kept'?'أُبقي التاريخ مع توضيح السبب':'سليم'};
+const schRevType=it=>{const c=schRevCls(it); if(c==='dup')return 'سطر مكرر';
+  if(it.errs.length)return it.errs.map(e=>e.t).join(' · ');
+  return it.res==='fixed'?'(عولج)':''};
+/* لوحة المراجعة */
+function schRevPaint(mode){
+  const R=impState.rev; if(mode)R.mode=mode;
+  const I=R.items, P=I.filter(it=>schRevCls(it)!=='ok'||it.res), canPart=isManager();
+  const period=`${MN[R.m]} ${R.y}${R.wk?' — '+schWeekLabel(R.y,R.m,R.wk):''}`;
+  const tbl=rows=>`<div style="overflow:auto"><table class="miniTbl"><thead><tr><th style="width:62px">رقم السطر</th><th>اسم المدرسة</th><th>عنوان الفعالية</th>
+    <th style="width:110px">التاريخ المسجل</th><th>نوع الخطأ</th><th style="width:110px">التاريخ المقترح</th><th>الإجراء</th></tr></thead><tbody>${
+    rows.map(it=>{const c=schRevCls(it); return `<tr${c==='err'?' style="background:#fdf3e2"':c==='ok'?' style="background:#eef8f1"':''}><td class="tnum">${it.row}</td><td>${esc(it.school)}</td><td>${esc(it.topic)}</td>
+      <td class="tnum">${esc(schRawShow(it))}</td><td>${esc(schRevType(it))}</td><td class="tnum">${esc(it.sugg?schSl(it.sugg):'—')}</td><td>${esc(schRevActTxt(it))}${it.res==='fixed'?` <small class="tnum">(${esc(schSl(it.date))})</small>`:''}</td></tr>`}).join('')
+    }</tbody></table></div>`;
+  let body='', foot='';
+  if(R.mode==='check'){
+    body=`<div class="sec"><h3>${icon('check')}فحص الملف ومعاينة البيانات</h3><div class="in">
+      <p class="hint" style="margin:0 0 var(--s2)">فترة التقرير المختارة: <b>${esc(period)}</b> · أسبوع التجميع من الأحد ويُقفل نهاية الأربعاء — فعاليات الخميس والجمعة والسبت تُحتسب في الأسبوع التالي.</p>
+      <div class="note-risk" style="margin-top:0">${esc(SCH_REV_ERR)}</div>
+      ${tbl(P)}
+      <div class="okBox" style="margin-top:var(--s3);font-weight:600">تم العثور على أخطاء في بعض بيانات الملف. هل ترغب في تعديلها قبل استكمال الاستيراد؟</div>
+    </div></div>`;
+    foot=`<button class="btn btn-p" id="rvEdit">نعم، تعديل الأخطاء</button><button class="btn" id="rvCancel">إلغاء الاستيراد</button>${
+      canPart?`<button class="btn" id="rvPart">استيراد الصفوف الصحيحة فقط</button>`:''}`;
+  }else if(R.mode==='edit'){
+    const q=String(R.q||'').trim(), Q=impNorm(q);
+    const E=I.filter(it=>it.st!=='miss'&&(it.errs.length||it.res)&&!it.dup)
+      .filter(it=>!q||String(it.row)===ar2en(q)||impNorm(it.topic).includes(Q)||impNorm(it.school).includes(Q));
+    const nS=I.filter(it=>schRevCls(it)==='err'&&it.sugg).length;
+    body=`<div class="sec"><h3>${icon('edit')}تعديل الأخطاء</h3><div class="in">
+      <div class="okBox" style="margin-top:0;font-weight:400">حدد السطر أو الفعالية المراد تعديلها، ثم أدخل التاريخ الصحيح. لن يتم تعديل البيانات إلا بعد مراجعتك وحفظ التغيير.</div>
+      <div class="g2" style="margin-top:var(--s3)"><div class="fg"><label for="rvQ">اختيار السطر أو البحث</label>
+        <input type="text" id="rvQ" value="${esc(q)}" placeholder="رقم السطر أو عنوان الفعالية أو اسم المدرسة"></div>
+        <div class="fg"><label>&nbsp;</label>${nS>1?`<button class="btn" id="rvAllSug">اعتماد كل التواريخ المقترحة (${nS})</button>`:''}</div></div>
+      <div id="rvCards">${E.length?E.map(schRevCard).join(''):'<p class="hint">لا أسطر مطابقة.</p>'}</div>
+    </div></div>`;
+    foot=`<button class="btn btn-p" id="rvSum">متابعة إلى الملخص</button><button class="btn" id="rvBack">العودة لنتيجة الفحص</button><button class="btn" id="rvCancel">إلغاء الاستيراد</button>`;
+  }else{
+    const C=k=>I.filter(it=>schRevCls(it)===k).length, bad=C('err');
+    const go=I.filter(it=>schRevCls(it)==='ok'), moved=go.filter(it=>schMoved(it.date)).length;
+    const excl=C('miss')+C('dup')+(R.partial?bad:0);
+    const blocked=bad&&!R.partial;
+    body=`<div class="sec"><h3>${icon('bars')}ملخص المراجعة</h3><div class="in">
+      <p class="hint" style="margin:0 0 var(--s2)">فترة التقرير: <b>${esc(period)}</b></p>
+      <table class="miniTbl revSum"><tbody>
+        <tr><td>إجمالي الأسطر</td><td class="tnum"><b>${I.length}</b></td></tr>
+        <tr><td>الأسطر الصحيحة</td><td class="tnum">${I.filter(it=>schRevCls(it)==='ok'&&!it.res).length}</td></tr>
+        <tr><td>الأسطر المعدلة</td><td class="tnum">${I.filter(it=>it.res==='fixed').length}</td></tr>
+        <tr><td>أُبقي تاريخها مع توضيح السبب</td><td class="tnum">${I.filter(it=>it.res==='kept').length}</td></tr>
+        <tr><td>الأسطر المنقولة إلى الأسبوع التالي</td><td class="tnum">${moved}</td></tr>
+        <tr><td>الأسطر المكررة</td><td class="tnum">${C('dup')}</td></tr>
+        <tr><td>الأسطر التي ما زالت تحتوي على أخطاء</td><td class="tnum"${bad?' style="color:var(--st-late);font-weight:700"':''}>${bad}</td></tr>
+        <tr><td>الأسطر المستبعدة</td><td class="tnum">${excl}</td></tr>
+        <tr><td>سيُستورد</td><td class="tnum"><b>${go.length}</b></td></tr>
+      </tbody></table>
+      ${moved?`<p class="hint" style="margin:var(--s2) 0 0">${esc(SCH_MOVED_MSG)}</p>`:''}
+      ${blocked?`<div class="note-risk">لا يمكن اعتماد الملف وفيه ${bad} ${bad===1?'سطر':'أسطر'} بأخطاء جوهرية غير معالجة. عالجها من «العودة للمراجعة»${canPart?'، أو اختر «استيراد الصفوف الصحيحة فقط»':''}.</div>`:''}
+      ${R.partial&&bad?`<div class="note-risk">وضع «استيراد الصفوف الصحيحة فقط»: سيُستبعد ${bad} ${bad===1?'سطر':'أسطر'} بأخطاء ويُحفظ سبب استبعادها في سجل النظام.</div>`:''}
+      ${P.length?`<details style="margin-top:var(--s3)"><summary>تفاصيل الأسطر</summary>${tbl(P)}</details>`:''}
+      ${!blocked&&go.length?`<div class="okBox" style="margin-top:var(--s3);font-weight:600">تمت مراجعة الملف ومعالجة الأخطاء. هل تريد اعتماد واستيراد البيانات؟</div>`:''}
+      ${!go.length?`<div class="note-risk">لا توجد أسطر صالحة للاستيراد.</div>`:''}
+    </div></div>`;
+    foot=`<button class="btn btn-p" id="rvGo"${blocked||!go.length?' disabled':''}>اعتماد واستيراد الملف</button><button class="btn" id="rvBack">العودة للمراجعة</button>${
+      blocked&&canPart?`<button class="btn" id="rvPart">استيراد الصفوف الصحيحة فقط</button>`:''}<button class="btn" id="rvCancel">إلغاء</button>`;
+  }
+  $('#dTitle').textContent='استيراد إلى فعاليات المدارس'; $('#dSub').textContent='فحص الملف ومعاينة البيانات';
+  $('#dBody').innerHTML=body; $('#dFoot').innerHTML=foot; $('#dBody').scrollTop=0;
+  const on=(id,f)=>{const b=$('#'+id); if(b)b.onclick=f};
+  on('rvCancel',()=>{sysLog('إلغاء استيراد فعاليات المدارس',`${I.length} سطراً — لم يُحفظ شيء`); closeDrawer(); toast('أُلغي الاستيراد ولم يُحفظ شيء')});
+  on('rvEdit',()=>schRevPaint('edit'));
+  on('rvBack',()=>schRevPaint(R.mode==='sum'&&schRevBad().length?'edit':'check'));
+  on('rvSum',()=>schRevPaint('sum'));
+  on('rvPart',()=>{if(!isManager()){toast('هذا الخيار للمستخدم المخوَّل فقط',true);return} R.partial=true; schRevPaint('sum')});
+  on('rvGo',schRevCommit);
+  if(R.mode==='edit'){
+    let qt=null; $('#rvQ').oninput=e=>{clearTimeout(qt); qt=setTimeout(()=>{R.q=e.target.value; const p=e.target.selectionStart; schRevPaint('edit');
+      const n=$('#rvQ'); n.focus(); try{n.setSelectionRange(p,p)}catch(_){}},300)};
+    on('rvAllSug',()=>{const L=I.filter(it=>schRevCls(it)==='err'&&it.sugg);
+      if(!confirm(`سيتم تعديل تاريخ ${L.length} سطراً إلى التواريخ المقترحة المعروضة لكل منها. هل تريد اعتماد التعديل؟`))return;
+      L.forEach(it=>schRevSet(it,it.sugg,'اعتماد التاريخ المقترح')); schRevPaint('edit'); toast('تم تعديل التاريخ بنجاح، وأُعيد احتساب الفعالية ضمن الأسبوع المناسب.')});
+    $('#rvCards').querySelectorAll('.revCard').forEach(schRevWire);
+  }
+}
+function schRevCard(it){
+  const c=schRevCls(it), done=c==='ok';
+  return `<div class="revCard${done?' ok':''}" data-row="${it.row}">
+    <div class="rh"><b>السطر ${it.row}</b><span>${esc(it.school)}</span><span>«${esc(it.topic)}»</span>
+      <span class="hint" style="margin:0">التاريخ الحالي: <b class="tnum">${esc(it.date&&schIsoOk(it.date)?schSl(it.date):schRawShow(it))}</b>${it.date&&schIsoOk(it.date)?' · '+esc(schWkName(it.date)):''}</span></div>
+    ${done?`<div class="hint" style="margin:0">${esc(schRevActTxt(it))}${it.res==='kept'&&it.keepWhy?' — السبب: '+esc(it.keepWhy):''}</div>`
+      :`<div style="color:#a15c12;font-weight:600">${esc(schRevType(it))}</div><div class="hint" style="margin:2px 0 0">${esc(it.msg||'')}</div>`}
+    ${!done&&it.sugg?`<div class="acts"><button class="btn btn-p" data-a="sug">نعم، تعديل إلى ${esc(schSl(it.sugg))}</button>
+      <button class="btn" data-a="other">إدخال تاريخ آخر</button><button class="btn" data-a="keepF">الاحتفاظ بالتاريخ الحالي مع توضيح السبب</button></div>`:''}
+    <div class="g2" style="margin-top:8px"><div class="fg"><label>التاريخ الجديد</label><input type="date" data-f="d" value="${esc(done&&it.res==='fixed'?'':(it.sugg||''))}"></div>
+      <div class="fg"><label>سبب التعديل</label><input type="text" data-f="why" placeholder="مثال: خطأ في كتابة الشهر"></div></div>
+    <div class="acts"><button class="btn btn-p" data-a="save">حفظ التعديل</button>
+      <button class="btn" data-a="keep">الاحتفاظ بالتاريخ الحالي مع توضيح السبب</button>
+      ${done?'':`<button class="btn" data-a="ign">تجاهل مؤقتًا</button>`}<button class="btn" data-a="cancel">إلغاء</button></div>
+    <div data-f="ask"></div>
+  </div>`;
+}
+function schRevWire(card){
+  const R=impState.rev, it=R.items.find(x=>String(x.row)===card.dataset.row); if(!it)return;
+  const dI=card.querySelector('[data-f="d"]'), wI=card.querySelector('[data-f="why"]'), ask=card.querySelector('[data-f="ask"]');
+  const A=a=>card.querySelector(`[data-a="${a}"]`);
+  const askBox=(html,yes,yesTxt)=>{ask.innerHTML=`<div class="revAsk">${html}<div class="acts"><button class="btn btn-p" data-k="y">${esc(yesTxt)}</button><button class="btn" data-k="n">رجوع</button></div></div>`;
+    ask.querySelector('[data-k="y"]').onclick=yes; ask.querySelector('[data-k="n"]').onclick=()=>{ask.innerHTML=''}};
+  const doSave=(nd,why)=>{
+    if(!nd){toast('أدخل التاريخ الجديد',true);dI.focus();return}
+    if(!schIsoOk(nd)){toast('التاريخ المدخل غير صحيح',true);return}
+    const step2=()=>askBox(`سيتم تعديل تاريخ فعالية «${esc(it.topic)}» في السطر رقم ${it.row} من ${esc(it.date&&schIsoOk(it.date)?schSl(it.date):schRawShow(it))} إلى ${esc(schSl(nd))}. هل تريد اعتماد التعديل؟`,
+      ()=>{schRevSet(it,nd,why); schRevPaint('edit'); toast('تم تعديل التاريخ بنجاح، وأُعيد احتساب الفعالية ضمن الأسبوع المناسب.')},'نعم، اعتماد التعديل');
+    const wB=it.date&&schIsoOk(it.date)?schEffWeek(it.date):null, wA=schEffWeek(nd);
+    if(wB&&(wB.w!==wA.w||wB.m!==wA.m||wB.y!==wA.y)){
+      const nm=e=>`الأسبوع ${WK_NAMES[e.w]||e.w}${(wB.m!==wA.m||wB.y!==wA.y)?' ('+MN[e.m]+' '+e.y+')':''}`;
+      askBox(`تنبيه: سيؤدي تعديل التاريخ إلى نقل الفعالية من ${esc(nm(wB))} إلى ${esc(nm(wA))}. هل تريد المتابعة؟`,step2,'متابعة');
+    }else step2();
+  };
+  if(A('sug'))A('sug').onclick=()=>doSave(it.sugg,wI.value.trim()||'اعتماد التاريخ المقترح');
+  if(A('other'))A('other').onclick=()=>{dI.value=''; dI.focus()};
+  const keep=()=>{
+    if(!it.date||!schIsoOk(it.date)){toast('لا يوجد تاريخ صحيح للاحتفاظ به — أدخل تاريخاً جديداً',true);dI.focus();return}
+    const why=wI.value.trim(); if(!why){toast('اكتب سبب الاحتفاظ بالتاريخ الحالي في خانة «سبب التعديل»',true);wI.focus();return}
+    askBox(`سيُحتفظ بتاريخ ${esc(schSl(it.date))} للسطر رقم ${it.row} (${esc(schWkName(it.date))}) مع السبب: «${esc(why)}». هل تريد الاعتماد؟`,()=>{
+      it.log.push({row:it.row,orig:schRawShow(it),from:it.date,to:it.date,act:'keep',reason:why,by:me.name||me.u,at:schNowQ(),
+        wBefore:schWkName(it.date),wAfter:schWkName(it.date),src:'مراجعة الملف'});
+      it.res='kept'; it.keepWhy=why; schRevPaint('edit'); toast('أُبقي التاريخ الحالي مع توضيح السبب')},'نعم، اعتماد');
+  };
+  if(A('keepF'))A('keepF').onclick=keep; A('keep').onclick=keep;
+  A('save').onclick=()=>doSave(dI.value,wI.value.trim());
+  if(A('ign'))A('ign').onclick=()=>{it.res='ign'; schRevPaint('edit'); toast(`تُجوهل السطر ${it.row} مؤقتًا — ما زال بحاجة لمعالجة قبل الاعتماد`)};
+  A('cancel').onclick=()=>{dI.value=''; wI.value=''; ask.innerHTML=''};
+}
+/* تطبيق تعديل تاريخ على النسخة المؤقتة + سجل التدقيق */
+function schRevSet(it,nd,why){
+  it.log.push({row:it.row,orig:schRawShow(it),from:it.date||'',to:nd,reason:why||'',by:me.name||me.u,at:schNowQ(),
+    wBefore:it.date&&schIsoOk(it.date)?schWkName(it.date):'—',wAfter:schWkName(nd),src:'مراجعة الملف'});
+  it.date=nd; it.res='fixed'; it.keepWhy='';
+  schRevCheck(it); if(it.errs.length)it.res='fixed';
+  schRevDups();
+}
+/* الاعتماد: يُبنى كل شيء أولاً ثم يُضاف دفعة واحدة (لا حفظ جزئي عند الخطأ) */
+function schRevCommit(){
+  const R=impState.rev, bad=schRevBad();
+  if(bad.length&&!(R.partial&&isManager())){toast('لا يمكن الاعتماد مع وجود أخطاء جوهرية غير معالجة',true);return}
+  const arr=impArr('schools'), have=new Set(arr.map(schDupKey)), recs=[], excl=[];
+  try{
+    R.items.forEach(it=>{const c=schRevCls(it);
+      if(c!=='ok'){excl.push(`السطر ${it.row}: ${c==='miss'?it.why:c==='dup'?'مكرر':'خطأ غير معالج — '+schRevType(it)}${it.school?' ('+it.school+')':''}`);return}
+      const d=it.date; if(!schIsoOk(d))throw new Error('تاريخ غير صالح في السطر '+it.row);
+      const rec=impDefaults('schools',{...it.rec,date:d}); delete rec.__dated;
+      rec.date=d; const e=schEffWeek(d); rec.week=e.w||1;
+      if(schMoved(d)){rec.wd=e.wd; rec.moved=true}else{delete rec.wd; delete rec.moved}
+      rec.impRow=it.row;
+      if(it.log.length)rec.dateLog=it.log.map(l=>({...l,id:rec.id,school:rec.school,title:rec.topic}));
+      if(it.res==='kept')rec.dateNote=it.keepWhy;
+      const k=schDupKey(rec); if(have.has(k)){excl.push(`السطر ${it.row}: مكرر`);return} have.add(k);
+      if(!schRecValid(rec))throw new Error('أسبوع غير متوافق في السطر '+it.row);
+      recs.push(rec);
+    });
+  }catch(e){toast('تعذّر الاعتماد ولم يُحفظ شيء: '+(e.message||e),true);return}
+  if(!recs.length){toast('لا توجد أسطر صالحة للاستيراد',true);return}
+  recs.forEach(r=>arr.push(r));
+  const nFix=R.items.filter(it=>it.res==='fixed'&&schRevCls(it)==='ok').length, nMv=recs.filter(r=>r.moved).length;
+  sysLog('استيراد فعاليات المدارس (بعد فحص الملف)',`${MN[R.m]} ${R.y}${R.wk?' · الأسبوع '+WK_NAMES[R.wk]:''} · أُضيف ${recs.length} من ${R.items.length}`+
+    `${nFix?` · عُدّل تاريخ ${nFix}`:''}${nMv?` · ${nMv} احتُسبت في الأسبوع التالي`:''}${R.partial?' · استيراد الصفوف الصحيحة فقط':''}`);
+  if(excl.length)sysLog('استيراد فعاليات المدارس — الأسطر المستبعدة وأسبابها',excl.join(' | ').slice(0,3000));
+  save(); closeDrawer(); if($('#h_fWeek'))$('#h_fWeek').value=''; hRender();
+  toast(`تم استيراد ${recs.length} فعالية${excl.length?` · استُبعد ${excl.length} سطراً`:''}${nMv?` · ${nMv} احتُسبت في الأسبوع التالي`:''}`);
 }
 /* استكمال الحقول التي لم ترد في الملف بقيم معقولة */
 function impDefaults(kind,r){
@@ -11882,7 +12177,7 @@ function gsIndex(){
     [c.name,c.title,c.dept,c.unit,c.sec,c.ext,c.mob,c.email].join(' '),()=>guardDraft(()=>{setView('dir');setTimeout(()=>openContact(c.id),80)}),['contacts',c]));
   if(can('schools'))offAll('schools').forEach(x=>add('schools','فعالية مدرسية',x.id,`${x.school||''}${x.topic?' — '+x.topic:''}`,
     `${x.by||''}${x.date?' · '+dmy(x.date):''}${x.dept?' · '+x.dept:''}`,
-    [x.school,x.topic,x.type,x.by,x.dept].join(' '),()=>guardDraft(()=>{if(x.date){state.hy=x.date.slice(0,4);state.hm=+x.date.slice(5,7)} setView('schools');setTimeout(()=>openSchool(x.id),80)}),['schools',x]));
+    [x.school,x.topic,x.type,x.by,x.dept].join(' '),()=>guardDraft(()=>{if(x.date){const e=schEff(x.date);state.hy=e.slice(0,4);state.hm=+e.slice(5,7)} setView('schools');setTimeout(()=>openSchool(x.id),80)}),['schools',x]));
   if(can('prisons'))offAll('prisons').forEach(z=>{const L=z.title||z.name||''; if(!L)return;
     add('prisons','المؤسسات العقابية',z.id,L,`${pzLabel(z.sec,z.type)||''} · ${MN[+z.month]||''} ${z.year||''}${z.ward?' · عنبر '+z.ward:''}`,
     [z.title,z.name,z.kind,z.ward,z.sec].join(' '),()=>guardDraft(()=>{state.zm=+z.month;state.zy=String(z.year);setView('prisons');setTimeout(()=>openPz(z.id),80)}),['prisons',z])});
