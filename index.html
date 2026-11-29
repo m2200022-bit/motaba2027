@@ -595,6 +595,10 @@ textarea{resize:vertical;min-height:64px;line-height:1.65}
 .revAsk{background:#fff7e6;border:1px solid #f0c98a;border-radius:8px;padding:8px 10px;margin-top:8px}
 html.dark .revCard{background:#1d2622}html.dark .revCard.ok{background:#1b2a20}html.dark .revAsk{background:#2e2715;border-color:#6b5524}
 .revSum td{padding:6px 10px}
+.revBulk{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:var(--s3)}
+.revTbl input[type=date],.revTbl input[type=text]{width:100%;min-width:120px;padding:4px 6px}
+.revTbl td{vertical-align:top}
+.revTbl td:nth-child(6){min-width:210px}.revTbl td:nth-child(3),.revTbl td:nth-child(4){min-width:110px}.revTbl .acts .btn{font-size:12px}
 .ntfN{position:absolute;top:-4px;left:-4px;min-width:17px;height:17px;border-radius:9px;background:#B42318;color:#fff;font-size:10.5px;font-weight:700;line-height:17px;text-align:center;padding:0 4px}
 .calG{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .calH{text-align:center;font-weight:700;font-size:12.5px;color:var(--ink2);padding:4px 0}
@@ -1671,7 +1675,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <button class="tab" data-view="dir"><span class="tabIc"><svg class="ic"><use href="#i-phone"/></svg></span>الدليل والمراسلات</button>
     </div>
   </div>
-  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.11.29 — v3</div></div>
+  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.11.29 — v4</div></div>
 </nav>
 
 <div class="vtabs" id="vtabs" hidden><div class="vtList" id="vtList" role="tablist" aria-label="الصفحات المفتوحة"></div>
@@ -8635,7 +8639,7 @@ function schRevStart(){
   items.sort((a,b)=>a.row-b.row);
   impState.rev={items,mode:'check',partial:false,q:'',y,m,wk,ym:`${y}-${String(m).padStart(2,'0')}`,spreadI:0};
   items.forEach(it=>{if(it.st!=='miss')schRevCheck(it)});
-  schRevDups();
+  schRevDups(); items.forEach(it=>{if(it.dup==='file')it.dupLock=true});
   $('#drawer').classList.add('wide');
   schRevPaint(schRevBad().length?'check':'sum');
 }
@@ -8670,7 +8674,7 @@ function schRevCheck(it){
 /* المكرر: داخل الملف (يُستبقى أول ظهور) أو موجود مسبقاً في النظام */
 function schRevDups(){
   const R=impState.rev, have=new Set((OFF().schools||[]).map(schDupKey)), seen=new Set();
-  R.items.forEach(it=>{it.dup=''; if(it.st==='miss'||!it.rec||!schIsoOk(String(it.date||'')))return;
+  R.items.forEach(it=>{if(it.dupLock){it.dup='file';return} it.dup=''; if(it.st==='miss'||!it.rec||!schIsoOk(String(it.date||'')))return;
     const k=schDupKey({...it.rec,date:it.date});
     if(have.has(k))it.dup='have'; else if(seen.has(k))it.dup='file'; else seen.add(k)});
 }
@@ -8711,15 +8715,27 @@ function schRevPaint(mode){
       canPart?`<button class="btn" id="rvPart">استيراد الصفوف الصحيحة فقط</button>`:''}`;
   }else if(R.mode==='edit'){
     const q=String(R.q||'').trim(), Q=impNorm(q);
-    const E=I.filter(it=>it.st!=='miss'&&(it.errs.length||it.res)&&!it.dup)
-      .filter(it=>!q||String(it.row)===ar2en(q)||impNorm(it.topic).includes(Q)||impNorm(it.school).includes(Q));
+    if(!R.sel)R.sel=new Set(I.filter(it=>schRevCls(it)==='err').map(it=>it.row));
+    const V=I.filter(it=>!q||String(it.row)===ar2en(q)||impNorm(it.topic).includes(Q)||impNorm(it.school).includes(Q));
     const nS=I.filter(it=>schRevCls(it)==='err'&&it.sugg).length;
+    const per=R.per||(R.wk?String(R.wk):'M');
     body=`<div class="sec"><h3>${icon('edit')}تعديل الأخطاء</h3><div class="in">
       <div class="okBox" style="margin-top:0;font-weight:400">حدد السطر أو الفعالية المراد تعديلها، ثم أدخل التاريخ الصحيح. لن يتم تعديل البيانات إلا بعد مراجعتك وحفظ التغيير.</div>
-      <div class="g2" style="margin-top:var(--s3)"><div class="fg"><label for="rvQ">اختيار السطر أو البحث</label>
-        <input type="text" id="rvQ" value="${esc(q)}" placeholder="رقم السطر أو عنوان الفعالية أو اسم المدرسة"></div>
-        <div class="fg"><label>&nbsp;</label>${nS>1?`<button class="btn" id="rvAllSug">اعتماد كل التواريخ المقترحة (${nS})</button>`:''}</div></div>
-      <div id="rvCards">${E.length?E.map(schRevCard).join(''):'<p class="hint">لا أسطر مطابقة.</p>'}</div>
+      <div class="revBulk">
+        <div class="fg" style="margin:0;min-width:220px;flex:1"><label for="rvQ">اختيار السطر أو البحث</label>
+          <input type="text" id="rvQ" value="${esc(q)}" placeholder="رقم السطر أو عنوان الفعالية أو اسم المدرسة"></div>
+        <div class="fg" style="margin:0;min-width:300px;flex:1.4"><label for="rvPer">التوزيع الجماعي بالتساوي على الفترة</label>
+          <select id="rvPer">${R.wk?'':`<option value="M"${per==='M'?' selected':''}>الشهر كاملاً — ${esc(MN[R.m])} ${R.y}</option>`}${schWeekNums(R.y,R.m).filter(w=>!R.wk||w===R.wk).map(w=>
+            `<option value="${w}"${per===String(w)?' selected':''}>${esc(schWeekLabel(R.y,R.m,w))}</option>`).join('')}</select></div>
+        <button class="btn btn-p" id="rvSpread">توزيع المحدد بالتساوي (<span id="rvSelN">${R.sel.size}</span>)</button>
+        ${nS>1?`<button class="btn" id="rvAllSug">اعتماد كل التواريخ المقترحة (${nS})</button>`:''}
+      </div>
+      <p class="hint" style="margin:6px 0 var(--s2)">التوزيع يقسم الفعاليات المحددة بالتساوي على أيام التجميع في الفترة (الأحد–الأربعاء) بترتيب أسطر الملف، ولا يُطبَّق إلا بعد موافقتك. تُحدَّد أسطر الأخطاء تلقائياً، ويمكنك تحديد أي أسطر أخرى.</p>
+      <div id="rvAskBulk"></div>
+      <div style="overflow:auto"><table class="miniTbl revTbl"><thead><tr>
+        <th style="width:30px"><input type="checkbox" id="rvAll" title="تحديد الكل"></th><th style="width:54px">رقم السطر</th><th>اسم المدرسة</th><th>عنوان الفعالية</th>
+        <th style="width:96px">التاريخ المسجل</th><th>نوع الخطأ</th><th style="width:96px">التاريخ المقترح</th><th style="width:150px">التاريخ الجديد</th><th style="width:150px">السبب</th><th style="width:230px">الإجراء</th></tr></thead>
+        <tbody id="rvBody">${V.length?V.map(schRevRow).join(''):'<tr><td colspan="10" class="emptyRow">لا أسطر مطابقة</td></tr>'}</tbody></table></div>
     </div></div>`;
     foot=`<button class="btn btn-p" id="rvSum">متابعة إلى الملخص</button><button class="btn" id="rvBack">العودة لنتيجة الفحص</button><button class="btn" id="rvCancel">إلغاء الاستيراد</button>`;
   }else{
@@ -8765,29 +8781,65 @@ function schRevPaint(mode){
     on('rvAllSug',()=>{const L=I.filter(it=>schRevCls(it)==='err'&&it.sugg);
       if(!confirm(`سيتم تعديل تاريخ ${L.length} سطراً إلى التواريخ المقترحة المعروضة لكل منها. هل تريد اعتماد التعديل؟`))return;
       L.forEach(it=>schRevSet(it,it.sugg,'اعتماد التاريخ المقترح')); schRevPaint('edit'); toast('تم تعديل التاريخ بنجاح، وأُعيد احتساب الفعالية ضمن الأسبوع المناسب.')});
-    $('#rvCards').querySelectorAll('.revCard').forEach(schRevWire);
+
+    const selN=()=>{const n=$('#rvSelN'); if(n)n.textContent=R.sel.size};
+    const all=$('#rvAll'), boxes=[...document.querySelectorAll('#rvBody .rvPick')];
+    all.checked=boxes.length&&boxes.every(x=>x.checked);
+    all.onchange=()=>{boxes.forEach(x=>{x.checked=all.checked; R.sel[all.checked?'add':'delete'](+x.dataset.row)}); selN()};
+    boxes.forEach(x=>x.onchange=()=>{R.sel[x.checked?'add':'delete'](+x.dataset.row); selN()});
+    $('#rvPer').onchange=e=>{R.per=e.target.value};
+    on('rvSpread',()=>{
+      const per=$('#rvPer').value, days=schRevDays(per), L=I.filter(it=>R.sel.has(it.row)&&schRevCls(it)!=='miss'&&schRevCls(it)!=='dup');
+      if(!L.length){toast('حدِّد الأسطر المراد توزيعها',true);return}
+      if(!days.length){toast('لا توجد أيام تجميع في هذه الفترة',true);return}
+      /* الشهر كاملاً: تقسيم متساوٍ على الأسابيع أولاً ثم على أيام كل أسبوع */
+      let plan;
+      if(per==='M'){const WS=schWeekNums(R.y,R.m).map(w=>schRevDays(String(w))).filter(x=>x.length), G=WS.map(()=>[]);
+        L.forEach((it,i)=>G[Math.floor(i*WS.length/L.length)].push(it));
+        plan=G.flatMap((g,k)=>g.map((it,i)=>[it,WS[k][Math.floor(i*WS[k].length/g.length)]]));}
+      else plan=L.map((it,i)=>[it,days[Math.floor(i*days.length/L.length)]]);
+      const cnt={}; plan.forEach(([,d])=>cnt[d]=(cnt[d]||0)+1);
+      $('#rvAskBulk').innerHTML=`<div class="revAsk">سيتم توزيع <b>${L.length}</b> فعالية بالتساوي على الفترة من <b>${schSl(days[0])}</b> إلى <b>${schSl(days[days.length-1])}</b> (${days.length} ${days.length<=10?'أيام':'يوماً'} تجميع).
+        <div class="hint" style="margin:4px 0 0">${days.filter(d=>cnt[d]).map(d=>`${schDayN(d)} ${schSl(d)}: <b>${cnt[d]}</b>`).join(' · ')}</div>
+        <div style="margin-top:4px">هل تريد اعتماد التعديل؟</div>
+        <div class="acts"><button class="btn btn-p" id="rvBY">نعم، اعتماد التعديل</button><button class="btn" id="rvBN">رجوع</button></div></div>`;
+      $('#rvBN').onclick=()=>{$('#rvAskBulk').innerHTML=''};
+      $('#rvBY').onclick=()=>{plan.forEach(([it,d])=>{if(it.date!==d)schRevSet(it,d,'توزيع جماعي بالتساوي على الفترة')});
+        R.sel=new Set(); schRevPaint('edit'); toast('تم تعديل التاريخ بنجاح، وأُعيد احتساب الفعالية ضمن الأسبوع المناسب.')};
+    });
+    document.querySelectorAll('#rvBody tr.revRow').forEach(schRevWire);
   }
 }
-function schRevCard(it){
-  const c=schRevCls(it), done=c==='ok';
-  return `<div class="revCard${done?' ok':''}" data-row="${it.row}">
-    <div class="rh"><b>السطر ${it.row}</b><span>${esc(it.school)}</span><span>«${esc(it.topic)}»</span>
-      <span class="hint" style="margin:0">التاريخ الحالي: <b class="tnum">${esc(it.date&&schIsoOk(it.date)?schSl(it.date):schRawShow(it))}</b>${it.date&&schIsoOk(it.date)?' · '+esc(schWkName(it.date)):''}</span></div>
-    ${done?`<div class="hint" style="margin:0">${esc(schRevActTxt(it))}${it.res==='kept'&&it.keepWhy?' — السبب: '+esc(it.keepWhy):''}</div>`
-      :`<div style="color:#a15c12;font-weight:600">${esc(schRevType(it))}</div><div class="hint" style="margin:2px 0 0">${esc(it.msg||'')}</div>`}
-    ${!done&&it.sugg?`<div class="acts"><button class="btn btn-p" data-a="sug">نعم، تعديل إلى ${esc(schSl(it.sugg))}</button>
-      <button class="btn" data-a="other">إدخال تاريخ آخر</button><button class="btn" data-a="keepF">الاحتفاظ بالتاريخ الحالي مع توضيح السبب</button></div>`:''}
-    <div class="g2" style="margin-top:8px"><div class="fg"><label>التاريخ الجديد</label><input type="date" data-f="d" value="${esc(done&&it.res==='fixed'?'':(it.sugg||''))}"></div>
-      <div class="fg"><label>سبب التعديل</label><input type="text" data-f="why" placeholder="مثال: خطأ في كتابة الشهر"></div></div>
-    <div class="acts"><button class="btn btn-p" data-a="save">حفظ التعديل</button>
-      <button class="btn" data-a="keep">الاحتفاظ بالتاريخ الحالي مع توضيح السبب</button>
-      ${done?'':`<button class="btn" data-a="ign">تجاهل مؤقتًا</button>`}<button class="btn" data-a="cancel">إلغاء</button></div>
-    <div data-f="ask"></div>
-  </div>`;
+/* أيام التجميع في الفترة (الأحد–الأربعاء): أسبوع من الشهر أو الشهر كاملاً */
+function schRevDays(per){
+  const R=impState.rev, inM=d=>d.slice(0,7)===R.ym;
+  if(per==='M'){const out=[]; for(let d=R.ym+'-01';inM(d);d=schAdd(d,1))if(schWd(d)<=3)out.push(d); return out}
+  return schWin(R.y,R.m,+per).filter(d=>schWd(d)<=3&&inM(d));
+}
+/* سطر الجدول في وضع التعديل + سطر تأكيد تحته */
+function schRevRow(it){
+  const c=schRevCls(it), R=impState.rev, ro=c==='miss'||c==='dup';
+  const bg=c==='err'?'#fdf3e2':c==='ok'&&it.res?'#eef8f1':'';
+  const cur=it.date&&schIsoOk(it.date)?schSl(it.date):'';
+  return `<tr class="revRow" data-row="${it.row}"${bg?` style="background:${bg}"`:''}>
+    <td>${ro?'':`<input type="checkbox" class="rvPick" data-row="${it.row}"${R.sel.has(it.row)?' checked':''}>`}</td>
+    <td class="tnum">${it.row}</td><td>${esc(it.school)}</td><td>${esc(it.topic)}</td>
+    <td class="tnum">${esc(schRawShow(it))}${it.res==='fixed'&&cur?`<div class="schMv" style="color:#1d7a46">← ${esc(cur)}</div>`:''}${cur&&schMoved(it.date)?`<div class="schMv" title="${esc(SCH_MOVED_MSG)}">↪ الأسبوع التالي</div>`:''}</td>
+    <td>${esc(schRevType(it))}${c==='err'&&it.msg?`<div class="hint" style="margin:2px 0 0;font-size:11.5px">${esc(it.msg)}</div>`:''}</td>
+    <td class="tnum">${it.sugg&&c==='err'?`<button class="btn" data-a="sug" style="padding:2px 8px" title="نعم، تعديل إلى ${esc(schSl(it.sugg))}">نعم، تعديل إلى ${esc(schSl(it.sugg))}</button>`:'—'}</td>
+    <td>${ro?'—':`<input type="date" data-f="d" value="">`}</td>
+    <td>${ro?'—':`<input type="text" data-f="why" placeholder="سبب التعديل" value="">`}</td>
+    <td>${ro?esc(schRevActTxt(it)):`<div class="acts" style="margin:0">
+      <button class="btn btn-p" data-a="save" style="padding:2px 8px">حفظ التعديل</button>
+      <button class="btn" data-a="keep" style="padding:2px 8px" title="الاحتفاظ بالتاريخ الحالي مع توضيح السبب">الاحتفاظ بالتاريخ الحالي مع توضيح السبب</button>
+      ${c==='err'?`<button class="btn" data-a="ign" style="padding:2px 8px">تجاهل مؤقتًا</button>`:''}
+      <button class="btn" data-a="cancel" style="padding:2px 8px">إلغاء</button></div><div class="hint" style="margin:2px 0 0;font-size:11.5px">${esc(schRevActTxt(it))}</div>`}</td>
+  </tr><tr class="revAskRow"><td colspan="10" style="padding:0;border:0"><div data-f="ask"></div></td></tr>`;
 }
 function schRevWire(card){
   const R=impState.rev, it=R.items.find(x=>String(x.row)===card.dataset.row); if(!it)return;
-  const dI=card.querySelector('[data-f="d"]'), wI=card.querySelector('[data-f="why"]'), ask=card.querySelector('[data-f="ask"]');
+  const dI=card.querySelector('[data-f="d"]'), wI=card.querySelector('[data-f="why"]'), ask=(card.nextElementSibling||card).querySelector('[data-f="ask"]');
+  if(!dI)return;
   const A=a=>card.querySelector(`[data-a="${a}"]`);
   const askBox=(html,yes,yesTxt)=>{ask.innerHTML=`<div class="revAsk">${html}<div class="acts"><button class="btn btn-p" data-k="y">${esc(yesTxt)}</button><button class="btn" data-k="n">رجوع</button></div></div>`;
     ask.querySelector('[data-k="y"]').onclick=yes; ask.querySelector('[data-k="n"]').onclick=()=>{ask.innerHTML=''}};
@@ -8812,10 +8864,10 @@ function schRevWire(card){
         wBefore:schWkName(it.date),wAfter:schWkName(it.date),src:'مراجعة الملف'});
       it.res='kept'; it.keepWhy=why; schRevPaint('edit'); toast('أُبقي التاريخ الحالي مع توضيح السبب')},'نعم، اعتماد');
   };
-  if(A('keepF'))A('keepF').onclick=keep; A('keep').onclick=keep;
-  A('save').onclick=()=>doSave(dI.value,wI.value.trim());
+  if(A('keepF'))A('keepF').onclick=keep; if(A('keep'))A('keep').onclick=keep;
+  if(A('save'))A('save').onclick=()=>doSave(dI.value,wI.value.trim());
   if(A('ign'))A('ign').onclick=()=>{it.res='ign'; schRevPaint('edit'); toast(`تُجوهل السطر ${it.row} مؤقتًا — ما زال بحاجة لمعالجة قبل الاعتماد`)};
-  A('cancel').onclick=()=>{dI.value=''; wI.value=''; ask.innerHTML=''};
+  if(A('cancel'))A('cancel').onclick=()=>{dI.value=''; wI.value=''; ask.innerHTML=''};
 }
 /* تطبيق تعديل تاريخ على النسخة المؤقتة + سجل التدقيق */
 function schRevSet(it,nd,why){
