@@ -12766,7 +12766,7 @@ function ledRecentDlg(){
 function ledBackupAgo(){const t=store.get(KEY+'_bk'); if(!t)return 'لم تُؤخذ بعد'; const d=Math.floor((Date.now()-new Date(t))/864e5); return d?`آخرها قبل ${d} يوم`:'أُخذت اليوم'}
 /* ══════════ النسخ الاحتياطي التلقائي إلى مجلد على الجهاز ══════════
    يُختار المجلد مرة واحدة (يُحفظ في IndexedDB)، ثم تُحفظ نسخة عند كل فتح للنظام:
-   ملف يومي بالتاريخ + ملف «الأحدث»، ويُحتفظ بآخر 30 نسخة يومية. */
+   ملف يومي بالتاريخ + ملف «الأحدث»، ويُحتفظ بآخر 3 نسخ يومية. */
 const AB={sup:typeof window.showDirectoryPicker==='function'};
 function abIdb(){return new Promise((res,rej)=>{const r=indexedDB.open('motaba-backup',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function abGet(){try{const db=await abIdb();return await new Promise(res=>{const q=db.transaction('h').objectStore('h').get('dir');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
@@ -12778,7 +12778,7 @@ async function abWrite(dir){
     const fh=await dir.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(data);await w.close();
   }
   try{const L=[];for await(const [n,hd] of dir.entries())if(hd.kind==='file'&&/^نسخة احتياطية - متابعة الخطط - \d{4}-\d{2}-\d{2}\.json$/.test(n))L.push(n);
-    L.sort().reverse().slice(30).forEach(n=>dir.removeEntry(n).catch(()=>{}))}catch(e){}
+    L.sort().reverse().slice(3).forEach(n=>dir.removeEntry(n).catch(()=>{}))}catch(e){}
   try{store.set(KEY+'_bk',new Date().toISOString())}catch(e){}
   const b=$('#bkBar');if(b)b.hidden=true;
   toast(`تم تحديث النسخة الاحتياطية بتاريخ ${abStamp()} — في مجلد «${dir.name}»`);
