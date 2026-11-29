@@ -587,6 +587,83 @@ textarea{resize:vertical;min-height:64px;line-height:1.65}
 .annStat .m{margin-top:8px}
 /* لوحة القيادة */
 .drawer.wide{width:min(1200px,100%)}
+/* ── المهام والمتابعات: الشكل المعتمد ── */
+.tkStats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:0 0 14px}
+.tkStat{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 20px;border-radius:14px;border:1px solid var(--ring);background:var(--surface);cursor:pointer;text-align:start;font:inherit;color:inherit;transition:box-shadow .2s,transform .2s}
+.tkStat:hover{box-shadow:0 6px 18px rgba(0,0,0,.06);transform:translateY(-1px)}
+.tkStat.on{outline:2px solid currentColor;outline-offset:-2px}
+.tkStat .l{font-size:15px;font-weight:700;color:var(--ink)}
+.tkStat .n{font-size:30px;font-weight:800;line-height:1.15;margin-top:4px}
+.tkStat .ico{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none}
+.tkStat .ico .ic{width:24px;height:24px}
+.tkStat.c-all{background:#f1f8f4;color:#0b6b47}.tkStat.c-all .ico{background:#dff0e6}
+.tkStat.c-late{background:#fdf0ef;color:#c0392b}.tkStat.c-late .ico{background:#f9dcd9}
+.tkStat.c-today{background:#eff5fd;color:#2563a8}.tkStat.c-today .ico{background:#dbe8f8}
+.tkStat.c-soon{background:#fdf6e6;color:#a86a0c}.tkStat.c-soon .ico{background:#f8e7c2}
+.tkStat.c-done{background:#f1f8f4;color:#0b6b47}.tkStat.c-done .ico{background:#dff0e6}
+.tkStat .n{color:inherit}
+.tkBar{padding:14px 16px!important;margin-bottom:14px}
+.tkRow{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.tkRow .f{display:flex;flex-direction:column;gap:4px;margin:0}
+.tkRow .f label{font-size:12px;color:var(--muted)}
+.tkSearch{flex:1 1 170px;position:relative}
+.tkSearch .ic{position:absolute;inset-inline-start:12px;bottom:12px;width:16px;height:16px;color:var(--muted)}
+.tkSearch input{padding-inline-start:36px!important}
+.tkSearch .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.tkIco{padding:9px 11px!important}
+.tkSeg{display:flex;gap:0;border:1px solid var(--ring);border-radius:10px;overflow:hidden}
+.tkSeg .btn{border:0!important;border-radius:0!important;background:transparent}
+.tkSeg .btn.on{background:var(--brand,#0b6b47);color:#fff}
+.tkAdd{padding:10px 18px!important;font-weight:700}
+.tkTools{margin-top:10px;padding-top:10px;border-top:1px dashed var(--ring)}
+.tkTools .btn{font-size:12.5px;padding:6px 10px}
+.tkTools{align-items:center}.tkScope{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}.tkScope select{padding:5px 8px;border-radius:8px;border:1px solid var(--ring)}
+.tkAlert{display:flex;align-items:center;gap:12px;padding:14px 18px;margin:0 0 14px;border-radius:12px;background:#fdf3e1;border:1px solid #f3d7a2;color:#7a4b06}
+.tkAlert .ic{width:22px;height:22px;flex:none}
+.tkAlert b{font-size:15px}.tkAlert small{display:block;color:#8a6a35;margin-top:2px}
+.tkAlert .btn{margin-inline-start:auto;background:#fff;border-color:#e9c98a;color:#7a4b06}
+#t_cards.taskCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tkC{background:var(--surface);border:1px solid var(--ring);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;transition:box-shadow .2s,transform .2s}
+.tkC:hover{box-shadow:0 8px 22px rgba(0,0,0,.07);transform:translateY(-1px)}
+.tkC.tkAsst{border-color:#e2c56d}
+.tkC .hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tkC .no{font-weight:800;font-size:16px;color:var(--ink)}
+.tkC .kd{font-size:11.5px;color:var(--muted);font-weight:600;margin-inline-start:8px}
+.tkPill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.tkPill .ic{width:15px;height:15px}
+.tkPill.p-late{background:#fde8e6;color:#c0392b}.tkPill.p-prog{background:#e5effb;color:#2563a8}
+.tkPill.p-soon{background:#fbefd5;color:#a86a0c}.tkPill.p-done{background:#e1f3e8;color:#0b6b47}
+.tkC h4{margin:0;font-size:17px;font-weight:800;line-height:1.5}
+.tkC .ds{color:var(--muted);font-size:13.5px;line-height:1.7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
+.tkC .mt{display:grid;grid-template-columns:1fr auto;gap:10px;font-size:13px}
+.tkC .mt>div{display:flex;gap:8px;align-items:flex-start}
+.tkC .mt .ic{width:18px;height:18px;color:var(--muted);flex:none;margin-top:2px}
+.tkC .mt small{display:block;color:var(--muted);font-size:12px}
+.tkC .mt b{font-weight:700;display:block}
+.tkC .mt .tm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tkProg{height:7px;border-radius:99px;background:#edf0f2;overflow:hidden}
+.tkProg i{display:block;height:100%;border-radius:99px;background:#2f80d1}
+.tkProg.p-late i{background:#e25545}.tkProg.p-done i{background:#1f9d5c}.tkProg.p-soon i{background:#e0a030}
+.tkPl{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:-4px}
+.tkAct{display:grid;grid-template-columns:1.25fr 1fr auto;gap:8px;margin-top:auto}
+.tkAct .btn{justify-content:center;padding:9px 10px;font-weight:700}
+.tkAct .tkOpen{background:#0b5e43;color:#fff;border-color:#0b5e43}
+.tkMore{position:relative}
+.tkMore summary{list-style:none;cursor:pointer;height:100%;display:grid;place-items:center;padding:0 14px;border:1px solid var(--ring);border-radius:10px;font-weight:800;letter-spacing:1px;background:var(--surface)}
+.tkMore summary::-webkit-details-marker{display:none}
+.tkMore .mn{position:absolute;bottom:calc(100% + 6px);inset-inline-end:0;z-index:20;min-width:190px;background:var(--surface);border:1px solid var(--ring);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.14);padding:6px;display:flex;flex-direction:column;gap:2px}
+.tkMore .mn .rowbtn{justify-content:flex-start;width:100%;border:0;padding:8px 10px}
+.tkC .tkRemL{font-size:12px}
+.tkPager{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 0 4px;color:var(--muted);font-size:13px}
+.tkPager .pg{display:flex;gap:6px;align-items:center}
+.tkPager .pg button{min-width:34px;height:34px;border-radius:9px;border:1px solid transparent;background:transparent;cursor:pointer;font:inherit;color:var(--ink)}
+.tkPager .pg button.on{background:#0b5e43;color:#fff;font-weight:800}
+.tkPager .pg button:disabled{opacity:.35;cursor:default}
+.tkPager select{padding:5px 8px;border-radius:8px;border:1px solid var(--ring)}
+html.dark .tkStat{background:#17201c!important}html.dark .tkStat .l{color:#e8efe9}
+html.dark .tkProg{background:#2a3430}html.dark .tkAlert{background:#2e2715;border-color:#6b5524;color:#f0d8a8}
+@media(max-width:1100px){.tkStats{grid-template-columns:repeat(3,1fr)}#t_cards.taskCards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.tkStats{grid-template-columns:repeat(2,1fr)}#t_cards.taskCards{grid-template-columns:1fr}.tkAct{grid-template-columns:1fr 1fr auto}}
 .schMv{font-size:11px;color:#a15c12;font-weight:600;margin-top:2px;white-space:nowrap}
 .revCard{border:1px solid var(--line,#ddd);border-radius:10px;padding:10px 12px;margin:0 0 10px;background:var(--card,#fff)}
 .revCard.ok{border-color:#9cc9a8;background:#f3faf5}
@@ -1675,7 +1752,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <button class="tab" data-view="dir"><span class="tabIc"><svg class="ic"><use href="#i-phone"/></svg></span>الدليل والمراسلات</button>
     </div>
   </div>
-  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.11.29 — v6</div></div>
+  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.11.29 — v7</div></div>
 </nav>
 
 <div class="vtabs" id="vtabs" hidden><div class="vtList" id="vtList" role="tablist" aria-label="الصفحات المفتوحة"></div>
@@ -1887,37 +1964,42 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <div class="taskCards" id="cal_cards"></div>
     </div>
   </section>
-  <section class="card" style="margin-bottom:var(--s3)">
-    <h2>المهام والمتابعات <span class="note">الحالة تُحتسب من تاريخ الاستحقاق تلقائياً</span></h2>
-    <div class="in"><div class="annStats" id="t_stats"></div>
-      <div id="t_due"></div></div>
+  <section class="tkStats" id="t_stats"></section>
+  <div id="t_due" hidden></div>
+  <section class="card tkBar">
+    <div class="tkRow">
+      <div class="f tkSearch"><label for="t_q" class="sr">بحث</label><svg class="ic"><use href="#i-search"/></svg>
+        <input type="text" id="t_q" placeholder="ابحث عن مهمة أو جهة…"></div>
+      <div class="f" id="t_fDeptWrap" style="min-width:140px;max-width:190px"><label for="t_fDept">الجهة</label><select id="t_fDept"></select></div>
+      <div class="f" style="min-width:120px;max-width:160px"><label for="t_fKind">النوع</label><select id="t_fKind"></select></div>
+      <div class="f" style="min-width:120px;max-width:160px"><label for="t_fSt">الحالة</label><select id="t_fSt">
+        <option value="">كل الحالات</option><option value="late">متأخرة</option>
+        <option value="near">التسليم خلال يوم</option>
+        <option value="soon">قاربت على الاستحقاق</option><option value="track">ضمن الوقت</option></select></div>
+      <button class="btn" id="t_clear"><svg class="ic"><use href="#i-close"/></svg>إعادة ضبط</button>
+      <button class="btn tkIco" data-ttab="cal" title="رزنامة المكتب"><svg class="ic"><use href="#i-cal"/></svg></button>
+      <button class="btn tkIco" id="t_report" title="تقرير المهام (طباعة / PDF)"><svg class="ic"><use href="#i-print"/></svg></button>
+      <div class="tkSeg" role="group" aria-label="طريقة العرض">
+        <button class="btn tkIco" id="t_vGrid" title="بطاقات"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="currentColor" stroke="none"/></svg></button>
+        <button class="btn tkIco" id="t_vList" title="جدول"><svg class="ic"><use href="#i-bars"/></svg></button>
+      </div>
+      <select id="t_view" hidden><option value="cards">بطاقات</option><option value="table">جدول</option></select>
+      <button class="btn btn-p tkAdd" id="t_add"><svg class="ic"><use href="#i-plus"/></svg>إضافة مهمة</button>
+    </div>
+    <div class="tkRow tkTools">
+      <label class="tkScope">السجل <select id="t_scope">
+        <option value="open">المتابعة</option><option value="done">المنجزات</option>
+        <option value="all">الكل</option></select></label>
+      <button class="btn" id="t_imp"><svg class="ic"><use href="#i-up"/></svg>استيراد من ملف</button>
+      <button class="btn" id="t_morning" title="التقرير الصباحي PDF عرضي: المهام المفتوحة ونبذة عنها والأقسام التي لم ترد وتاريخ الإرسال والتذكيرات"><svg class="ic"><use href="#i-print"/></svg>التقرير الصباحي</button>
+      <button class="btn" id="t_remind" title="رسالة واحدة لكل قسم بكل مهامه المتأخرة وكم تجاوزت الموعد"><svg class="ic"><use href="#i-alert"/></svg>تذكير الأقسام بالمتأخر</button>
+      <button class="btn" id="t_commit" title="التزام الأقسام: نسبة الرد في الوقت، ومتوسط أيام الرد، والمتأخر، والتذكيرات"><svg class="ic"><use href="#i-chart"/></svg>التزام الأقسام</button>
+      <button class="btn" id="t_remLog" title="حصر التذكيرات: الأول والثاني والثالث… لكل قسم ومهمة وتاريخ كل منها"><svg class="ic"><use href="#i-cal"/></svg>سجل التذكيرات</button>
+      <button class="btn" id="t_mails" title="البريد الإلكتروني المعتمد لكل قسم (إلى / نسخة)"><svg class="ic"><use href="#i-user"/></svg>بريد الأقسام</button>
+      <span style="flex:1"></span><span class="chip" id="t_cnt">—</span>
+    </div>
   </section>
-  <section class="card filters">
-    <div class="f" style="flex:1 1 220px"><label for="t_q">بحث</label>
-      <input type="text" id="t_q" placeholder="العنوان أو التفاصيل أو الجهة…"></div>
-    <div class="f" style="min-width:165px"><label for="t_fKind">النوع</label><select id="t_fKind"></select></div>
-    <div class="f" style="min-width:150px"><label for="t_scope">السجل</label><select id="t_scope">
-      <option value="open">المتابعة</option><option value="done">المنجزات</option>
-      <option value="all">الكل</option></select></div>
-    <div class="f" style="min-width:175px"><label for="t_fSt">الحالة</label><select id="t_fSt">
-      <option value="">كل الحالات</option><option value="late">متأخرة</option>
-      <option value="near">التسليم خلال يوم</option>
-      <option value="soon">قاربت على الاستحقاق</option><option value="track">ضمن الوقت</option></select></div>
-    <div class="f" id="t_fDeptWrap" style="min-width:200px"><label for="t_fDept">القسم المكلَّف</label>
-      <select id="t_fDept"></select></div>
-    <div class="f" style="min-width:150px"><label for="t_view">العرض</label><select id="t_view">
-      <option value="cards">بطاقات</option><option value="table">جدول</option></select></div>
-    <button class="btn" id="t_clear"><svg class="ic"><use href="#i-close"/></svg>مسح التصفية</button>
-    <button class="btn" id="t_imp"><svg class="ic"><use href="#i-up"/></svg>استيراد من ملف</button>
-    <button class="btn btn-p" id="t_report"><svg class="ic"><use href="#i-print"/></svg>تقرير المهام</button>
-    <button class="btn btn-p" id="t_morning" title="التقرير الصباحي PDF عرضي: المهام المفتوحة ونبذة عنها والأقسام التي لم ترد وتاريخ الإرسال والتذكيرات"><svg class="ic"><use href="#i-print"/></svg>التقرير الصباحي</button>
-    <button class="btn" id="t_remind" title="رسالة واحدة لكل قسم بكل مهامه المتأخرة وكم تجاوزت الموعد"><svg class="ic"><use href="#i-alert"/></svg>تذكير الأقسام بالمتأخر</button>
-    <button class="btn" id="t_commit" title="التزام الأقسام: نسبة الرد في الوقت، ومتوسط أيام الرد، والمتأخر، والتذكيرات"><svg class="ic"><use href="#i-chart"/></svg>التزام الأقسام</button>
-    <button class="btn" id="t_remLog" title="حصر التذكيرات: الأول والثاني والثالث… لكل قسم ومهمة وتاريخ كل منها"><svg class="ic"><use href="#i-cal"/></svg>سجل التذكيرات</button>
-    <button class="btn btn-p" id="t_add"><svg class="ic"><use href="#i-plus"/></svg>إضافة مهمة</button>
-    <button class="btn" id="t_mails" title="البريد الإلكتروني المعتمد لكل قسم (إلى / نسخة)"><svg class="ic"><use href="#i-user"/></svg>بريد الأقسام</button>
-    <span class="chip" id="t_cnt">—</span>
-  </section>
+  <div class="tkAlert" id="t_noRep" hidden></div>
   <div class="lockBanner" id="t_remBar" hidden style="margin-bottom:var(--s3)"></div>
   <div class="taskCards" id="t_cards"></div>
   <section class="card tw" id="t_tableWrap" hidden><table class="gridT"><thead><tr>
@@ -1928,6 +2010,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
     <th style="width:210px">الجهة المكلَّفة</th><th style="width:120px">ردود الأقسام</th>
     <th style="width:140px">الحالة</th><th style="width:190px">الخط الزمني</th><th style="width:96px"></th>
   </tr></thead><tbody id="t_tbody"></tbody></table></section>
+  <div class="tkPager" id="t_pager"></div>
 </main>
 
 <main class="wrap view" id="vArch" hidden>
@@ -5075,13 +5158,23 @@ function tStats(){
   {const D=isManager()?tkRemDue():[], el=$('#t_remBar');
    if(el){el.hidden=!D.length; el.innerHTML=D.length?`${icon('alert')}<span><b>${D.length}</b> ${D.length===1?'قسم حان':'أقسام حان'} موعد تذكيرها بمهامها المتأخرة: ${esc(D.map(x=>x[0]).join(' · '))}</span>
      <button class="btn btn-p" data-remopen>${icon('up')}فتح التذكير</button>`:''}}
-  const c=k=>st.filter(x=>x.k===k).length;
-  $('#t_stats').innerHTML=`
-    <div class="annStat"><div class="n tnum">${A.length}</div><div class="l">مهمة مسجَّلة</div></div>
-    <div class="annStat"><div class="n tnum">${c('late')}</div><div class="l">متأخرة</div></div>
-    <div class="annStat"><div class="n tnum">${c('near')}</div><div class="l">التسليم خلال يوم</div></div>
-    <div class="annStat"><div class="n tnum">${c('soon')}</div><div class="l">قاربت على الاستحقاق</div></div>
-    <div class="annStat"><div class="n tnum">${c('done')}</div><div class="l">منجزة</div></div>`;
+  const c=k=>st.filter(x=>x.k===k).length, td=todayISO(), nToday=A.filter(t=>!t.done&&String(t.due||'')===td).length;
+  const cur=$('#t_fSt').value, scope=($('#t_scope')||{}).value;
+  const tile=(cls,f,l,n,ic,tip)=>`<button type="button" class="tkStat ${cls}${(f==='all'?(!cur&&scope==='all'):f==='done'?scope==='done':(f===cur&&scope!=='done'))?' on':''}" data-tkst="${f}" title="${esc(tip||'')}">
+    <span><span class="l">${l}</span><span class="n tnum" style="display:block">${n}</span></span><span class="ico">${ic}</span></button>`;
+  const svg=d=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  $('#t_stats').innerHTML=
+    tile('c-all','all','إجمالي المهام',A.length,svg('<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h4"/>'),'كل المهام المسجَّلة')+
+    tile('c-late','late','متأخرة',c('late'),svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),'تجاوزت تاريخ الاستحقاق')+
+    tile('c-today','near','تستحق اليوم',nToday,svg('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>'),`تستحق اليوم ${nToday} — والتسليم خلال يوم ${c('near')}`)+
+    tile('c-soon','soon','قاربت الاستحقاق',c('soon'),svg('<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/>'),'تستحق خلال الأيام القادمة')+
+    tile('c-done','done','منجزة',c('done'),svg('<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'),'المهام المنجزة');
+  /* الأقسام التي لم تستكمل ردودها على المهام المفتوحة */
+  {const el=$('#t_noRep'); if(el){const M={}; A.filter(t=>!t.done).forEach(t=>tkPend(t).forEach(d=>{M[d]=(M[d]||0)+1}));
+    const D=Object.keys(M).sort((a,b)=>M[b]-M[a]); el.hidden=!D.length||!isManager();
+    el.innerHTML=D.length?`${icon('alert')}<div><b>${D.length} ${D.length===1?'قسم لم يستكمل':D.length<=10?'أقسام لم تستكمل':'قسماً لم تستكمل'} الردود</b>
+      <small>يوجد ${D.length} ${D.length<=10&&D.length>2?'أقسام':'قسماً'} لم تستكمل الردود على المهام الموكلة لها: ${esc(D.slice(0,6).map(d=>`${d} (${M[d]})`).join(' · '))}${D.length>6?' …':''}</small></div>
+      <button class="btn" data-tknorep>عرض التفاصيل ←</button>`:''}}
   const due=A.filter(t=>{const s=taskStatus(t);return s.k==='soon'||s.k==='near'||s.k==='late'})
     .sort((a,b)=>String(a.due).localeCompare(String(b.due))).slice(0,8);
   /* شريط المهام المستحقة أُزيل بطلب الإدارة */
@@ -5090,6 +5183,7 @@ function tStats(){
     return `<span class="dueChip${s.k==='late'||s.k==='near'?' late':''}" title="${esc(t.title||'')}">${
       icon(s.k==='late'?'alert':'cal')}${esc((t.title||'').slice(0,44))} — ${esc(s.t)}</span>`}).join('')}</div>`:'';
 }
+let tPg={p:1,sig:''};
 function tTable(){
   const q=$('#t_q').value.trim(), k=$('#t_fKind').value, s=$('#t_fSt').value,
         d=isManager()?$('#t_fDept').value:'', mode=$('#t_view').value;
@@ -5110,34 +5204,57 @@ function tTable(){
   $('#t_cnt').textContent=`${tView.length} من ${offAll('tasks').length}`;
   const cards=mode==='cards';
   $('#t_cards').hidden=!cards; $('#t_tableWrap').hidden=cards;
+  if($('#t_vGrid')){$('#t_vGrid').classList.toggle('on',cards); $('#t_vList').classList.toggle('on',!cards)}
+  /* الترقيم: عدد العناصر في الصفحة يُحفظ، والصفحة تعود للأولى عند تغيير التصفية */
+  const sig=[q,k,s,d,scope,mode].join('|'); if(sig!==tPg.sig){tPg.sig=sig; tPg.p=1}
+  const per=+(store.get(KEY+'_tkpp')||6)||0, N=tView.length, pages=per?Math.max(1,Math.ceil(N/per)):1;
+  if(tPg.p>pages)tPg.p=pages;
+  const P0=per?(tPg.p-1)*per:0, PV=per?tView.slice(P0,P0+per):tView;
+  const pg=$('#t_pager'); if(pg){
+    const nb=(lbl,to,dis,on)=>`<button type="button" data-tkpg="${to}"${dis?' disabled':''}${on?' class="on"':''}>${lbl}</button>`;
+    let nums=''; const lo=Math.max(1,tPg.p-2), hi=Math.min(pages,lo+4); for(let i=lo;i<=hi;i++)nums+=nb(i,i,false,i===tPg.p);
+    pg.innerHTML=N?`<span class="tnum">عرض ${PV.length} من ${N} مهمة</span>
+      <span class="pg">${nb('»',1,tPg.p===1)}${nb('›',tPg.p-1,tPg.p===1)}${nums}${nb('‹',tPg.p+1,tPg.p===pages)}${nb('«',pages,tPg.p===pages)}</span>
+      <label>عدد العناصر في الصفحة <select id="t_pp">${[6,9,12,24,48,0].map(v=>`<option value="${v}"${v===per?' selected':''}>${v||'الكل'}</option>`).join('')}</select></label>`:'';
+    pg.querySelectorAll('[data-tkpg]').forEach(b=>b.onclick=()=>{tPg.p=+b.dataset.tkpg; tTable(); $('#t_stats').scrollIntoView({behavior:'smooth',block:'start'})});
+    const ps=$('#t_pp'); if(ps)ps.onchange=()=>{store.set(KEY+'_tkpp',ps.value); tPg.p=1; tTable()};
+  }
   if(cards){
-    $('#t_cards').innerHTML=tView.length?tView.map(t=>{
+    $('#t_cards').innerHTML=PV.length?PV.map(t=>{
       const s2=taskStatus(t), can=offCanEdit('tasks',t);
-      const asst=tkAsstOnly(t);
-      return `<article class="tkCard s-${s2.k}${asst?' tkAsst':''}">
-        <h4>${t.no?`<span class="tkNo">${esc(t.no)}</span> `:''}${esc(t.title||'—')}${t.fromCal?'<span class="calChip">من الرزنامة</span>':''}${asst?`<span class="tkAsstTag" title="ردّت الأقسام كلها ولم يبقَ إلا ${TK_ASST}">بقي ${TK_ASST}</span>`:''}</h4>
-        <div class="tkMeta"><span>${esc(t.kind||'')}</span>
-          <span>الاستحقاق: <b>${esc(t.due||'—')}</b></span>
-          <span>الأهمية: <b>${esc(t.prio||'عادية')}</b></span>${
-          t.repeat?`<span>التكرار: <b>${esc(TK_REPEAT_L[t.repeat]||'')}</b></span>`:''}</div>
-        ${t.det?`<div class="tkDet">${esc(t.det)}</div>`:''}
-        ${t.memoId||t.ref?`<div class="tkMeta"><span class="calChip" ${t.memoId?`data-gomemo="${esc(t.memoId)}" style="cursor:pointer"`:''} title="الرقم المرجعي الموحَّد">${icon('archive')}المرجع: ${esc(t.ref||'')}${t.memoId?' — من الأرشيف والمذكرات':''}</span></div>`:''}
-        <div class="tkMeta">${t.entity?`<span>الجهة: <b>${esc(t.entity)}</b></span>`:''}
-          ${t.secs.length?`<span>الأقسام: <b>${esc(t.secs.join(' · '))}</b></span>`:''}</div>
-        ${tkTimeline(t)}
-        ${tkRemLine(t)}
-        <div class="tkFoot"><span class="badge b-${s2.b}"><span class="d"></span>${esc(s2.t)}</span>
-          <span style="flex:1"></span>
-          <button class="rowbtn" data-reps="tasks:${esc(t.id)}">${icon('edit')}الردود ${repCount(t,'tasks')}</button>
-          ${isManager()&&!t.done?`<button class="rowbtn" data-tkrep="${esc(t.id)}" title="تكرار المهمة بموعد جديد وإغلاق الحالية">${icon('plus')}تكرار</button>`:''}
-          ${can?`<button class="rowbtn" data-tkmail="${esc(t.id)}" title="إرسال رسالة بريد للأقسام المكلَّفة">${icon('up')}بريد${tkMailN(t)?` ${tkMailN(t)}`:''}</button>`:''}
-          ${can&&!t.done?`<button class="rowbtn" data-tkdone="${esc(t.id)}" title="إنجاز وإغلاق المهمة" style="color:#0a5d31;border-color:#bfe3cb">${icon('check')}إنجاز وإغلاق</button>`:''}
-          ${t.done&&isManager()?`<button class="rowbtn" data-tkdone="${esc(t.id)}" title="إعادة فتح المهمة">${icon('unlock')}إعادة فتح</button>`:''}
-          <button class="rowbtn" data-off="tasks" data-id="${esc(t.id)}">${icon(can?'edit':'info')}${can?'تحرير':'عرض'}</button>
+      const asst=tkAsstOnly(t), secs=repSecs('tasks',t), pend=tkPend(t), dn=secs.length-pend.length, pct=secs.length?Math.round(dn*100/secs.length):0;
+      const pk=s2.k==='done'?'done':s2.k==='late'?'late':(s2.k==='near'||s2.k==='soon')?'soon':'prog';
+      const pl={done:['مكتملة','check'],late:['متأخرة',null],soon:[s2.k==='near'?(s2.t):'قاربت الاستحقاق','alert'],prog:['قيد التنفيذ',null]}[pk];
+      const clock='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+      const sync='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 0 0-14.9-3M4 13a8 8 0 0 0 14.9 3"/><path d="M5 3v5h5M19 21v-5h-5"/></svg>';
+      const pIc=pk==='late'?clock:pk==='prog'?sync:icon(pl[1]);
+      const team=t.secs.length?t.secs.join(' · '):(t.entity||'—');
+      return `<article class="tkC s-${s2.k}${asst?' tkAsst':''}">
+        <div class="hd"><span><span class="no tnum">${esc(t.no||'')}</span><span class="kd">${esc(t.kind||'')}${t.prio&&t.prio!=='عادية'?' · '+esc(t.prio):''}</span></span>
+          <span class="tkPill p-${pk}" title="${esc(s2.t)}">${pIc}${esc(pl[0])}</span></div>
+        <h4>${esc(t.title||'—')}${t.fromCal?'<span class="calChip">من الرزنامة</span>':''}${asst?`<span class="tkAsstTag" title="ردّت الأقسام كلها ولم يبقَ إلا ${TK_ASST}">بقي ${TK_ASST}</span>`:''}</h4>
+        <div class="ds">${esc(t.det||t.entity||'')}</div>
+        ${t.memoId||t.ref?`<div><span class="calChip" ${t.memoId?`data-gomemo="${esc(t.memoId)}" style="cursor:pointer"`:''} title="الرقم المرجعي الموحَّد">${icon('archive')}المرجع: ${esc(t.ref||'')}</span></div>`:''}
+        <div class="mt"><div>${icon('user')}<span><small>فريق العمل</small><b class="tm" title="${esc(team)}">${esc(team)}</b></span></div>
+          <div>${icon('cal')}<span><small>تاريخ الاستحقاق</small><b class="tnum">${esc(t.due||'—')}</b></span></div></div>
+        <div class="tkProg p-${pk}"><i style="width:${pct}%"></i></div>
+        <div class="tkPl"><span>نسبة الردود <b class="tnum">${pct}%</b></span><span class="tnum">${dn}/${secs.length}</span></div>
+        ${tkRemLine(t)?`<div class="tkRemL">${tkRemLine(t)}</div>`:''}
+        <div class="tkAct">
+          <button class="btn tkOpen" data-off="tasks" data-id="${esc(t.id)}">${icon(can?'edit':'info')}فتح التفاصيل</button>
+          ${can&&!t.done?`<button class="btn" data-tkdone="${esc(t.id)}" title="إنجاز وإغلاق المهمة" style="color:#0a5d31">${icon('check')}إنجاز وإغلاق</button>`
+            :t.done&&isManager()?`<button class="btn" data-tkdone="${esc(t.id)}" title="إعادة فتح المهمة">${icon('unlock')}إعادة فتح</button>`
+            :`<button class="btn" data-reps="tasks:${esc(t.id)}">${icon('edit')}الردود ${repCount(t,'tasks')}</button>`}
+          <details class="tkMore"><summary title="المزيد">•••</summary><div class="mn">
+            <button class="rowbtn" data-reps="tasks:${esc(t.id)}">${icon('edit')}ردود الأقسام ${repCount(t,'tasks')}</button>
+            ${can?`<button class="rowbtn" data-tkmail="${esc(t.id)}" title="إرسال رسالة بريد للأقسام المكلَّفة">${icon('up')}إرسال بريد${tkMailN(t)?` (${tkMailN(t)})`:''}</button>`:''}
+            ${isManager()&&!t.done?`<button class="rowbtn" data-tkrep="${esc(t.id)}" title="تكرار المهمة بموعد جديد وإغلاق الحالية">${icon('plus')}تكرار المهمة</button>`:''}
+            <button class="rowbtn" data-off="tasks" data-id="${esc(t.id)}">${icon(can?'edit':'info')}${can?'تحرير':'عرض'}</button>
+          </div></details>
         </div></article>`}).join('')
-      :`<div class="card" style="padding:22px;text-align:center;color:var(--muted)">لا توجد مهام مطابقة</div>`;
+      :`<div class="card" style="padding:22px;text-align:center;color:var(--muted);grid-column:1/-1">لا توجد مهام مطابقة</div>`;
   }else{
-    $('#t_tbody').innerHTML=tView.length?tView.map((t,i)=>{
+    $('#t_tbody').innerHTML=PV.length?PV.map((t,i0)=>{const i=P0+i0;
       const s2=taskStatus(t);
       return `<tr${tkAsstOnly(t)?' class="tkAsst"':''}><td class="tnum">${i+1}</td><td class="tnum">${esc(t.no||'')}</td>
       <td>${esc(t.title||'')}${tkAsstOnly(t)?`<span class="tkAsstTag">بقي ${TK_ASST}</span>`:''}</td><td>${esc(t.kind||'')}</td>
@@ -7815,6 +7932,15 @@ function offWire(){
   on('#t_clear','click',()=>{$('#t_q').value='';$('#t_fKind').value='';$('#t_fSt').value='';
     $('#t_fDept').value='';$('#t_scope').value='open';tTable()});
   on('#t_add','click',()=>openTask(''));
+  on('#t_vGrid','click',()=>{$('#t_view').value='cards'; tTable()});
+  on('#t_vList','click',()=>{$('#t_view').value='table'; tTable()});
+  on('#t_stats','click',e=>{const b=e.target.closest('[data-tkst]'); if(!b)return; const f=b.dataset.tkst;
+    if(f==='all'){$('#t_fSt').value=''; $('#t_scope').value='all'}
+    else if(f==='done'){$('#t_fSt').value=''; $('#t_scope').value='done'}
+    else{$('#t_scope').value='open'; $('#t_fSt').value=$('#t_fSt').value===f?'':f}
+    tStats(); tTable()});
+  document.addEventListener('click',e=>{if(e.target.closest('[data-tknorep]'))repNoReply();
+    if(!e.target.closest('.tkMore'))document.querySelectorAll('.tkMore[open]').forEach(x=>x.open=false)});
   on('#t_mails','click',openDeptMails);
   on('#cal_add','click',()=>openCal(''));
   on('#cal_run','click',()=>{calAutoSpawn(false); calRender(); tStats(); tTable()});
