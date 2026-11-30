@@ -587,13 +587,40 @@ textarea{resize:vertical;min-height:64px;line-height:1.65}
 .annStat .m{margin-top:8px}
 /* لوحة القيادة */
 .drawer.wide{width:min(1200px,100%)}
+/* ── المهام: بطاقات إحصاء بمربع ممتلئ، وأزرار أدوات دائرية، وحلقة الإنجاز ── */
+#vTasks .tkStat{display:flex!important;align-items:center;justify-content:flex-start!important;gap:12px;background:#fff!important;color:inherit!important;border:1px solid #EFE3E6!important;border-radius:12px!important;padding:14px 16px!important;outline:0!important}
+#vTasks .tkStat .ico{width:46px!important;height:46px!important;border-radius:12px!important;display:flex;align-items:center;justify-content:center;color:#fff!important;flex-shrink:0}
+#vTasks .tkStat .ico .ic{width:22px!important;height:22px!important}
+#vTasks .tkStat .l{font-size:13px!important;color:#7A6267!important;font-weight:600}
+#vTasks .tkStat .n{font-size:26px!important;font-weight:700!important;color:#2B1A1F!important;line-height:1.2;margin:0!important}
+#vTasks .tkStat.c-all .ico{background:var(--primary,#8A1538)!important}
+#vTasks .tkStat.c-late .ico{background:#A32D2D!important}
+#vTasks .tkStat.c-today .ico{background:#185FA5!important}
+#vTasks .tkStat.c-soon .ico{background:#BA7517!important}
+#vTasks .tkStat.c-done .ico{background:#3B6D11!important}
+#vTasks .tkStat.on{border-width:2px!important;padding:13px 15px!important}
+#vTasks .tkStat.c-all.on{border-color:var(--primary,#8A1538)!important;background:color-mix(in srgb,var(--primary,#8A1538) 6%,#fff)!important}
+#vTasks .tkStat.c-late.on{border-color:#A32D2D!important;background:#FBF0F0!important}
+#vTasks .tkStat.c-today.on{border-color:#185FA5!important;background:#EFF5FB!important}
+#vTasks .tkStat.c-soon.on{border-color:#BA7517!important;background:#FBF5EA!important}
+#vTasks .tkStat.c-done.on{border-color:#3B6D11!important;background:#F1F6EC!important}
+#vTasks .tkBar .tkIco,#vTasks .tkSeg .btn{width:36px!important;height:36px!important;padding:0!important;border-radius:50%!important;border:none!important;background:var(--soft,#F3E9EC)!important;color:var(--primary,#8A1538)!important;display:inline-flex;align-items:center;justify-content:center;box-shadow:none!important}
+#vTasks .tkBar .tkIco:hover,#vTasks .tkSeg .btn:hover{background:#EBDDE1!important}
+#vTasks .tkSeg{border:0!important;gap:6px;overflow:visible!important;border-radius:0!important}
+#vTasks .tkSeg .btn.on,#vTasks .tkBar .tkIco.on{background:var(--primary,#8A1538)!important;color:#fff!important}
+#vTasks .tkBar .tkIco .ic{width:17px;height:17px}
+#vTasks .tkTools .btn .ic{width:22px;height:22px;border-radius:6px;background:var(--primary,#8A1538);color:#fff;padding:4px;box-sizing:border-box;flex-shrink:0}
+.task-ring{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:2px}
+.task-ring small{font-size:11px;color:#8A7A7E}
+.task-ring-row{display:flex;gap:12px;align-items:flex-start}
+.task-ring-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.tkBadges{display:flex;flex-wrap:wrap;gap:4px}
+.tkC .kd{margin-inline-start:4px!important}
+html[data-theme="night"] #vTasks .tkStat{background:var(--surface)!important;border-color:var(--soft)!important}
+html[data-theme="night"] #vTasks .tkStat .n{color:var(--text)!important}html[data-theme="night"] #vTasks .tkStat .l{color:var(--muted)!important}
+@media(max-width:560px){#vTasks .tkStat{padding:10px 12px!important;gap:9px}#vTasks .tkStat .ico{width:38px!important;height:38px!important}#vTasks .tkStat .n{font-size:21px!important}}
 /* ── المهام والمتابعات: بطاقات وأيقونات مدمجة ── */
 #vTasks .tkStats{gap:10px;margin-bottom:10px}
-#vTasks .tkStat{padding:9px 14px;border-radius:10px}
-#vTasks .tkStat .l{font-size:12.5px}
-#vTasks .tkStat .n{font-size:21px;margin-top:1px}
-#vTasks .tkStat .ico{width:32px;height:32px}
-#vTasks .tkStat .ico .ic{width:17px;height:17px}
 #vTasks .tkAlert,#vTasks #t_remBar{padding:7px 12px;gap:8px;margin:0 0 8px;font-size:12.5px;border-radius:9px;align-items:center}
 #vTasks .tkAlert .ic,#vTasks #t_remBar .ic{width:16px;height:16px}
 #vTasks .tkAlert b{font-size:13px}
@@ -1897,7 +1924,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <button class="tab" data-view="dir"><span class="tabIc"><svg class="ic"><use href="#i-phone"/></svg></span>الدليل والمراسلات</button>
     </div>
   </div>
-  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.11.30 — v14</div></div>
+  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.11.30 — v15</div></div>
 </nav>
 
 <div class="vtabs" id="vtabs" hidden><div class="vtList" id="vtList" role="tablist" aria-label="الصفحات المفتوحة"></div>
@@ -5330,7 +5357,7 @@ function tStats(){
   const c=k=>st.filter(x=>x.k===k).length, td=todayISO(), nToday=A.filter(t=>!t.done&&String(t.due||'')===td).length;
   const cur=$('#t_fSt').value, scope=($('#t_scope')||{}).value;
   const tile=(cls,f,l,n,ic,tip)=>`<button type="button" class="tkStat ${cls}${(f==='all'?(!cur&&scope==='all'):f==='done'?scope==='done':(f===cur&&scope!=='done'))?' on':''}" data-tkst="${f}" title="${esc(tip||'')}">
-    <span><span class="l">${l}</span><span class="n tnum" style="display:block">${n}</span></span><span class="ico">${ic}</span></button>`;
+    <span class="ico">${ic}</span><span><span class="l">${l}</span><span class="n tnum" style="display:block">${n}</span></span></button>`;
   const svg=d=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   $('#t_stats').innerHTML=
     tile('c-all','all','إجمالي المهام',A.length,svg('<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h4"/>'),'كل المهام المسجَّلة')+
@@ -5378,6 +5405,18 @@ function xlsQuick(name,head,rows,w){
   toast(`صُدِّر ${rows.length} سجلاً`);
 }
 const kpi=(ic,n,l,gold)=>`<div class="kpi${gold?' gold':''}"><div><div class="n tnum">${n}</div><div class="l">${l}</div></div><span class="ki">${svgI(ic)}</span></div>`;
+/* حلقة الإنجاز لبطاقة المهمة: ذهبي تحت 50٪، عنّابي من 50٪، أخضر عند 100٪ */
+function progressRing(pct,done,total,size=58){
+  pct=Math.max(0,Math.min(100,Math.round(pct||0)));
+  const r=size/2-5, c=2*Math.PI*r, color=pct>=100?'#3B6D11':pct>=50?'var(--primary,#8A1538)':'#C9A227';
+  return `<div class="task-ring" title="نسبة الردود ${pct}% — ${done} من ${total}">
+    <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+      <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--soft,#F3E9EC)" stroke-width="5"/>
+      <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round"
+        stroke-dasharray="${c*pct/100} ${c}" transform="rotate(-90 ${size/2} ${size/2})"/>
+      <text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="600" fill="${color}" style="font-family:inherit">${pct}%</text>
+    </svg><small class="tnum">${done}/${total}</small></div>`;
+}
 let tPg={p:1,sig:''};
 function tTable(){
   const q=$('#t_q').value.trim(), k=$('#t_fKind').value, s=$('#t_fSt').value,
@@ -5425,15 +5464,15 @@ function tTable(){
       const pIc=pk==='late'?clock:pk==='prog'?sync:icon(pl[1]);
       const team=t.secs.length?t.secs.join(' · '):(t.entity||'—');
       return `<article class="tkC s-${s2.k}${asst?' tkAsst':''}">
-        <div class="hd"><span><span class="no tnum">${esc(t.no||'')}</span><span class="kd">${esc(t.kind||'')}${t.prio&&t.prio!=='عادية'?' · '+esc(t.prio):''}</span></span>
+        <div class="task-ring-row">${progressRing(pct,dn,secs.length)}<div class="task-ring-body">
+        <div class="hd"><span><span class="no tnum">${esc(t.no||'')}</span><span class="kd">· ${esc(t.kind||'')}${t.prio&&t.prio!=='عادية'?' · '+esc(t.prio):''}</span></span>
           <span class="tkPill p-${pk}" title="${esc(s2.t)}">${pIc}${esc(pl[0])}</span></div>
-        <h4>${esc(t.title||'—')}${t.fromCal?'<span class="calChip">من الرزنامة</span>':''}${asst?`<span class="tkAsstTag" title="ردّت الأقسام كلها ولم يبقَ إلا ${TK_ASST}">بقي ${TK_ASST}</span>`:''}</h4>
-        <div class="ds">${esc(t.det||t.entity||'')}</div>
+        <h4>${esc(t.title||'—')}</h4>
+        ${t.fromCal||asst?`<div class="tkBadges">${t.fromCal?'<span class="calChip">من الرزنامة</span>':''}${asst?`<span class="tkAsstTag" title="ردّت الأقسام كلها ولم يبقَ إلا ${TK_ASST}">بقي ${TK_ASST}</span>`:''}</div>`:''}
+        <div class="ds">${esc(t.det||t.entity||'')}</div></div></div>
         ${t.memoId||t.ref?`<div><span class="calChip" ${t.memoId?`data-gomemo="${esc(t.memoId)}" style="cursor:pointer"`:''} title="الرقم المرجعي الموحَّد">${icon('archive')}المرجع: ${esc(t.ref||'')}</span></div>`:''}
         <div class="mt"><div>${icon('user')}<span><small>فريق العمل</small><b class="tm" title="${esc(team)}">${esc(team)}</b></span></div>
           <div>${icon('cal')}<span><small>تاريخ الاستحقاق</small><b class="tnum">${esc(t.due||'—')}</b></span></div></div>
-        <div class="tkProg p-${pk}"><i style="width:${pct}%"></i></div>
-        <div class="tkPl"><span>نسبة الردود <b class="tnum">${pct}%</b></span><span class="tnum">${dn}/${secs.length}</span></div>
         ${tkRemLine(t)?`<div class="tkRemL">${tkRemLine(t)}</div>`:''}
         <div class="tkAct">
           <button class="btn tkOpen" data-off="tasks" data-id="${esc(t.id)}">${icon(can?'edit':'info')}فتح التفاصيل</button>
