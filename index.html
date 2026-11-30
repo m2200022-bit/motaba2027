@@ -697,7 +697,7 @@ html[data-theme="night"] #vTasks .tkStat .n{color:var(--text)!important}html[dat
 .thOpt small{color:var(--muted);font-size:11.5px}
 @media(max-width:700px){.thGrid{grid-template-columns:repeat(2,1fr)}}
 /* ── الصفحات بالتصميم المدمج الجديد ── */
-.pgNew>.crumb,.pgNew>.pageHead{display:none!important}
+.pgNew>.pgHero{display:none!important}
 .pgHero{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px 22px;border-radius:14px;color:#fff;margin:0 0 12px;
   background:linear-gradient(135deg,#123446 0%,#1c4a5e 60%,#245a6c 100%);box-shadow:0 2px 10px rgba(16,40,52,.12)}
 .pgHero.hGreen{background:linear-gradient(135deg,#0b4733 0%,#0f5c42 60%,#1a6b4f 100%)}
@@ -1952,7 +1952,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <button class="tab" data-view="dir"><span class="tabIc"><svg class="ic"><use href="#i-phone"/></svg></span>الدليل والمراسلات</button>
     </div>
   </div>
-  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.11.30 — v18</div></div>
+  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.11.30 — v19</div></div>
 </nav>
 
 <div class="vtabs" id="vtabs" hidden><div class="vtList" id="vtList" role="tablist" aria-label="الصفحات المفتوحة"></div>
@@ -2254,7 +2254,8 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   <h1 class="pageHead" id="head_schools"></h1>
   <div class="pgHero hPetrol"><div class="ht"><h2>فعاليات المدارس</h2>
     <div class="bc">الرئيسية <span>‹</span> فعاليات المدارس <span>·</span> <b id="h_monName">—</b></div></div>
-    <div class="monthBar" id="h_months" role="tablist" aria-label="شهور السنة"></div></div>
+    </div>
+  <div class="mWrap"><div class="monthBar" id="h_months" role="tablist" aria-label="شهور السنة"></div></div>
   <div id="h_lock"></div>
   <section class="kpiRow" id="h_stats"></section>
   <section class="card pgTool">
