@@ -587,6 +587,17 @@ textarea{resize:vertical;min-height:64px;line-height:1.65}
 .annStat .m{margin-top:8px}
 /* لوحة القيادة */
 .drawer.wide{width:min(1200px,100%)}
+.evRead .gridT thead th{white-space:nowrap}
+.evRead .gridT td{vertical-align:top;padding:9px 8px;font-size:12.8px;line-height:1.55}
+.evRead .gridT td b{font-size:13.3px;font-weight:700}
+.evRead .gridT td small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px;white-space:normal}
+.evRead tr.can{cursor:pointer}.evRead tbody tr:hover td{background:color-mix(in srgb,var(--soft,#F3E9EC) 55%,var(--surface))}
+.evDt{display:inline-block;background:var(--soft,#F3E9EC);color:var(--primary-dark,#5E0E26);border-radius:7px;padding:2px 8px;font-weight:700;white-space:nowrap;font-size:12px}
+.evRead .pill{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:var(--radius-pill,20px);font-size:11.5px;font-weight:700;white-space:nowrap}
+.evRead .pill.ok{background:#E8F5EE;color:#1E7A46}.evRead .pill.wip{background:#FFF4DE;color:#9A6A00}.evRead .pill.up{background:#EAF2FB;color:#1F5FAD}
+.evAct{white-space:nowrap}.evAct button{width:28px;height:28px;border:1px solid var(--ring);border-radius:7px;background:var(--surface);cursor:pointer;display:inline-grid;place-items:center;color:var(--primary,#8A1538);margin-inline-end:3px}
+.evAct button .ic{width:14px;height:14px}.evAct button:hover{background:var(--soft,#F3E9EC)}.evAct button.del{color:#B3261E}
+.evFsec{border:1px solid var(--ring);border-radius:var(--radius,12px);padding:10px 12px;margin-bottom:10px}.evFsec h4{margin:0 0 8px;font-size:13px;color:var(--primary-dark,#5E0E26)}
 /* ── المهام: بطاقات إحصاء بمربع ممتلئ، وأزرار أدوات دائرية، وحلقة الإنجاز ── */
 #vTasks .tkStat{display:flex!important;align-items:center;justify-content:flex-start!important;gap:12px;background:#fff!important;color:inherit!important;border:1px solid #EFE3E6!important;border-radius:12px!important;padding:14px 16px!important;outline:0!important}
 #vTasks .tkStat .ico{width:46px!important;height:46px!important;border-radius:12px!important;display:flex;align-items:center;justify-content:center;color:#fff!important;flex-shrink:0}
@@ -1941,7 +1952,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <button class="tab" data-view="dir"><span class="tabIc"><svg class="ic"><use href="#i-phone"/></svg></span>الدليل والمراسلات</button>
     </div>
   </div>
-  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.11.30 — v16</div></div>
+  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.11.30 — v17</div></div>
 </nav>
 
 <div class="vtabs" id="vtabs" hidden><div class="vtList" id="vtList" role="tablist" aria-label="الصفحات المفتوحة"></div>
@@ -2408,7 +2419,8 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   <section class="card" style="margin-bottom:var(--s3)">
     <h2>فعاليات <span id="v_monName">—</span> <span class="note">اختر الشهر ثم أضف فعالياته وعبّئ بياناتها</span>
       <span class="evVSeg" role="group" aria-label="طريقة العرض">
-        <button type="button" id="v_vTbl" title="الجدول (تعديل مباشر في الخانات)"><svg class="ic"><use href="#i-bars"/></svg>جدول</button>
+        <button type="button" id="v_vRead" title="جدول للقراءة بنص كامل — التعديل في نموذج الفعالية"><svg class="ic"><use href="#i-bars"/></svg>جدول</button>
+        <button type="button" id="v_vTbl" title="التعديل المباشر داخل خانات الجدول (الطريقة السابقة)"><svg class="ic"><use href="#i-edit"/></svg>تعديل سريع</button>
         <button type="button" id="v_vDoc" title="عرض الفعاليات كملف PDF مع التعديل والحذف من داخله"><svg class="ic"><use href="#i-print"/></svg>عرض كملف PDF</button></span></h2>
     <div class="in">
       <div class="monthBar" id="v_months" role="tablist" aria-label="شهور السنة"></div>
@@ -2443,6 +2455,10 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
     <div id="v_docBar" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px"></div>
     <iframe id="v_docFrame" title="عرض الفعاليات كملف" style="width:100%;height:700px;border:0;border-radius:10px;background:#525659"></iframe>
   </section>
+  <section class="card tw evRead" id="v_readWrap" hidden><table class="gridT"><thead><tr>
+    <th style="width:118px">التاريخ</th><th>اسم الفعالية</th><th style="width:130px">الفئة المستهدفة</th><th style="width:110px">التوقيت</th>
+    <th style="width:140px">مكان التنفيذ</th><th style="width:150px">الجهات المتعاونة</th><th class="thDept" style="width:150px">القسم</th>
+    <th style="width:120px">الحالة</th><th style="width:96px">إجراء</th></tr></thead><tbody id="v_rbody"></tbody></table></section>
   <section class="card tw" id="v_tblWrap"><table class="gridT"><thead><tr>
     <th style="width:330px">اسم الفعالية</th><th style="width:260px">وصف الفعالية</th>
     <th style="width:170px">الفئة المستهدفة</th>
@@ -10618,8 +10634,10 @@ function vTable(){
     return true}).sort((a,b)=>sc==='past'?evFrom(b).localeCompare(evFrom(a)):evFrom(a).localeCompare(evFrom(b)));
   const clipOn=sc==='mon'&&!VALL(), mA=`${ym(state.year,mo)}-01`, mB=monthEndISO(state.year,mo);
   $('#v_cnt').textContent=sc==='mon'?(VALL()?`${vView.length} فعالية في ${state.year}`:`${vView.length} فعالية في ${MN[mo]}`):sc==='nolink'?`${vView.length} فعالية غير مرتبطة بمشروع`:sc==='nopartner'?`${vView.length} فعالية بلا جهات متعاونة`:`${vView.length} فعالية`;
-  {const doc=store.get(KEY+'_evView')==='doc'; $('#v_doc').hidden=!doc; $('#v_tblWrap').hidden=doc;
-    $('#v_vDoc').classList.toggle('on',doc); $('#v_vTbl').classList.toggle('on',!doc); if(doc)setTimeout(evDocRender,0)}
+  {const vm=store.get(KEY+'_evView'), doc=vm==='doc', quick=vm==='quick', read=!doc&&!quick;
+    $('#v_doc').hidden=!doc; $('#v_tblWrap').hidden=!quick; $('#v_readWrap').hidden=!read;
+    $('#v_vDoc').classList.toggle('on',doc); $('#v_vTbl').classList.toggle('on',quick); $('#v_vRead').classList.toggle('on',read);
+    if(doc)setTimeout(evDocRender,0); if(read)evReadRender()}
   if(!vView.length){$('#v_tbody').innerHTML=`<tr><td colspan="14" class="empty">لا توجد فعاليات ${
     sc==='mon'?(VALL()?'مسجَّلة في '+state.year:'مسجَّلة في '+MN[mo]):sc==='nolink'?'غير مرتبطة — كل الفعاليات مرتبطة بمشاريعها':sc==='nopartner'?'بلا جهات متعاونة — كل الفعاليات مكتملة':'مطابقة'}${sc==='nolink'||sc==='nopartner'?'':' — اضغط «إضافة صف فعالية» لتسجيل واحدة'}</td></tr>`;return}
   if(!$('#projDLs'))$('#v_tbody').closest('section').insertAdjacentHTML('beforeend',projDatalist()); else $('#projDLs').outerHTML=projDatalist();
@@ -10875,12 +10893,15 @@ function evDocEdit(id){
   const F=[['name','اسم الفعالية'],['desc','وصف الفعالية','ta'],['audience','الفئة المستهدفة'],['dateFrom','من تاريخ','date'],['dateTo','إلى تاريخ','date'],
     ['extra','تواريخ أخرى'],['time','التوقيت'],['place','مكان التنفيذ'],['partner','الجهات المتعاونة'],['progs','البرامج المنفذة'],['ben','المستفيدون'],['duration','المدة']];
   const depts=[...new Set([...scopeOf('exec').map(p=>p.dept),...deptList()].filter(Boolean))];
-  offDrawer('تعديل فعالية',`${esc(evDept(e))} — من عرض الملف`,`<div class="sec"><div class="in">
+  offDrawer('نموذج الفعالية',`${esc(e.name||'')} — ${esc(evDept(e))}`,`<div class="sec"><div class="in">
     ${isManager()?`<div class="fg"><label>القسم</label><select data-ef="dept">${depts.map(d=>`<option${d===e.dept?' selected':''}>${esc(d)}</option>`).join('')}</select></div>`:''}
-    <div class="g2">${F.map(([k,l,t])=>`<div class="fg"${t==='ta'?' style="grid-column:1/-1"':''}><label>${l}</label>${t==='ta'?`<textarea data-ef="${k}" rows="3">${esc(e[k]||'')}</textarea>`
-      :`<input type="${t==='date'&&/^\d{4}-\d{2}-\d{2}$/.test(e[k]||'')?'date':'text'}" data-ef="${k}" value="${esc(e[k]||'')}">`}</div>`).join('')}</div></div></div>`,
-    `<button class="btn btn-p" id="edSave">${icon('check')}حفظ</button><button class="btn btn-d" id="edDel">${icon('trash')}حذف</button><button class="btn" id="dCancel">إلغاء</button>`);
+    ${[['بيانات الفعالية',['name','desc','audience','ben']],['الموعد',['dateFrom','dateTo','time','extra']],['التنفيذ',['place','partner','progs','duration']]].map(([h,ks])=>`<div class="evFsec"><h4>${h}</h4><div class="g2">${
+      ks.map(k=>F.find(f=>f[0]===k)).filter(Boolean).map(([k,l,t])=>`<div class="fg"${t==='ta'||k==='name'?' style="grid-column:1/-1"':''}><label>${l}</label>${t==='ta'?`<textarea data-ef="${k}" rows="3">${esc(e[k]||'')}</textarea>`
+      :`<input type="${t==='date'&&/^\d{4}-\d{2}-\d{2}$/.test(e[k]||'')?'date':'text'}" data-ef="${k}" value="${esc(e[k]||'')}">`}${
+      (k==='dateFrom'||k==='dateTo')&&/^\d{4}-\d{2}-\d{2}$/.test(e[k]||'')?`<div class="hint" style="margin:2px 0 0;color:#9A6A00">${esc(hijri(e[k]))}</div>`:''}</div>`).join('')}</div></div>`).join('')}</div></div>`,
+    `<button class="btn btn-p" id="edSave">${icon('check')}حفظ</button><button class="btn" id="edCp">${icon('plus')}تكرار</button><button class="btn btn-d" id="edDel">${icon('trash')}حذف</button><button class="btn" id="dCancel" style="margin-inline-start:auto">إلغاء</button>`);
   $('#dCancel').onclick=closeDrawer;
+  $('#edCp').onclick=()=>{closeDrawer(); openEventForm(e)};
   $('#edDel').onclick=()=>{closeDrawer(); evDocDel(id)};
   $('#edSave').onclick=()=>{
     const v={}; document.querySelectorAll('#dBody [data-ef]').forEach(x=>{v[x.dataset.ef]=x.value.trim()});
@@ -10888,9 +10909,39 @@ function evDocEdit(id){
     if(v.dateFrom&&v.dateTo&&/^\d{4}/.test(v.dateFrom)&&/^\d{4}/.test(v.dateTo)&&v.dateTo<v.dateFrom){toast('«إلى تاريخ» قبل «من تاريخ»',true);return}
     const ch=Object.keys(v).filter(k=>String(e[k]||'')!==v[k]);
     if(!ch.length){closeDrawer();return}
-    evLog('تعديل من عرض الملف',e,ch.map(k=>`${(F.find(f=>f[0]===k)||[k,k])[1]}: ${e[k]||'—'} ← ${v[k]||'—'}`).join(' · '));
+    evLog('تعديل من نموذج الفعالية',e,ch.map(k=>`${(F.find(f=>f[0]===k)||[k,k])[1]}: ${e[k]||'—'} ← ${v[k]||'—'}`).join(' · '));
     Object.assign(e,v); e.at=new Date().toISOString(); save(); closeDrawer(); vRender(); toast('حُفظ التعديل');
   };
+}
+/* ══════════ جدول الفعاليات للقراءة + نموذج الفعالية ══════════
+   الجدول يعرض النص كاملاً بلا قصّ؛ والتعديل في «نموذج الفعالية» (evDocEdit). الجدول القديم القابل للتعديل باقٍ باسم «تعديل سريع». */
+const evDShort=v=>{v=String(v||''); if(v==='ALL')return 'طوال العام'; return /^\d{4}-\d{2}-\d{2}$/.test(v)?`${v.slice(8,10)}/${v.slice(5,7)}`:v};
+function evStatusOf(e){
+  const t=todayISO(), a=evFrom(e), b=evTo(e);
+  const miss=[['place','المكان'],['audience','الفئة'],['time','التوقيت']].filter(([k])=>!String(e[k]||'').trim()).map(x=>x[1]);
+  if(b&&b!=='ALL'&&b<t)return ['ok','نُفّذت'];
+  if(miss.length)return ['wip','ناقصة: '+miss.join('، ')];
+  if(a&&a!=='ALL'&&a<=t&&(!b||b>=t))return ['up','جارية'];
+  return ['up','مجدولة'];
+}
+function evReadRender(){
+  const tb=$('#v_rbody'); if(!tb)return;
+  const showDept=!$('#v_fDept').value;
+  $('#v_readWrap').querySelector('.thDept').hidden=!showDept;
+  if(!vView.length){tb.innerHTML=`<tr><td colspan="9" class="empty">لا توجد فعاليات معروضة — غيّر الشهر أو التصفية أو أضف فعالية</td></tr>`;return}
+  tb.innerHTML=vView.map(e=>{
+    const a=evFromRaw(e), b=e.dateTo||'', one=!b||b===a, st=evStatusOf(e), ok=evCanEdit(e);
+    return `<tr data-evr="${esc(e.id)}" class="${ok?'can':''}">
+      <td><span class="evDt">${esc(evDShort(a))}${one?'':' ← '+esc(evDShort(b))}</span>${e.extra?`<small>${esc(String(e.extra).slice(0,60))}</small>`:''}</td>
+      <td><b>${esc(e.name||'—')}</b>${e.desc?`<small>${esc(e.desc)}</small>`:''}</td>
+      <td>${esc(e.audience||'')||'<span class="dash">—</span>'}</td>
+      <td>${esc(e.time||'')||'<span class="dash">—</span>'}</td>
+      <td>${esc(e.place||'')||'<span class="dash">—</span>'}</td>
+      <td>${String(e.partner||'').trim()&&!/^-+$/.test(String(e.partner).trim())?esc(e.partner):'<span class="dash">—</span>'}</td>
+      ${showDept?`<td style="font-size:12px">${esc(evDept(e)||'')}</td>`:'<td hidden></td>'}
+      <td><span class="pill ${st[0]}">● ${esc(st[1])}</span></td>
+      <td class="evAct">${ok?`<button type="button" data-er="ed" title="تعديل">${icon('edit')}</button><button type="button" data-er="cp" title="تكرار بنفس البيانات">${icon('plus')}</button><button type="button" data-er="del" class="del" title="حذف">${icon('trash')}</button>`
+        :`<span class="hint" style="margin:0" title="${esc(evWhy(+String(a).slice(5,7)||VM()))}">${icon('lock')}</span>`}</td></tr>`}).join('');
 }
 /* نافذة إضافة فعالية: تُكتب كاملةً وتُحفظ مباشرة */
 function openEventForm(src){
@@ -13772,7 +13823,12 @@ document.addEventListener('click',async e=>{
   if(e.target.closest('#v_imp')){openImport('events');return}
   if(e.target.closest('#v_recon')){evReconOpen();return}
   if(e.target.closest('#v_vDoc')){store.set(KEY+'_evView','doc'); vTable(); return}
-  if(e.target.closest('#v_vTbl')){store.set(KEY+'_evView',''); vTable(); return}
+  if(e.target.closest('#v_vTbl')){store.set(KEY+'_evView','quick'); vTable(); return}
+  if(e.target.closest('#v_vRead')){store.set(KEY+'_evView','read'); vTable(); return}
+  {const rb=e.target.closest('#v_rbody [data-er]'), rr=e.target.closest('#v_rbody tr[data-evr]');
+   if(rb){const id=rb.closest('tr').dataset.evr, ev0=(YR().events||[]).find(x=>x.id===id); if(!ev0)return;
+     if(rb.dataset.er==='ed')evDocEdit(id); else if(rb.dataset.er==='del')evDocDel(id); else if(rb.dataset.er==='cp')openEventForm(ev0); return}
+   if(rr&&rr.classList.contains('can')&&!e.target.closest('a,button,input')){evDocEdit(rr.dataset.evr);return}}
   if(e.target.closest('#v_sub')||e.target.closest('[data-evsubtile]')){evSubDlg();return}
   if(e.target.closest('#v_impYear')){openImport('events',{annual:true});return}
   if(e.target.closest('#v_del')){delEventsShown();return}
