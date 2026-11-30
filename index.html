@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="corp" data-shape="balanced" data-layout="top">
+<html lang="ar" dir="rtl" data-theme="heritage" data-shape="formal">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1727,7 +1727,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g-primar
 <link rel="stylesheet" href="theme.css">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
- if(t&&t.layout){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape); h.setAttribute('data-layout',t.layout)}
+ if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
  if(localStorage.getItem('dawah_theme_night')==='1'){h.setAttribute('data-theme','night');h.classList.add('dark')}}catch(e){}})();</script>
 </head>
 <body>
@@ -1952,7 +1952,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <button class="tab" data-view="dir"><span class="tabIc"><svg class="ic"><use href="#i-phone"/></svg></span>الدليل والمراسلات</button>
     </div>
   </div>
-  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.11.30 — v22</div></div>
+  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.11.30 — v23</div></div>
 </nav>
 
 <div class="vtabs" id="vtabs" hidden><div class="vtList" id="vtList" role="tablist" aria-label="الصفحات المفتوحة"></div>
@@ -12417,10 +12417,7 @@ const vtMenuHide=()=>{const M=$('#vtMenu'); if(M)M.hidden=true};
     if(shut[id])g.classList.add('shut');
     h.setAttribute('role','button'); h.tabIndex=0; h.setAttribute('aria-expanded',String(!shut[id]));
     h.title='فتح / إغلاق المجموعة';
-    const tog=()=>{
-      /* التنقل العلوي: الضغط على المجموعة يفتح أول صفحة فيها بدل الطي */
-      if(document.documentElement.getAttribute('data-layout')==='top'){if(g.querySelector('.tab.on'))return; const t=g.querySelector('.tab:not([hidden])'); if(t)t.click(); return}
-      const s2=g.classList.toggle('shut'); shut[id]=s2; h.setAttribute('aria-expanded',String(!s2));
+    const tog=()=>{const s2=g.classList.toggle('shut'); shut[id]=s2; h.setAttribute('aria-expanded',String(!s2));
       try{store.set(k(),JSON.stringify(shut))}catch(e){}};
     h.addEventListener('click',tog);
     h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}});
@@ -13675,27 +13672,26 @@ function calDraw(){
 /* ══════════ الهوية البصرية الموحّدة ══════════
    الهوية المعتمدة للنظام تُحفظ في Firebase: orgs/dawah/settings/theme (ونسخة في localStorage).
    «الوضع الليلي» الشخصي يعرض الهوية الليلية لهذا المستخدم فقط دون تغيير هوية النظام. */
-const THEMES=[['corp','الأبيض المؤسسي','#8A1538','#E7E9EE','Lusail'],['qatari','العنابي القطري','#8A1538','#C9A227','Cairo'],['emerald','الزمردي','#0F5C4A','#B8913A','Tajawal'],
+const THEMES=[['heritage','التراث القطري','#8A1538','#B8913A','Lusail'],['qatari','العنابي القطري','#8A1538','#C9A227','Cairo'],['emerald','الزمردي','#0F5C4A','#B8913A','Tajawal'],
   ['navy','الكحلي','#1B3A6B','#1FA3A3','IBM Plex Sans Arabic'],['sand','الرملي','#7A4E2D','#2F6F6A','Noto Kufi Arabic'],['night','الليلي','#1E2733','#D4AF37','Almarai']];
-const SHAPES=[['balanced','متوازن','10px'],['soft','ناعم','14px'],['formal','رسمي','6px'],['sharp','حاد','0']];
-/* الهوية المعتمدة (دمج 2 و3): تنقل علوي + الأبيض المؤسسي. الاختيارات القديمة بلا «layout» تُعامل كسابقة لهذا الاعتماد */
-const LAYOUTS=[['top','تنقل علوي'],['side','قائمة جانبية']];
-let THEME={theme:'corp',shape:'balanced',layout:'top'};
-try{const t=JSON.parse(localStorage.getItem('dawah_theme')||'null'); if(t&&t.theme&&t.layout)THEME={theme:t.theme,shape:t.shape||'balanced',layout:t.layout}}catch(e){}
+const SHAPES=[['soft','ناعم','14px'],['formal','رسمي','6px'],['sharp','حاد','0']];
+/* الهوية المعتمدة: التراث القطري. الاختيارات المحفوظة قبل اعتمادها (بلا rev:'h1') تُعامل كسابقة ولا تُطبَّق */
+let THEME={theme:'heritage',shape:'formal'};
+try{const t=JSON.parse(localStorage.getItem('dawah_theme')||'null'); if(t&&t.theme&&t.rev==='h1')THEME={theme:t.theme,shape:t.shape||'formal'}}catch(e){}
 function themeApply(){
   const h=document.documentElement, night=localStorage.getItem('dawah_theme_night')==='1';
-  const t=night?'night':THEME.theme; h.setAttribute('data-theme',t); h.setAttribute('data-shape',THEME.shape||'balanced'); h.setAttribute('data-layout',THEME.layout||'top');
+  const t=night?'night':THEME.theme; h.setAttribute('data-theme',t); h.setAttribute('data-shape',THEME.shape||'formal');
   h.classList.toggle('dark',t==='night');
 }
-function themeSet(t,local){THEME={theme:t.theme||'corp',shape:t.shape||'balanced',layout:t.layout||'top'}; try{localStorage.setItem('dawah_theme',JSON.stringify(THEME))}catch(e){} themeApply()}
+function themeSet(t,local){THEME={theme:t.theme||'heritage',shape:t.shape||'formal'}; try{localStorage.setItem('dawah_theme',JSON.stringify({...THEME,rev:'h1'}))}catch(e){} themeApply()}
 async function themeCloudLoad(){
   if(!cloudOn()||!cloud.ready)return false;
   try{const d=await withTimeout(FB.getDoc(dref([...P.org(),'settings','theme'])),15000,'db');
-    if(d&&d.exists&&d.exists()){const v=d.data()||{}; if(v.theme&&v.layout)themeSet(v)} return true}catch(e){console.warn('theme load',e); return true}
+    if(d&&d.exists&&d.exists()){const v=d.data()||{}; if(v.theme&&v.rev==='h1')themeSet(v)} return true}catch(e){console.warn('theme load',e); return true}
 }
 async function themeCloudSave(){
   if(!cloudOn()||!cloud.ready)return 'local';
-  try{await withTimeout(FB.setDoc(dref([...P.org(),'settings','theme']),{theme:THEME.theme,shape:THEME.shape,layout:THEME.layout||'top',by:(me&&(me.name||me.u))||'',at:new Date().toISOString()}),15000,'db'); return 'cloud'}
+  try{await withTimeout(FB.setDoc(dref([...P.org(),'settings','theme']),{theme:THEME.theme,shape:THEME.shape,rev:'h1',by:(me&&(me.name||me.u))||'',at:new Date().toISOString()}),15000,'db'); return 'cloud'}
   catch(e){console.warn('theme save',e); return 'err:'+(e&&e.code||e&&e.message||e)}
 }
 /* بطاقات اختيار الهوية في لوحة المدير */
@@ -13708,21 +13704,18 @@ function themeInject(){
       <span class="sw"><i style="background:${c}"></i><i style="background:${a}"></i></span><b>${l}</b><small style="font-family:'${f}',sans-serif">${f}</small></button>`).join('')}</div>
     <div class="thGrid sh" style="margin-top:10px">${SHAPES.map(([k,l,r])=>`<button type="button" class="thOpt${pick.shape===k?' on':''}" data-sh="${k}">
       <span class="shp" style="border-radius:${r}"></span><b>${l}</b><small>حواف ${r}</small></button>`).join('')}</div>
-    <div class="thGrid sh" style="margin-top:10px">${LAYOUTS.map(([k,l])=>`<button type="button" class="thOpt${(pick.layout||'top')===k?' on':''}" data-ly="${k}">
-      <span class="shp" style="border-radius:4px;${k==='top'?'border-top-width:6px':'border-right-width:6px'}"></span><b>${l}</b><small>مكان القائمة</small></button>`).join('')}</div>
     <div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap">
       <button type="button" class="btn btn-p" id="thOk">${icon('check')}اعتماد</button>
       <span class="hint" style="margin:0">المعاينة فورية؛ «اعتماد» يحفظ الاختيار لكل المستخدمين${cloudOn()?' في قاعدة البيانات':' على هذا الجهاز'}.</span></div></div>`;
     el.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{pick.theme=b.dataset.th; themePreview(pick); paint()});
     el.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{pick.shape=b.dataset.sh; themePreview(pick); paint()});
-    el.querySelectorAll('[data-ly]').forEach(b=>b.onclick=()=>{pick.layout=b.dataset.ly; themePreview(pick); paint()});
     el.querySelector('#thOk').onclick=async()=>{themeSet(pick); try{localStorage.removeItem('dawah_theme_night')}catch(e){} themeApply();
-      const r=await themeCloudSave(); sysLog('اعتماد الهوية البصرية',`${pick.theme} · ${pick.shape} · ${pick.layout||'top'}`);
+      const r=await themeCloudSave(); sysLog('اعتماد الهوية البصرية',`${pick.theme} · ${pick.shape}`);
       toast(r==='cloud'?'اعتُمدت الهوية لكل المستخدمين':r==='local'?'اعتُمدت الهوية على هذا الجهاز':'اعتُمدت محلياً — تعذّر الحفظ في قاعدة البيانات: '+r.slice(4),r.startsWith('err'))};
   };
   paint(); box.insertBefore(el,box.firstChild);
 }
-function themePreview(t){const h=document.documentElement; h.setAttribute('data-theme',t.theme); h.setAttribute('data-shape',t.shape); h.setAttribute('data-layout',t.layout||'top'); h.classList.toggle('dark',t.theme==='night')}
+function themePreview(t){const h=document.documentElement; h.setAttribute('data-theme',t.theme); h.setAttribute('data-shape',t.shape); h.classList.toggle('dark',t.theme==='night')}
 const darkKey=()=>KEY+'_dark_'+(me&&me.u||'');
 /* الوضع الليلي الشخصي = الهوية الليلية لهذا المستخدم فقط */
 function darkApply(on){try{localStorage.setItem('dawah_theme_night',on?'1':'')}catch(e){} themeApply()}
