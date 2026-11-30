@@ -178,3 +178,96 @@ html[data-theme]{
   html[data-theme] #printArea .pzHead{border-color:var(--primary)!important}
   html[data-theme] #printArea .pz .cmT th,html[data-theme] #printArea .pz .rpT th{color:#fff!important}
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   نظام التصميم الموحّد (التصميم 2) — مكوّنات مشتركة لكل الصفحات
+   تبويبات · جداول · بطاقات · حقول · قوائم · تواريخ · بحث · فلاتر · ترقيم · أزرار الإجراءات
+   المظهر فقط: لا يمس أي وظيفة أو بيانات.
+   ══════════════════════════════════════════════════════════════════ */
+[data-shape="soft"]  { --r-card:20px; --r-table:16px; --r-ctl:11px; --r-tab:12px; --r-act:9px; }
+[data-shape="formal"]{ --r-card:8px;  --r-table:6px;  --r-ctl:5px;  --r-tab:5px;  --r-act:4px; }
+[data-shape="sharp"] { --r-card:0;    --r-table:0;    --r-ctl:0;    --r-tab:0;    --r-act:0; }
+html[data-theme]{
+  --ds-line:color-mix(in srgb,var(--primary) 12%,#E9E4E6);
+  --ds-head:color-mix(in srgb,var(--primary) 7%,#FBF8F7);
+  --ds-hover:color-mix(in srgb,var(--primary) 4%,var(--surface));
+  --ds-sel:color-mix(in srgb,var(--primary) 8%,var(--surface));
+  --ds-tab-bg:color-mix(in srgb,var(--primary) 4%,#F4F2F3);
+  --ds-focus:0 0 0 3px color-mix(in srgb,var(--primary) 16%,transparent);
+  --ds-h:36px;
+  --ds-shadow:0 1px 2px rgba(30,20,25,.04),0 6px 18px rgba(30,20,25,.04);
+}
+html[data-theme="night"]{--ds-line:#2C3746;--ds-head:#202A36;--ds-hover:#1F2833;--ds-sel:#243040;--ds-tab-bg:#1F2833}
+
+@media screen{
+/* ── البطاقات الرئيسية ── */
+html[data-theme] .card{border-radius:var(--r-card)!important;border:1px solid var(--ds-line)!important;box-shadow:var(--ds-shadow)!important}
+
+/* ── التبويبات: حاوية واحدة، النشط عنابي بخط أبيض، بلا خط سفلي ── */
+html[data-theme] .tTabs,html[data-theme] .monthBar,html[data-theme] #qBtns,html[data-theme] .evVSeg,html[data-theme] .tkSeg,html[data-theme] [role="tablist"]:not(.vtList){
+  display:inline-flex!important;flex-wrap:wrap;gap:4px!important;padding:4px!important;background:var(--ds-tab-bg)!important;
+  border:1px solid var(--ds-line)!important;border-radius:calc(var(--r-tab) + 4px)!important;box-shadow:none!important}
+html[data-theme] .tTabs .btn,html[data-theme] .monthBar .mBtn,html[data-theme] #qBtns .qbtn,html[data-theme] .evVSeg button{
+  height:34px;min-height:0!important;padding:0 14px!important;border-radius:var(--r-tab)!important;border:0!important;
+  background:transparent!important;color:var(--text)!important;font-weight:600;font-size:13px;box-shadow:none!important;
+  display:inline-flex;align-items:center;gap:6px;transition:background-color .18s ease,color .18s ease,box-shadow .18s ease;text-decoration:none!important}
+html[data-theme] .tTabs .btn:hover,html[data-theme] .monthBar .mBtn:hover,html[data-theme] #qBtns .qbtn:hover,html[data-theme] .evVSeg button:hover{
+  background:color-mix(in srgb,var(--primary) 8%,transparent)!important}
+html[data-theme] .tTabs .btn:focus-visible,html[data-theme] .monthBar .mBtn:focus-visible,html[data-theme] #qBtns .qbtn:focus-visible,html[data-theme] .evVSeg button:focus-visible{
+  outline:0;box-shadow:var(--ds-focus)!important}
+html[data-theme] .tTabs .btn.btn-p,html[data-theme] .monthBar .mBtn.on,html[data-theme] #qBtns .qbtn.on,html[data-theme] .evVSeg button.on{
+  background:var(--primary)!important;color:#fff!important;box-shadow:0 2px 8px color-mix(in srgb,var(--primary) 28%,transparent)!important}
+html[data-theme] .monthBar .mBtn.on .dot{background:var(--accent)!important}
+html[data-theme] .tTabs .btn .ic,html[data-theme] .evVSeg button .ic{width:15px;height:15px}
+/* شريط الشهور داخل الرأس الملون يبقى شفافاً */
+html[data-theme] .pgHero .monthBar{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.18)!important}
+html[data-theme] .pgHero .monthBar .mBtn{color:#fff!important}
+html[data-theme] .pgHero .monthBar .mBtn.on{background:#fff!important;color:var(--primary-dark)!important}
+html[data-theme="night"] .tTabs .btn.btn-p,html[data-theme="night"] .monthBar .mBtn.on,html[data-theme="night"] #qBtns .qbtn.on,html[data-theme="night"] .evVSeg button.on{background:var(--accent)!important;color:#141B24!important}
+
+/* ── الجداول: حاوية واحدة ناعمة، رأس فاتح، فواصل خفيفة ── */
+html[data-theme] .tw,html[data-theme] .pgTbl,html[data-theme] .evRead{border-radius:var(--r-table)!important;overflow:auto;border:1px solid var(--ds-line)!important;padding:0!important}
+html[data-theme] .gridT,html[data-theme] .miniTbl{border-collapse:separate!important;border-spacing:0!important;width:100%}
+html[data-theme] .gridT thead th,html[data-theme] .pgTbl .gridT thead th,html[data-theme] .miniTbl thead th,html[data-theme] .miniTbl th{
+  background:var(--ds-head)!important;color:var(--primary-dark)!important;font-weight:700;border:0!important;border-bottom:1px solid var(--ds-line)!important;
+  padding:10px 10px!important;font-size:12.5px}
+html[data-theme] .gridT thead tr:first-child th:first-child,html[data-theme] .miniTbl tr:first-child th:first-child{border-start-start-radius:var(--r-table)}
+html[data-theme] .gridT thead tr:first-child th:last-child,html[data-theme] .miniTbl tr:first-child th:last-child{border-start-end-radius:var(--r-table)}
+html[data-theme] .gridT td,html[data-theme] .miniTbl td{background:var(--surface);border:0!important;border-bottom:1px solid color-mix(in srgb,var(--ds-line) 70%,transparent)!important}
+html[data-theme] .gridT tbody tr:last-child td,html[data-theme] .miniTbl tbody tr:last-child td{border-bottom:0!important}
+html[data-theme] .gridT tbody tr:hover td,html[data-theme] .miniTbl tbody tr:hover td{background:var(--ds-hover)!important}
+html[data-theme] .gridT tbody tr:has(td:first-child input[type=checkbox]:checked) td,html[data-theme] .gridT tbody tr.sel td{background:var(--ds-sel)!important}
+html[data-theme] .gridT tbody tr:has(td:first-child input[type=checkbox]:checked) td:first-child{box-shadow:inset -3px 0 0 var(--primary)}
+html[data-theme="night"] .gridT thead th,html[data-theme="night"] .miniTbl th{color:var(--accent)!important}
+
+/* ── الحقول: إدخال، قوائم، تواريخ، بحث، فلاتر ── */
+html[data-theme] input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),
+html[data-theme] select,html[data-theme] textarea{border-radius:var(--r-ctl)!important;border:1px solid var(--ds-line)!important;background-color:var(--surface);
+  transition:border-color .15s ease,box-shadow .15s ease}
+html[data-theme] input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),html[data-theme] select{min-height:var(--ds-h)}
+html[data-theme] input:focus,html[data-theme] select:focus,html[data-theme] textarea:focus{border-color:color-mix(in srgb,var(--primary) 55%,var(--ds-line))!important;box-shadow:var(--ds-focus)!important;outline:0!important}
+html[data-theme] .gridT td input:not([type=checkbox]),html[data-theme] .gridT td select,html[data-theme] .gridT td textarea{border-radius:var(--r-ctl)!important;padding:6px 10px!important}
+html[data-theme] .tlSearch input,html[data-theme] .tkSearch input,html[data-theme] #gsQ{border-radius:var(--r-ctl)!important}
+
+/* ── أزرار الإجراءات داخل الجداول: مربعات صغيرة ناعمة ── */
+html[data-theme] .gridT td .rowbtn,html[data-theme] .gridT td .delRow,html[data-theme] .gridT td .pgEd,html[data-theme] .evAct button,html[data-theme] .miniTbl td .rowbtn{
+  min-width:30px;height:30px;padding:0 8px!important;border-radius:var(--r-act)!important;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  border:1px solid var(--ds-line)!important;background:var(--surface)!important;color:var(--primary)!important;margin:1px 2px!important;transition:background-color .15s ease}
+html[data-theme] .gridT td .rowbtn:hover,html[data-theme] .gridT td .pgEd:hover,html[data-theme] .evAct button:hover,html[data-theme] .miniTbl td .rowbtn:hover{background:var(--ds-hover)!important}
+html[data-theme] .gridT td [data-vsave],html[data-theme] .gridT td .rowbtn.save,html[data-theme] .gridT td .saveBtn{color:var(--primary)!important;background:color-mix(in srgb,var(--accent) 12%,var(--surface))!important;border-color:color-mix(in srgb,var(--accent) 35%,var(--surface))!important}
+html[data-theme] .gridT td [data-vdup]{color:color-mix(in srgb,var(--accent) 75%,#000)!important}
+html[data-theme] .gridT td .delRow,html[data-theme] .evAct button.del,html[data-theme] .gridT td [data-del],html[data-theme] .btn-del{color:#B3261E!important;background:#FDF3F2!important;border-color:#F3D3CF!important}
+html[data-theme] .uRowBtns{white-space:nowrap}
+html[data-theme] .gridT td .ic{width:15px;height:15px}
+
+/* ── الترقيم وعدد العناصر ── */
+html[data-theme] .tkPager select,html[data-theme] .tkPager [data-pp],html[data-theme] #t_pp{border-radius:var(--r-ctl)!important;min-height:32px}
+html[data-theme] .tkPager .pg button{border-radius:var(--r-act)!important;border:1px solid transparent!important;min-width:32px;height:32px;transition:background-color .15s ease}
+html[data-theme] .tkPager .pg button:hover:not(:disabled){background:var(--ds-hover)!important;border-color:var(--ds-line)!important}
+html[data-theme] .tkPager .pg button.on{background:var(--primary)!important;color:#fff!important;border-color:var(--primary)!important}
+
+/* ── الأزرار العامة والشرائح ── */
+html[data-theme] .btn{border-radius:var(--r-ctl)!important;transition:background-color .15s ease,border-color .15s ease}
+html[data-theme] .chip{border-radius:999px!important}
+html[data-theme] .drawer .sec,html[data-theme] .evFsec,html[data-theme] .revCard,html[data-theme] .gsCard{border-radius:var(--r-table)!important}
+}
