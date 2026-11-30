@@ -294,3 +294,31 @@ html[data-theme="night"] .annStat .n,html[data-theme="night"] .kpi .n{color:var(
 html[data-theme] .card>h2{color:var(--primary-dark)}
 html[data-theme="night"] .card>h2{color:var(--accent)}
 }
+
+/* ── توحيد عناوين البطاقات وأزرار الأيقونات في كل الصفحات ── */
+@media screen{
+html[data-theme] .card>h2{background:var(--surface)!important;box-shadow:none!important;color:var(--primary-dark)!important;
+  border-bottom:1px solid var(--ds-line)!important;border-radius:var(--r-card) var(--r-card) 0 0!important;font-size:15px}
+html[data-theme] .card>h2 .ic,html[data-theme] .sec>h3 .ic{color:var(--primary)!important;filter:none!important}
+html[data-theme] .sec>h3{background:var(--ds-head)!important;color:var(--primary-dark)!important;border-bottom:1px solid var(--ds-line)!important}
+html[data-theme] .sec{border-color:var(--ds-line)!important}
+/* أزرار الأيقونات (في كل أشرطة الأدوات): دوائر ناعمة موحّدة مثل صفحة المهام */
+html[data-theme] .btn.icoB{width:36px!important;height:36px!important;border-radius:50%!important;box-shadow:none!important;transition:background-color .15s ease,color .15s ease}
+html[data-theme] .btn.icoB:not(.btn-p):not(.btn-d){background:var(--soft)!important;color:var(--primary)!important;border:0!important}
+html[data-theme] .btn.icoB:not(.btn-p):not(.btn-d):hover:not(:disabled){background:color-mix(in srgb,var(--primary) 14%,var(--soft))!important}
+html[data-theme] .btn.icoB.btn-p,html[data-theme] .btn.icoB.btn-p:has(use[href="#i-print"]){background:var(--primary)!important;border:0!important;color:#fff!important}
+html[data-theme] .btn.icoB.btn-p:hover:not(:disabled){background:var(--primary-dark)!important}
+html[data-theme] .btn.icoB.btn-d{background:#FDF0EF!important;color:#B3261E!important;border:0!important}
+html[data-theme] .btn.icoB.btn-d:hover:not(:disabled){background:#B3261E!important;color:#fff!important}
+html[data-theme] .btn.icoB .ic{width:17px!important;height:17px!important}
+html[data-theme] .btn.icoB:disabled{opacity:.45}
+html[data-theme] .icoB[data-n]::after{background:var(--accent)!important}
+html[data-theme="night"] .btn.icoB.btn-p{background:var(--accent)!important;color:#141B24!important}
+/* الأزرار ذات النص: شكل واحد */
+html[data-theme] .btn:not(.icoB):not(.tkIco){min-height:34px}
+html[data-theme] .btn:not(.icoB):not(.btn-p):not(.btn-d):not(.btn-del){background:var(--surface);border-color:var(--ds-line)!important;color:var(--text)}
+html[data-theme] .btn:not(.icoB):not(.btn-p):not(.btn-d):not(.btn-del):hover:not(:disabled){background:var(--ds-hover)!important;border-color:color-mix(in srgb,var(--primary) 30%,var(--ds-line))!important}
+/* حاويات الأدوات والفلاتر: نفس الحشوة والتباعد */
+html[data-theme] .filters,html[data-theme] .pgTool,html[data-theme] .tkBar{padding:12px 14px!important}
+html[data-theme] .filters label,html[data-theme] .tlRow .f label,html[data-theme] .tkRow .f label{font-size:12px!important;color:var(--muted)!important;font-weight:600}
+}
