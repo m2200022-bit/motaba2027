@@ -587,6 +587,10 @@ textarea{resize:vertical;min-height:64px;line-height:1.65}
 .annStat .m{margin-top:8px}
 /* لوحة القيادة */
 .drawer.wide{width:min(1200px,100%)}
+.evVSeg{display:inline-flex;margin-inline-start:auto;border:1px solid var(--ring);border-radius:var(--radius-sm,8px);overflow:hidden;font-size:13px;font-weight:700;vertical-align:middle}
+.evVSeg button{display:inline-flex;align-items:center;gap:5px;border:0;background:var(--surface);color:var(--ink);padding:6px 12px;cursor:pointer;font:inherit}
+.evVSeg button .ic{width:15px;height:15px}.evVSeg button.on{background:var(--primary,var(--brand));color:#fff}
+#v_docRk{width:auto;min-width:230px;padding:6px 10px}
 .gsCard{border:1px solid var(--ring);border-radius:var(--radius,12px);background:var(--surface);padding:14px 16px}
 .gsCh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .gsDl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;margin:0}
@@ -1856,7 +1860,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <button class="tab" data-view="dir"><span class="tabIc"><svg class="ic"><use href="#i-phone"/></svg></span>الدليل والمراسلات</button>
     </div>
   </div>
-  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.11.30 — v12</div></div>
+  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.11.30 — v13</div></div>
 </nav>
 
 <div class="vtabs" id="vtabs" hidden><div class="vtList" id="vtList" role="tablist" aria-label="الصفحات المفتوحة"></div>
@@ -2321,7 +2325,10 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   <h1 class="pageHead" id="head_events"></h1>
   <div id="v_lock"></div>
   <section class="card" style="margin-bottom:var(--s3)">
-    <h2>فعاليات <span id="v_monName">—</span> <span class="note">اختر الشهر ثم أضف فعالياته وعبّئ بياناتها</span></h2>
+    <h2>فعاليات <span id="v_monName">—</span> <span class="note">اختر الشهر ثم أضف فعالياته وعبّئ بياناتها</span>
+      <span class="evVSeg" role="group" aria-label="طريقة العرض">
+        <button type="button" id="v_vTbl" title="الجدول (تعديل مباشر في الخانات)"><svg class="ic"><use href="#i-bars"/></svg>جدول</button>
+        <button type="button" id="v_vDoc" title="عرض الفعاليات كملف PDF مع التعديل والحذف من داخله"><svg class="ic"><use href="#i-print"/></svg>عرض كملف PDF</button></span></h2>
     <div class="in">
       <div class="monthBar" id="v_months" role="tablist" aria-label="شهور السنة"></div>
       <div class="annStats" id="v_stats" style="margin-top:var(--s3)"></div>
@@ -2351,7 +2358,11 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </section>
     <div class="dirtyBar" hidden><svg class="ic"><use href="#i-alert"/></svg><span class="dbTxt"></span>
     <button class="btn btn-p" data-saveall>حفظ كل الصفوف</button></div>
-  <section class="card tw"><table class="gridT"><thead><tr>
+  <section class="card" id="v_doc" hidden style="padding:10px 12px">
+    <div id="v_docBar" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px"></div>
+    <iframe id="v_docFrame" title="عرض الفعاليات كملف" style="width:100%;height:700px;border:0;border-radius:10px;background:#525659"></iframe>
+  </section>
+  <section class="card tw" id="v_tblWrap"><table class="gridT"><thead><tr>
     <th style="width:330px">اسم الفعالية</th><th style="width:260px">وصف الفعالية</th>
     <th style="width:170px">الفئة المستهدفة</th>
     <th style="width:130px">من تاريخ</th><th style="width:130px">إلى تاريخ</th>
@@ -10514,6 +10525,8 @@ function vTable(){
     return true}).sort((a,b)=>sc==='past'?evFrom(b).localeCompare(evFrom(a)):evFrom(a).localeCompare(evFrom(b)));
   const clipOn=sc==='mon'&&!VALL(), mA=`${ym(state.year,mo)}-01`, mB=monthEndISO(state.year,mo);
   $('#v_cnt').textContent=sc==='mon'?(VALL()?`${vView.length} فعالية في ${state.year}`:`${vView.length} فعالية في ${MN[mo]}`):sc==='nolink'?`${vView.length} فعالية غير مرتبطة بمشروع`:sc==='nopartner'?`${vView.length} فعالية بلا جهات متعاونة`:`${vView.length} فعالية`;
+  {const doc=store.get(KEY+'_evView')==='doc'; $('#v_doc').hidden=!doc; $('#v_tblWrap').hidden=doc;
+    $('#v_vDoc').classList.toggle('on',doc); $('#v_vTbl').classList.toggle('on',!doc); if(doc)setTimeout(evDocRender,0)}
   if(!vView.length){$('#v_tbody').innerHTML=`<tr><td colspan="14" class="empty">لا توجد فعاليات ${
     sc==='mon'?(VALL()?'مسجَّلة في '+state.year:'مسجَّلة في '+MN[mo]):sc==='nolink'?'غير مرتبطة — كل الفعاليات مرتبطة بمشاريعها':sc==='nopartner'?'بلا جهات متعاونة — كل الفعاليات مكتملة':'مطابقة'}${sc==='nolink'||sc==='nopartner'?'':' — اضغط «إضافة صف فعالية» لتسجيل واحدة'}</td></tr>`;return}
   if(!$('#projDLs'))$('#v_tbody').closest('section').insertAdjacentHTML('beforeend',projDatalist()); else $('#projDLs').outerHTML=projDatalist();
@@ -10690,6 +10703,101 @@ function evSubDlg(y0,m0){
     sysLog('تذكير الأقسام بتسليم الفعاليات',`${MN[m]} ${y}: ${miss.join('، ')}`)};
   $('#esPrint').onclick=()=>repPrint(`استلام فعاليات شهر ${MN[m]} ${y}`,`آخر موعد للتسليم ${dmy(dl)} — سلّم ${nS} من ${D.length}`,
     `<table class="rpT"><thead><tr><th>م</th><th>القسم</th><th>الحالة</th><th>تاريخ التسليم</th><th>الفعاليات المسجَّلة</th><th>المطابقة</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.d)}</td><td>${r.st[0]}</td><td>${r.s.subAt?dmy(r.s.subAt.slice(0,10)):'—'}</td><td>${r.n}</td><td>${r.s.closed?'مغلقة':r.sub?'مفتوحة':'—'}</td></tr>`).join('')}</tbody></table>`);
+}
+/* ══════════ عرض الفعاليات كملف PDF ══════════
+   يعرض فعاليات الشهر المختار بتصميم التقرير المطبوع نفسه داخل الصفحة، مع زرّي تعديل وحذف لكل فعالية
+   (لا يظهران في الطباعة). العرض يتبع تصفية الصفحة: الشهر والقسم والبحث. */
+let EVDOC_CSS=null;
+function evDocCss(){
+  if(EVDOC_CSS)return EVDOC_CSS; const out=[];
+  const walk=(rules,inPrint)=>{for(const r of rules){try{
+    if(r.type===CSSRule.FONT_FACE_RULE)out.push(r.cssText);
+    else if(r.type===CSSRule.MEDIA_RULE){if(/print/.test(r.media.mediaText))walk(r.cssRules,true)}
+    else if(r.type===CSSRule.STYLE_RULE&&(inPrint||/#printArea|\.pz\b/.test(r.selectorText)||/^(html)?\[data-(theme|shape)[^ ]*$/.test(r.selectorText)))out.push(r.cssText);
+  }catch(e){}}};
+  for(const sh of document.styleSheets){try{walk(sh.cssRules,false)}catch(e){}}
+  return EVDOC_CSS=out.join('\n');
+}
+function evDocRender(){
+  const box=$('#v_doc'); if(!box||box.hidden)return;
+  const list=vView.slice(); const rk=store.get(KEY+'_evdocRk')||'plan';
+  const lbl=VALL()?String(state.year):`${MN[VM()]} ${state.year}`;
+  const P={label:lbl,from:VALL()?`${state.year}-01-01`:`${ym(state.year,VM())}-01`,to:VALL()?`${state.year}-12-31`:monthEndISO(state.year,VM())};
+  $('#v_docBar').innerHTML=`<span class="chip">${list.length} فعالية — ${esc(lbl)}</span>
+    <select id="v_docRk" title="نوع التقرير"><option value="plan"${rk==='plan'?' selected':''}>تقرير الخطة — قبل التنفيذ</option><option value="done"${rk==='done'?' selected':''}>تقرير التنفيذ — بعد انتهاء الفعالية</option></select>
+    <span style="flex:1"></span>
+    <button class="btn" id="v_docPrint">${icon('print')}طباعة / PDF</button><button class="btn" id="v_docWord">${icon('dl')}تنزيل Word</button>`;
+  $('#v_docRk').onchange=e=>{store.set(KEY+'_evdocRk',e.target.value); evDocRender()};
+  const clip0=vClip; vClip=VALL()?null:{from:P.from,to:P.to};
+  $('#v_docPrint').onclick=()=>{if(!list.length)return toast('لا فعاليات',true); vClip=VALL()?null:{from:P.from,to:P.to}; vPrint(list,P,rk)};
+  $('#v_docWord').onclick=()=>{if(!list.length)return toast('لا فعاليات',true); vClip=VALL()?null:{from:P.from,to:P.to}; vWord(list,P,rk)};
+  if(!list.length){vClip=clip0; $('#v_docFrame').srcdoc=`<html dir="rtl"><body style="font-family:sans-serif;color:#777;text-align:center;padding:60px">لا توجد فعاليات معروضة — غيّر الشهر أو التصفية أو أضف فعالية</body></html>`; return}
+  const keep=$('#printArea').innerHTML;
+  evPzBuild(list,P,rk);
+  const html=$('#printArea').innerHTML; $('#printArea').innerHTML=keep; vClip=clip0;
+  /* زرّا التعديل والحذف في آخر كل صف (بترتيب الفعاليات نفسه داخل كل قسم) */
+  const ids=vBySec(list).flatMap(([,rows])=>rows.map(e=>e.id));
+  const wrap=document.createElement('div'); wrap.innerHTML=html; let k=0;
+  wrap.querySelectorAll('table.evT').forEach(t=>{
+    t.querySelectorAll('colgroup').forEach(c=>c.insertAdjacentHTML('beforeend','<col style="width:68px">'));
+    const hr=t.querySelector('thead tr'); if(hr)hr.insertAdjacentHTML('beforeend','<th class="noP">إجراء</th>');
+    t.querySelectorAll('tbody tr').forEach(tr=>{
+      if(tr.classList.contains('ptot')){const td=tr.lastElementChild; if(td)td.colSpan=(td.colSpan||1)+1; return}
+      const id=ids[k++], e=(YR().events||[]).find(x=>x.id===id), ok=e&&evCanEdit(e);
+      tr.dataset.id=id||'';
+      tr.insertAdjacentHTML('beforeend',`<td class="noP act">${ok?`<button data-de="${esc(id)}" title="تعديل">✎</button><button data-dd="${esc(id)}" title="حذف" class="del">🗑</button>`:''}</td>`);
+    });
+  });
+  const sprite=document.querySelector('#i-wzara'); const sp=sprite?`<svg style="display:none">${sprite.outerHTML}</svg>`:'';
+  const H=document.documentElement;
+  const doc=`<!doctype html><html dir="rtl" lang="ar" data-theme="${esc(H.getAttribute('data-theme')==='night'?'qatari':(H.getAttribute('data-theme')||''))}" data-shape="${esc(H.getAttribute('data-shape')||'')}"><head><meta charset="utf-8"><style>${evDocCss()}
+    html,body{margin:0;background:#525659}
+    #printArea{display:block!important;position:static!important}
+    .paper{width:297mm;max-width:calc(100% - 24px);margin:14px auto;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.35);padding:10mm 9mm;box-sizing:border-box}
+    .pbreak{height:0;border-top:14px solid #525659;margin:12mm -9mm 8mm}
+    td.act{white-space:nowrap;text-align:center}
+    td.act button{border:1px solid #cfd6d2;background:#fff;border-radius:6px;width:26px;height:24px;cursor:pointer;font-size:13px;margin:1px;line-height:1}
+    td.act button:hover{background:#eef6f1}td.act button.del:hover{background:#fde8e6;border-color:#f1b9b2}
+    tr.hl td{background:#fff7dd!important}
+    th.noP{font-size:10pt}
+  </style></head><body>${sp}<div id="printArea"><div class="paper">${wrap.innerHTML}</div></div></body></html>`;
+  const f=$('#v_docFrame'); const y=f.contentWindow&&f.contentWindow.scrollY||0;
+  f.onload=()=>{const d=f.contentDocument; if(!d)return;
+    const fit=()=>{f.style.height=Math.max(500,d.documentElement.scrollHeight+10)+'px'}; fit(); setTimeout(fit,400);
+    try{f.contentWindow.scrollTo(0,y)}catch(e){}
+    d.addEventListener('click',ev=>{const b=ev.target.closest('button'); if(!b)return;
+      if(b.dataset.de)evDocEdit(b.dataset.de);
+      if(b.dataset.dd)evDocDel(b.dataset.dd)})};
+  f.srcdoc=doc;
+}
+function evDocDel(id){
+  const e=(YR().events||[]).find(x=>x.id===id); if(!e)return;
+  if(!evCanEdit(e)){toast(evWhy(+String(evFromRaw(e)).slice(5,7)).replace('التعديل','الحذف'),true);return}
+  if(!confirm(`حذف فعالية «${e.name||'بلا اسم'}» نهائياً؟`))return;
+  evLog('حذف',e); YR().events=YR().events.filter(x=>x.id!==id); save(); vRender(); toast('حُذفت الفعالية');
+}
+function evDocEdit(id){
+  const e=(YR().events||[]).find(x=>x.id===id); if(!e)return;
+  if(!evCanEdit(e)){toast(evWhy(+String(evFromRaw(e)).slice(5,7)),true);return}
+  const F=[['name','اسم الفعالية'],['desc','وصف الفعالية','ta'],['audience','الفئة المستهدفة'],['dateFrom','من تاريخ','date'],['dateTo','إلى تاريخ','date'],
+    ['extra','تواريخ أخرى'],['time','التوقيت'],['place','مكان التنفيذ'],['partner','الجهات المتعاونة'],['progs','البرامج المنفذة'],['ben','المستفيدون'],['duration','المدة']];
+  const depts=[...new Set([...scopeOf('exec').map(p=>p.dept),...deptList()].filter(Boolean))];
+  offDrawer('تعديل فعالية',`${esc(evDept(e))} — من عرض الملف`,`<div class="sec"><div class="in">
+    ${isManager()?`<div class="fg"><label>القسم</label><select data-ef="dept">${depts.map(d=>`<option${d===e.dept?' selected':''}>${esc(d)}</option>`).join('')}</select></div>`:''}
+    <div class="g2">${F.map(([k,l,t])=>`<div class="fg"${t==='ta'?' style="grid-column:1/-1"':''}><label>${l}</label>${t==='ta'?`<textarea data-ef="${k}" rows="3">${esc(e[k]||'')}</textarea>`
+      :`<input type="${t==='date'&&/^\d{4}-\d{2}-\d{2}$/.test(e[k]||'')?'date':'text'}" data-ef="${k}" value="${esc(e[k]||'')}">`}</div>`).join('')}</div></div></div>`,
+    `<button class="btn btn-p" id="edSave">${icon('check')}حفظ</button><button class="btn btn-d" id="edDel">${icon('trash')}حذف</button><button class="btn" id="dCancel">إلغاء</button>`);
+  $('#dCancel').onclick=closeDrawer;
+  $('#edDel').onclick=()=>{closeDrawer(); evDocDel(id)};
+  $('#edSave').onclick=()=>{
+    const v={}; document.querySelectorAll('#dBody [data-ef]').forEach(x=>{v[x.dataset.ef]=x.value.trim()});
+    if(!v.name){toast('اسم الفعالية مطلوب',true);return}
+    if(v.dateFrom&&v.dateTo&&/^\d{4}/.test(v.dateFrom)&&/^\d{4}/.test(v.dateTo)&&v.dateTo<v.dateFrom){toast('«إلى تاريخ» قبل «من تاريخ»',true);return}
+    const ch=Object.keys(v).filter(k=>String(e[k]||'')!==v[k]);
+    if(!ch.length){closeDrawer();return}
+    evLog('تعديل من عرض الملف',e,ch.map(k=>`${(F.find(f=>f[0]===k)||[k,k])[1]}: ${e[k]||'—'} ← ${v[k]||'—'}`).join(' · '));
+    Object.assign(e,v); e.at=new Date().toISOString(); save(); closeDrawer(); vRender(); toast('حُفظ التعديل');
+  };
 }
 /* نافذة إضافة فعالية: تُكتب كاملةً وتُحفظ مباشرة */
 function openEventForm(src){
@@ -13570,6 +13678,8 @@ document.addEventListener('click',async e=>{
   if(e.target.closest('#v_repDate')){openVReport('range');return}
   if(e.target.closest('#v_imp')){openImport('events');return}
   if(e.target.closest('#v_recon')){evReconOpen();return}
+  if(e.target.closest('#v_vDoc')){store.set(KEY+'_evView','doc'); vTable(); return}
+  if(e.target.closest('#v_vTbl')){store.set(KEY+'_evView',''); vTable(); return}
   if(e.target.closest('#v_sub')||e.target.closest('[data-evsubtile]')){evSubDlg();return}
   if(e.target.closest('#v_impYear')){openImport('events',{annual:true});return}
   if(e.target.closest('#v_del')){delEventsShown();return}
