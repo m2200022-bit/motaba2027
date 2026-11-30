@@ -11,9 +11,11 @@
 [data-theme="emerald"] { --primary:#0F5C4A; --primary-dark:#0A3F33; --accent:#B8913A; --bg:#F4F8F6; --surface:#FFFFFF; --text:#13261F; --muted:#5B6F67; --soft:#E3EFEA; --font:'Tajawal',sans-serif; }
 [data-theme="navy"]    { --primary:#1B3A6B; --primary-dark:#11264A; --accent:#1FA3A3; --bg:#F4F6FA; --surface:#FFFFFF; --text:#16213A; --muted:#5E6A80; --soft:#E4EAF4; --font:'IBM Plex Sans Arabic',sans-serif; }
 [data-theme="sand"]    { --primary:#7A4E2D; --primary-dark:#55361F; --accent:#2F6F6A; --bg:#FAF5EC; --surface:#FFFDF8; --text:#33251A; --muted:#7D6A58; --soft:#F1E6D3; --font:'Noto Kufi Arabic',sans-serif; }
+[data-theme="corp"]    { --primary:#8A1538; --primary-dark:#5E0E26; --accent:#C9A227; --bg:#F6F7F9; --surface:#FFFFFF; --text:#1F2430; --muted:#6B7280; --soft:#F5EDF0; --font:'Lusail',sans-serif; }
 [data-theme="night"]   { --primary:#1E2733; --primary-dark:#141B24; --accent:#D4AF37; --bg:#10151C; --surface:#1A222D; --text:#ECE7DA; --muted:#9AA3AE; --soft:#232E3B; --font:'Almarai',sans-serif; }
 
 /* ── نمط الأشكال ── */
+[data-shape="balanced"]{ --radius:10px; --radius-sm:8px; --radius-pill:20px; }
 [data-shape="soft"]   { --radius:14px; --radius-sm:8px; --radius-pill:20px; }
 [data-shape="formal"] { --radius:6px;  --radius-sm:4px; --radius-pill:4px; }
 [data-shape="sharp"]  { --radius:0;    --radius-sm:0;   --radius-pill:0; }
@@ -184,6 +186,7 @@ html[data-theme]{
    تبويبات · جداول · بطاقات · حقول · قوائم · تواريخ · بحث · فلاتر · ترقيم · أزرار الإجراءات
    المظهر فقط: لا يمس أي وظيفة أو بيانات.
    ══════════════════════════════════════════════════════════════════ */
+[data-shape="balanced"]{ --r-card:12px; --r-table:10px; --r-ctl:8px; --r-tab:8px; --r-act:7px; }
 [data-shape="soft"]  { --r-card:20px; --r-table:16px; --r-ctl:11px; --r-tab:12px; --r-act:9px; }
 [data-shape="formal"]{ --r-card:8px;  --r-table:6px;  --r-ctl:5px;  --r-tab:5px;  --r-act:4px; }
 [data-shape="sharp"] { --r-card:0;    --r-table:0;    --r-ctl:0;    --r-tab:0;    --r-act:0; }
@@ -331,4 +334,88 @@ html[data-theme] .filters>.f:first-child{flex:2 1 260px;max-width:none}
 html[data-theme] .filters .btn:not(.icoB){height:36px;padding:0 12px!important;font-size:12.8px!important;gap:6px;white-space:nowrap}
 html[data-theme] .filters .btn .ic{width:15px;height:15px}
 html[data-theme] .filters .chip{align-self:center}
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   الهوية المعتمدة v22 — دمج الفكرتين 2 و3
+   (3) التنقل العلوي: صف المجموعات العنابي + صف صفحات المجموعة الأبيض
+   (2) الأبيض المؤسسي: عنوان صفحة بسيط، تبويبات بخط سفلي، جداول محايدة
+   المظهر فقط: نفس الأزرار ونفس الوظائف ونفس الصلاحيات.
+   ══════════════════════════════════════════════════════════════════ */
+@media screen{
+html[data-layout="top"]{--navW:0px!important;--hdrH:140px;--topH:52px;--navRow:44px}
+html[data-layout="top"] .topbar{height:var(--topH)!important}
+html[data-layout="top"] #navToggle{display:none!important}
+html[data-layout="top"] .sidebar{top:var(--topH)!important;left:0!important;right:0!important;bottom:auto!important;width:auto!important;
+  height:calc(var(--navRow) * 2)!important;transform:none!important;overflow:visible!important;padding:0!important;
+  background:linear-gradient(to bottom,var(--primary-dark) 0 var(--navRow),var(--surface) var(--navRow) 100%)!important;
+  border:0!important;border-bottom:1px solid var(--ds-line)!important;box-shadow:0 2px 8px rgba(16,24,40,.05)!important}
+html[data-layout="top"] .sidebar>.tabs{display:flex!important;flex-wrap:wrap;align-content:flex-start;height:100%;padding:0 18px!important;margin:0!important;gap:0 4px}
+html[data-layout="top"] .sidebar>.tabs::after{content:"";order:2;flex-basis:100%;height:0}
+html[data-layout="top"] .navGroup:not([hidden]){display:contents!important}
+/* صف المجموعات */
+html[data-layout="top"] .navGroup>h5{order:1;height:32px;margin:6px 0!important;padding:0 16px!important;border-radius:999px;display:inline-flex!important;align-items:center;gap:7px;
+  color:rgba(255,255,255,.86)!important;font-size:13px!important;font-weight:700;white-space:nowrap;cursor:pointer;transition:background-color .15s ease}
+html[data-layout="top"] .navGroup>h5:hover{background:rgba(255,255,255,.10)}
+html[data-layout="top"] .navGroup:has(.tab.on)>h5{background:var(--accent)!important;color:var(--primary-dark)!important}
+html[data-layout="top"] .navGroup>h5 .ic{width:15px;height:15px;filter:none!important}
+html[data-layout="top"] .navGroup>h5 .navHint,html[data-layout="top"] .navGroup>h5::after{display:none!important}
+/* صف صفحات المجموعة النشطة */
+html[data-layout="top"] .sidebar .tab{order:3;display:none!important}
+html[data-layout="top"] .navGroup:has(.tab.on)>.tab:not([hidden]){display:inline-flex!important}
+html[data-layout="top"][data-theme] .sidebar .tab{height:var(--navRow);margin:0!important;padding:0 14px!important;width:auto!important;align-items:center;gap:7px;
+  background:transparent!important;color:var(--muted)!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;
+  box-shadow:none!important;font-size:13.5px;font-weight:600;white-space:nowrap}
+html[data-layout="top"][data-theme] .sidebar .tab:hover{color:var(--primary)!important}
+html[data-layout="top"][data-theme] .sidebar .tab.on{color:var(--primary)!important;border-bottom-color:var(--primary)!important;font-weight:800;background:transparent!important;box-shadow:none!important}
+html[data-layout="top"][data-theme] .sidebar .tab .tabIc{background:transparent!important;color:inherit!important;width:auto;height:auto;box-shadow:none!important}
+html[data-layout="top"][data-theme] .sidebar .tab .tabIc .ic{width:15px;height:15px}
+/* الحفظ ورقم الإصدار في طرف صف المجموعات */
+html[data-layout="top"] .navFoot{position:absolute;left:18px;top:0;height:var(--navRow);display:flex;align-items:center;gap:10px;margin:0!important;padding:0!important;border:0!important}
+html[data-layout="top"] .navFoot .saveState{color:rgba(255,255,255,.72)!important;margin:0!important;font-size:11.5px}
+/* شريط السنة والربع وما تحته يبدأ بعد الصفين */
+html[data-layout="top"] .periodbar{right:0!important}
+html[data-layout="top"] .vtabs{right:0!important}
+html[data-layout="top"] .wrap{margin-right:0!important;padding-left:28px!important;padding-right:28px!important}
+html[data-theme="night"][data-layout="top"] .sidebar{background:linear-gradient(to bottom,#141B24 0 var(--navRow),var(--surface) var(--navRow) 100%)!important}
+html[data-theme="night"][data-layout="top"] .navGroup:has(.tab.on)>h5{color:#141B24!important}
+html[data-theme="night"][data-layout="top"] .sidebar .tab.on{color:var(--accent)!important;border-bottom-color:var(--accent)!important}
+}
+@media screen and (max-width:1100px){
+html[data-layout="top"] .sidebar>.tabs{padding:0 8px!important}
+html[data-layout="top"] .navGroup>h5{padding:0 10px!important;font-size:12px!important}
+html[data-layout="top"] .navFoot{display:none!important}
+}
+
+/* ── الأبيض المؤسسي (2): بسيط ومحايد ── */
+@media screen{
+html[data-theme="corp"]{--ds-line:#E7E9EE;--ds-head:#F9FAFB;--ds-hover:#F7F8FA;--ds-sel:#F5EDF0;--ds-tab-bg:transparent;
+  --ds-shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.03)}
+html[data-theme="corp"] .topbar{box-shadow:none!important;border-bottom:1px solid #E7E9EE!important}
+html[data-theme="corp"] .topbar::after{display:none!important}
+/* رأس الصفحة: عنوان كبير وخط فاصل بدل الشريط الملوّن */
+html[data-theme="corp"] .view>.pageHead{background:transparent!important;color:var(--text)!important;box-shadow:none!important;border-radius:0!important;
+  padding:2px 0 12px!important;border-bottom:1px solid var(--ds-line)!important;font-size:23px!important}
+html[data-theme="corp"] .view>.pageHead>span:not(.headIc){color:var(--text)!important}
+html[data-theme="corp"] .view>.pageHead .headIc{background:var(--soft)!important;color:var(--primary)!important}
+html[data-theme="corp"] .view>.pageHead small{color:var(--muted)!important;background:var(--surface)!important;border:1px solid var(--ds-line)!important}
+/* التبويبات: خط سفلي */
+html[data-theme="corp"] .tTabs,html[data-theme="corp"] .monthBar,html[data-theme="corp"] .evVSeg,html[data-theme="corp"] [role="tablist"]:not(.vtList){
+  background:transparent!important;border:0!important;border-bottom:1px solid var(--ds-line)!important;border-radius:0!important;padding:0!important;gap:14px!important;display:flex!important}
+html[data-theme="corp"] .tTabs .btn,html[data-theme="corp"] .monthBar .mBtn,html[data-theme="corp"] .evVSeg button{
+  height:38px;padding:0 4px!important;border-radius:0!important;background:transparent!important;color:var(--muted)!important;
+  border-bottom:2px solid transparent!important;margin-bottom:-1px!important;box-shadow:none!important}
+html[data-theme="corp"] .tTabs .btn:hover,html[data-theme="corp"] .monthBar .mBtn:hover,html[data-theme="corp"] .evVSeg button:hover{background:transparent!important;color:var(--primary)!important}
+html[data-theme="corp"] .tTabs .btn.btn-p,html[data-theme="corp"] .monthBar .mBtn.on,html[data-theme="corp"] .evVSeg button.on{
+  background:transparent!important;color:var(--primary)!important;border-bottom-color:var(--primary)!important;font-weight:800;box-shadow:none!important}
+/* أزرار الربع في شريط السنة: خط سفلي أيضاً */
+html[data-theme="corp"] #qBtns{background:transparent!important;border:0!important;padding:0!important;gap:10px!important}
+html[data-theme="corp"] #qBtns .qbtn{background:transparent!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;color:var(--muted)!important;padding:0 4px!important;height:30px;box-shadow:none!important}
+html[data-theme="corp"] #qBtns .qbtn.on{background:transparent!important;color:var(--primary)!important;border-bottom-color:var(--primary)!important;font-weight:800}
+html[data-theme="corp"] .periodbar{background:var(--surface)!important;border-bottom:1px solid var(--ds-line)!important}
+/* الجداول: رأس رمادي محايد */
+html[data-theme="corp"] .gridT thead th,html[data-theme="corp"] .miniTbl thead th,html[data-theme="corp"] .miniTbl th{background:#F9FAFB!important;color:#4B5563!important}
+/* بطاقات الأرقام والعناوين */
+html[data-theme="corp"] .annStat .n,html[data-theme="corp"] .kpi .n{color:#111827!important}
+html[data-theme="corp"] .card>h2{color:var(--text)!important}
 }
