@@ -322,3 +322,13 @@ html[data-theme] .btn:not(.icoB):not(.btn-p):not(.btn-d):not(.btn-del):hover:not
 html[data-theme] .filters,html[data-theme] .pgTool,html[data-theme] .tkBar{padding:12px 14px!important}
 html[data-theme] .filters label,html[data-theme] .tlRow .f label,html[data-theme] .tkRow .f label{font-size:12px!important;color:var(--muted)!important;font-weight:600}
 }
+
+/* ── أشرطة الأدوات بنصوص (نمط فعاليات المدارس) في كل الصفحات ── */
+@media screen{
+html[data-theme] .filters{display:flex!important;flex-wrap:wrap;gap:8px!important;align-items:flex-end}
+html[data-theme] .filters>.f,html[data-theme] .filters .fg{flex:1 1 170px;max-width:260px;margin:0!important}
+html[data-theme] .filters>.f:first-child{flex:2 1 260px;max-width:none}
+html[data-theme] .filters .btn:not(.icoB){height:36px;padding:0 12px!important;font-size:12.8px!important;gap:6px;white-space:nowrap}
+html[data-theme] .filters .btn .ic{width:15px;height:15px}
+html[data-theme] .filters .chip{align-self:center}
+}
