@@ -1856,7 +1856,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <button class="tab" data-view="dir"><span class="tabIc"><svg class="ic"><use href="#i-phone"/></svg></span>الدليل والمراسلات</button>
     </div>
   </div>
-  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.11.30 — v11</div></div>
+  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.11.30 — v12</div></div>
 </nav>
 
 <div class="vtabs" id="vtabs" hidden><div class="vtList" id="vtList" role="tablist" aria-label="الصفحات المفتوحة"></div>
@@ -2339,6 +2339,8 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <option value="nopartner">بلا جهات متعاونة — كل السنة</option></select></div>
     <button class="btn" id="v_clear"><svg class="ic"><use href="#i-close"/></svg>مسح التصفية</button>
     <button class="btn" id="v_imp"><svg class="ic"><use href="#i-up"/></svg>استيراد من ملف</button>
+    <button class="btn btn-p" id="v_recon" title="مسح ملف فعاليات قسم ومطابقته بما في النظام: مطابق / مختلف / ناقص / جديد — ثم الإضافة والتكملة والإغلاق"><svg class="ic"><use href="#i-check"/></svg>مطابقة ملف قسم</button>
+    <button class="btn" id="v_sub" title="من سلّم فعاليات الشهر القادم ومن لم يسلّم (آخر موعد يوم 10 من الشهر الحالي)"><svg class="ic"><use href="#i-user"/></svg>استلام الأقسام</button>
     <button class="btn" id="v_impYear" title="ملف يشمل فعاليات السنة كلها؛ تُنسب كل فعالية إلى أشهرها من تاريخ البداية إلى تاريخ النهاية"><svg class="ic"><use href="#i-cal"/></svg>استيراد الفعاليات السنوية</button>
     <button class="btn btn-p" id="v_report"><svg class="ic"><use href="#i-print"/></svg>تقرير الفعاليات</button>
     <button class="btn icoRep" id="v_repDate" title="طباعة تقرير حسب فترة أو تاريخ معيّن" aria-label="طباعة تقرير حسب فترة أو تاريخ معيّن"><svg class="ic"><use href="#i-print"/></svg><svg class="ic"><use href="#i-cal"/></svg></button>
@@ -10495,7 +10497,9 @@ function vStats(){
     ${(()=>{const all=[...new Set([...scopeOf('exec').map(p=>p.dept),...deptList()].filter(Boolean))];
       const has=new Set(A.map(evDept).filter(Boolean)); const n=all.filter(d=>has.has(d)).length;
       const miss=all.filter(d=>!has.has(d));
-      return `<div class="annStat" title="${esc(miss.length?'لم تُدرج بعد: '+miss.join(' · '):'كل الأقسام أدرجت فعالياتها')}"><div class="n tnum">${n}<span style="font-size:14px;color:var(--muted)">/${all.length}</span></div><div class="l">قسم أدرج فعالياته/${state.year}</div></div>`})()}`;
+      return `<div class="annStat" title="${esc(miss.length?'لم تُدرج بعد: '+miss.join(' · '):'كل الأقسام أدرجت فعالياتها')}"><div class="n tnum">${n}<span style="font-size:14px;color:var(--muted)">/${all.length}</span></div><div class="l">قسم أدرج فعالياته/${state.year}</div></div>`})()}
+    ${(()=>{const t=todayISO(); let ny=+t.slice(0,4), nm=(+t.slice(5,7)%12)+1; if(nm===1)ny++; const k=evrYm(ny,nm), D=evrDepts(), n=D.filter(d=>(evrSubOf(k,d)||{}).submitted).length, late=t>evrDeadline(ny,nm);
+      return `<div class="annStat" data-evsubtile style="cursor:pointer" title="اضغط لمتابعة من سلّم ومن لم يسلّم — آخر موعد ${dmy(evrDeadline(ny,nm))}"><div class="n tnum"${late&&n<D.length?' style="color:#B3261E"':''}>${n}<span style="font-size:14px;color:var(--muted)">/${D.length}</span></div><div class="l">سلّم فعاليات ${MN[nm]}</div></div>`})()}`;
 }
 function vTable(){
   const sc=$('#v_scope').value,mo=VM(),d=$('#v_fDept').value,q=$('#v_q').value.trim(),t=todayISO();
@@ -10541,6 +10545,151 @@ function vTable(){
         aria-label="تكرار الفعالية" title="تكرار هذا الصف بنفس المكان والفئة">${icon('plus')}</button>`+`<button class="delRow" data-vdel="${esc(e.id)}"
         aria-label="حذف الفعالية" title="حذف">${icon('trash')}</button>`:''}</td>
     </tr>`}).join('');
+}
+/* ══════════ مطابقة فعاليات الأقسام الشهرية واستلامها ══════════
+   كل قسم يرسل فعاليات الشهر القادم قبل يوم 10 من الشهر الحالي (مثلاً فعاليات فبراير قبل 10 يناير).
+   «مطابقة ملف قسم»: يقرأ الملف ويقارنه بفعاليات القسم المسجَّلة: مطابق / ناقص يُكمَّل / مختلف (مع بيان الفرق) / جديد،
+   ثم ينفّذ ما تعتمده ويغلق المطابقة. «استلام الأقسام»: من سلّم ومن لم يسلّم للمتابعة.
+   سجل الاستلام يُحفظ سجلَّ ضبط داخل tasks (led:'evsub') ليتزامن سحابياً. */
+const EVR_F=[['dateFrom','من تاريخ'],['dateTo','إلى تاريخ'],['extra','تواريخ أخرى'],['time','التوقيت'],['place','مكان التنفيذ'],
+  ['partner','الجهات المتعاونة'],['audience','الفئة المستهدفة'],['desc','الوصف'],['duration','المدة']];
+const evrYm=(y,m)=>`${y}-${String(m).padStart(2,'0')}`;
+const evrDeadline=(y,m)=>{const pm=m===1?12:m-1, py=m===1?y-1:y; return `${py}-${String(pm).padStart(2,'0')}-10`};
+const evrDepts=()=>[...new Set([...scopeOf('exec').map(p=>p.dept),...deptList()].filter(Boolean))];
+const evrSubs=ym=>(OFF().tasks||[]).filter(r=>r&&r.led==='evsub'&&r.ym===ym);
+const evrSubOf=(ym,d)=>evrSubs(ym).find(r=>r.dept===d);
+const evrShowV=(k,v)=>{v=String(v??'').trim(); if(!v)return '—'; return (k==='dateFrom'||k==='dateTo')&&/^\d{4}-\d{2}-\d{2}$/.test(v)?dmy(v):v};
+function evrSubSet(ym,dept,patch){
+  const T=OFF().tasks=OFF().tasks||[]; let r=evrSubOf(ym,dept);
+  if(!r){r={id:'evsub-'+ym+'-'+[...dept].map(c=>c.charCodeAt(0).toString(36)).join('').slice(0,40),led:'evsub',ym,dept,at:new Date().toISOString(),by:me.name||me.u}; T.push(r)}
+  Object.assign(r,patch); return r;
+}
+/* بدء المطابقة من نافذة الاستيراد */
+let EVR=null;
+function evReconOpen(){
+  if(!(isManager()||me.role==='entry')){toast('المطابقة لمن له صلاحية إدخال الفعاليات',true);return}
+  if(VALL()){toast('اختر الشهر المطلوب من شريط الشهور أولاً (مثلاً فبراير)',true);return}
+  openImport('events'); impState.recon=true;
+  $('#dTitle').textContent=`مطابقة فعاليات قسم — ${MN[VM()]} ${state.year}`;
+  $('#dSub').textContent='الصق جدول القسم أو اختر ملفه، ثم «مسح ومطابقة»';
+  const g=$('#impGo'); g.textContent='مسح ومطابقة الملف'; g.onclick=evReconRun;
+  const b=$('#dBody'); if(b)b.insertAdjacentHTML('afterbegin',`<div class="okBox" style="margin:0 0 var(--s3);font-weight:400">
+    سيُقارن الملف بفعاليات القسم المسجَّلة لشهر <b>${MN[VM()]} ${state.year}</b> بالاسم: المطابق يُعلَّم «مطابق»، والمختلف يُبيَّن فرقه،
+    والناقص يمكن تكملته، والجديد يمكن إضافته — ولا يُغيَّر شيء إلا بعد اعتمادك. اختر القسم من «القسم» أدناه إن لم يكن في الملف عمود للقسم.</div>`);
+}
+function evReconRun(){
+  const rows=impBuild().map(r=>({...impClean(r),__row:r.__row}));
+  if(!rows.length){toast('لا صفوف مقروءة في الملف',true);return}
+  const pick=impDeptPick(), m=VM(), y=+state.year;
+  const depts=[...new Set(rows.map(r=>pick||r.dept||mineDept()||'').filter(Boolean))];
+  if(!depts.length){toast('اختر القسم من قائمة «القسم» — الملف لا يذكره',true);return}
+  const all=(YR().events||[]);
+  const used=new Set(), items=[];
+  rows.forEach(r=>{
+    const dept=pick||r.dept||mineDept()||'';
+    const pool=all.filter(e=>evDept(e)===dept&&!used.has(e.id));
+    let best=null,bs=0; pool.forEach(e=>{const sc=evMatchScore(r.name||'',e.name||''); const bonus=evInMonth(e,m)?0.001:0; if(sc+bonus>bs){bs=sc+bonus;best=e}});
+    const it={row:r.__row,r,dept,act:'',diffs:[],fills:[]};
+    if(best&&bs>=0.8){used.add(best.id); it.e=best; it.score=bs;
+      EVR_F.forEach(([k,l])=>{const fv=String(r[k]??'').trim(), sv=String(best[k]??'').trim(); if(!fv)return;
+        if(!sv)it.fills.push({k,l,f:fv}); else if(impNorm(fv)!==impNorm(sv))it.diffs.push({k,l,s:sv,f:fv})});
+      if(impNorm(r.name)!==impNorm(best.name))it.nameDiff=true;
+      it.st=it.diffs.length?'diff':it.fills.length?'fill':'match';
+      it.act=it.st==='diff'?'file':it.st==='fill'?'fill':'';
+    }else{it.st='new'; it.act='add'}
+    items.push(it);
+  });
+  /* فعاليات القسم في الشهر وليست في الملف */
+  const extra=all.filter(e=>depts.includes(evDept(e))&&evInMonth(e,m)&&!used.has(e.id));
+  EVR={y,m,ym:evrYm(y,m),depts,items,extra,rows:rows.length};
+  $('#drawer').classList.add('wide'); evReconPaint();
+}
+function evReconPaint(){
+  const R=EVR, I=R.items, C=k=>I.filter(x=>x.st===k).length;
+  const stTxt={match:'مطابق',fill:'ناقص — يُكمَّل',diff:'مختلف',new:'جديد — غير مسجَّل'}, stCls={match:'p-done',fill:'p-soon',diff:'p-late',new:'p-prog'};
+  const allMatch=I.length&&I.every(x=>x.st==='match')&&!R.extra.length;
+  const body=`<div class="sec"><h3>${icon('check')}نتيجة المسح — ${esc(R.depts.join('، '))} · ${MN[R.m]} ${R.y}</h3><div class="in">
+    ${allMatch?`<div class="okBox" style="margin-top:0;font-size:16px">✓ مطابق — كل فعاليات الملف (${I.length}) مطابقة لما في النظام بالاسم والبيانات.</div>`:''}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <span class="tkPill p-done">مطابق ${C('match')}</span><span class="tkPill p-soon">ناقص يُكمَّل ${C('fill')}</span>
+      <span class="tkPill p-late">مختلف ${C('diff')}</span><span class="tkPill p-prog">جديد ${C('new')}</span>
+      <span class="tkPill" style="background:#eef0f2;color:#5b6570">في النظام وليست في الملف ${R.extra.length}</span></div>
+    <div style="overflow:auto"><table class="miniTbl"><thead><tr><th style="width:46px">السطر</th><th>الفعالية في الملف</th><th>المقابلة في النظام</th>
+      <th style="width:120px">النتيجة</th><th>ما الفرق / الناقص</th><th style="width:190px">الإجراء</th></tr></thead><tbody>${I.map((x,i)=>`<tr>
+      <td class="tnum">${x.row}</td><td><b>${esc(x.r.name||'—')}</b><div class="hint" style="margin:0;font-size:11.5px">${esc(x.dept)}</div></td>
+      <td>${x.e?esc(x.e.name)+(x.nameDiff?' <small class="hint" style="margin:0">(اسم مشابه)</small>':''):'<span class="dash">—</span>'}</td>
+      <td><span class="tkPill ${stCls[x.st]}">${stTxt[x.st]}</span></td>
+      <td style="font-size:12.5px">${x.diffs.map(d=>`<div><b>${esc(d.l)}:</b> النظام «${esc(evrShowV(d.k,d.s))}» ← الملف «${esc(evrShowV(d.k,d.f))}»</div>`).join('')}${
+        x.fills.map(d=>`<div style="color:#a86a0c"><b>${esc(d.l)}:</b> ناقص في النظام — في الملف «${esc(evrShowV(d.k,d.f))}»</div>`).join('')}${
+        x.st==='new'?`<div>${esc(evrShowV('dateFrom',x.r.dateFrom))}${x.r.place?' · '+esc(x.r.place):''}</div>`:''}${x.st==='match'?'<span style="color:#1E7A46">✓ مطابق</span>':''}</td>
+      <td>${x.st==='match'?'—':x.st==='new'?`<label><input type="checkbox" data-evr="${i}" data-v="add"${x.act==='add'?' checked':''}> إضافة للنظام</label>`
+        :`<select data-evrs="${i}">${x.st==='diff'?`<option value="file"${x.act==='file'?' selected':''}>اعتماد ما في الملف${x.fills.length?' + التكملة':''}</option>`:''}
+          ${x.fills.length?`<option value="fill"${x.act==='fill'?' selected':''}>تكملة الناقص فقط</option>`:''}<option value=""${!x.act?' selected':''}>إبقاء ما في النظام</option></select>`}</td></tr>`).join('')}
+    </tbody></table></div>
+    ${R.extra.length?`<div class="note-risk">فعاليات مسجَّلة للقسم في ${MN[R.m]} وليست في الملف (${R.extra.length}): ${esc(R.extra.map(e=>e.name).join(' · '))}</div>`:''}
+    <p class="hint" style="margin:8px 0 0">«تنفيذ وإغلاق المطابقة» ينفّذ الإجراءات المختارة، ويعلّم فعاليات القسم «مطابقة»، ويسجّل استلام القسم لشهر ${MN[R.m]} في متابعة الاستلام.</p>
+  </div></div>`;
+  $('#dTitle').textContent=`مطابقة فعاليات ${R.depts.join('، ')} — ${MN[R.m]} ${R.y}`; $('#dSub').textContent=`${I.length} فعالية في الملف`;
+  $('#dBody').innerHTML=body;
+  $('#dFoot').innerHTML=`<button class="btn btn-p" id="evrClose">${icon('check')}تنفيذ وإغلاق المطابقة</button><button class="btn" id="evrApply">تنفيذ دون إغلاق</button><button class="btn" id="dCancel">إلغاء</button>`;
+  $('#dCancel').onclick=closeDrawer;
+  document.querySelectorAll('[data-evr]').forEach(c=>c.onchange=()=>{R.items[+c.dataset.evr].act=c.checked?'add':''});
+  document.querySelectorAll('[data-evrs]').forEach(c=>c.onchange=()=>{R.items[+c.dataset.evrs].act=c.value});
+  $('#evrClose').onclick=()=>evReconApply(true); $('#evrApply').onclick=()=>evReconApply(false);
+}
+function evReconApply(close){
+  const R=EVR; let up=0,fl=0,ad=0; const now=new Date().toISOString(), who=me.name||me.u;
+  R.items.forEach(x=>{
+    if(x.st==='new'&&x.act==='add'){const e=impDefaults('events',{...x.r,dept:x.dept}); delete e.__row; e.recon={ym:R.ym,st:'أُضيفت من ملف القسم',at:now,by:who}; YR().events.push(e); evLog('إضافة من مطابقة ملف القسم',e); ad++; return}
+    if(!x.e)return;
+    if(x.act==='file'){x.diffs.forEach(d=>{x.e[d.k]=d.f}); x.fills.forEach(d=>{x.e[d.k]=d.f}); up++; evLog('تحديث من مطابقة ملف القسم',x.e,x.diffs.map(d=>`${d.l}: ${d.s} ← ${d.f}`).join(' · '))}
+    else if(x.act==='fill'){x.fills.forEach(d=>{x.e[d.k]=d.f}); fl++; evLog('تكملة من مطابقة ملف القسم',x.e,x.fills.map(d=>d.l).join('، '))}
+    if(close)x.e.recon={ym:R.ym,st:x.st==='match'?'مطابق':x.act?'مطابق بعد التعديل':'مختلف — أُبقي ما في النظام',at:now,by:who};
+  });
+  const C=k=>R.items.filter(x=>x.st===k).length;
+  R.depts.forEach(d=>{const p={submitted:true,subAt:(evrSubOf(R.ym,d)||{}).subAt||now,subBy:who,n:R.items.filter(x=>x.dept===d).length,
+      match:C('match'),fill:C('fill'),diff:C('diff'),added:ad,extra:R.extra.length};
+    if(close){p.closed=true;p.closedAt=now;p.closedBy=who}
+    evrSubSet(R.ym,d,p)});
+  sysLog('مطابقة فعاليات قسم',`${R.depts.join('، ')} · ${MN[R.m]} ${R.y} · مطابق ${C('match')} · مختلف ${C('diff')} · ناقص ${C('fill')} · جديد ${C('new')} · أُضيف ${ad} · حُدِّث ${up} · كُمِّل ${fl}${close?' · أُغلقت المطابقة':''}`);
+  save(); closeDrawer(); vRender();
+  toast(R.items.every(x=>x.st==='match')?'مطابق ✓ — أُغلقت المطابقة':`نُفِّذت المطابقة: أُضيف ${ad} · حُدِّث ${up} · كُمِّل ${fl}${close?' — وأُغلقت':''}`);
+}
+/* متابعة الاستلام: من سلّم ومن لم يسلّم */
+function evSubDlg(y0,m0){
+  const t=todayISO(); let y=y0||+t.slice(0,4), m=m0||(+t.slice(5,7)%12)+1; if(!m0&&m===1&&!y0)y=y+1;
+  const ym=evrYm(y,m), dl=evrDeadline(y,m), late=t>dl, D=evrDepts();
+  const evN=d=>(state.years[String(y)]&&(state.years[String(y)].events||[]).filter(e=>evDept(e)===d&&(()=>{const k=ym;return evPeriods(e).some(p=>String(p.from||'').slice(0,7)<=k&&String(p.to||p.from||'').slice(0,7)>=k)})()).length)||0;
+  const rows=D.map(d=>{const s=evrSubOf(ym,d)||{}; const sub=!!s.submitted, at=s.subAt||'';
+    const st=sub?(at.slice(0,10)<=dl?['سلّم في الموعد','p-done']:['سلّم متأخراً','p-soon']):late?['لم يسلّم — متأخر','p-late']:['لم يسلّم بعد','p-prog'];
+    return {d,s,sub,st,n:evN(d)}});
+  const nS=rows.filter(r=>r.sub).length;
+  offDrawer(`استلام فعاليات ${MN[m]} ${y} من الأقسام`,`آخر موعد للتسليم: ${dmy(dl)} — سلّم ${nS} من ${D.length}`,`
+    <div class="g2" style="max-width:460px"><div class="fg"><label>الشهر المستهدف</label><select id="esM">${[1,2,3,4,5,6,7,8,9,10,11,12].map(i=>`<option value="${i}"${i===m?' selected':''}>${MN[i]}</option>`).join('')}</select></div>
+      <div class="fg"><label>السنة</label><input type="number" id="esY" value="${y}" style="max-width:110px"></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px">
+      <span class="tkPill p-done">سلّم ${nS}</span><span class="tkPill ${late?'p-late':'p-prog'}">لم يسلّم ${D.length-nS}</span>
+      <span class="tkPill" style="background:#eef0f2;color:#5b6570">مطابقة مغلقة ${rows.filter(r=>r.s.closed).length}</span></div>
+    <div style="overflow:auto"><table class="miniTbl"><thead><tr><th>القسم</th><th style="width:140px">الحالة</th><th style="width:110px">تاريخ التسليم</th>
+      <th style="width:90px">فعاليات مسجَّلة</th><th>المطابقة</th><th style="width:170px">إجراء</th></tr></thead><tbody>${rows.map(r=>`<tr>
+      <td><b>${esc(r.d)}</b></td><td><span class="tkPill ${r.st[1]}">${r.st[0]}</span></td>
+      <td class="tnum">${r.s.subAt?esc(dmy(r.s.subAt.slice(0,10))):'—'}</td><td class="tnum">${r.n}</td>
+      <td style="font-size:12px">${r.s.closed?`<span style="color:#1E7A46">مغلقة ✓</span> · مطابق ${r.s.match||0} · مختلف ${r.s.diff||0} · ناقص ${r.s.fill||0} · جديد ${r.s.added||0}`:r.sub?'مفتوحة':'—'}</td>
+      <td>${isManager()?(r.sub?`<button class="rowbtn" data-esu="${esc(r.d)}">إلغاء الاستلام</button>`:`<button class="rowbtn" data-esr="${esc(r.d)}">${icon('check')}تسجيل استلام</button>`):''}</td></tr>`).join('')}</tbody></table></div>`,
+    `<button class="btn btn-p" id="esRem"${D.length-nS?'':' disabled'}>${icon('alert')}تذكير من لم يسلّم بالبريد</button><button class="btn" id="esCopy">نسخ قائمة من لم يسلّم</button><button class="btn" id="esPrint">${icon('print')}طباعة</button><button class="btn" id="dCancel">إغلاق</button>`);
+  $('#dCancel').onclick=closeDrawer;
+  const re=()=>evSubDlg(+$('#esY').value||y,+$('#esM').value); $('#esM').onchange=re; $('#esY').onchange=re;
+  document.querySelectorAll('[data-esr]').forEach(b=>b.onclick=()=>{evrSubSet(ym,b.dataset.esr,{submitted:true,subAt:new Date().toISOString(),subBy:me.name||me.u,manual:true}); sysLog('تسجيل استلام فعاليات قسم',`${b.dataset.esr} · ${MN[m]} ${y}`); save(); evSubDlg(y,m)});
+  document.querySelectorAll('[data-esu]').forEach(b=>b.onclick=()=>{if(!confirm(`إلغاء استلام ${b.dataset.esu} لشهر ${MN[m]}؟`))return; const r=evrSubOf(ym,b.dataset.esu); if(r)Object.assign(r,{submitted:false,closed:false,subAt:''}); save(); evSubDlg(y,m)});
+  const miss=rows.filter(r=>!r.sub).map(r=>r.d);
+  $('#esCopy').onclick=()=>{const txt=`الأقسام التي لم تسلّم فعاليات ${MN[m]} ${y} (آخر موعد ${dmy(dl)}):\n`+miss.map((d,i)=>`${i+1}- ${d}`).join('\n'); navigator.clipboard.writeText(txt).then(()=>toast('نُسخت القائمة'),()=>toast('تعذّر النسخ',true))};
+  $('#esRem').onclick=()=>{const M=mailReg(); const to=[...new Set(miss.flatMap(d=>splitMails((M[d]||{}).to)))], cc=[...new Set(miss.flatMap(d=>splitMails((M[d]||{}).cc)))];
+    const body=`السلام عليكم ورحمة الله وبركاته،\n\nنأمل التكرم بموافاتنا بفعاليات شهر ${MN[m]} ${y} قبل تاريخ ${dmy(dl)}، وفق النموذج المعتمد.\n\nالأقسام التي لم تسلّم بعد:\n${miss.map(d=>'- '+d).join('\n')}\n\nوتقبلوا خالص التحية والتقدير،\nإدارة الدعوة والإرشاد الديني`;
+    if(!to.length)toast('لا يوجد بريد مسجَّل لهذه الأقسام — أضفه من «بريد الأقسام» في المهام',true);
+    location.href=`mailto:${to.join(';')}?${cc.length?'cc='+encodeURIComponent(cc.join(';'))+'&':''}subject=${encodeURIComponent('تذكير: تسليم فعاليات شهر '+MN[m]+' '+y)}&body=${encodeURIComponent(body)}`;
+    sysLog('تذكير الأقسام بتسليم الفعاليات',`${MN[m]} ${y}: ${miss.join('، ')}`)};
+  $('#esPrint').onclick=()=>repPrint(`استلام فعاليات شهر ${MN[m]} ${y}`,`آخر موعد للتسليم ${dmy(dl)} — سلّم ${nS} من ${D.length}`,
+    `<table class="rpT"><thead><tr><th>م</th><th>القسم</th><th>الحالة</th><th>تاريخ التسليم</th><th>الفعاليات المسجَّلة</th><th>المطابقة</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.d)}</td><td>${r.st[0]}</td><td>${r.s.subAt?dmy(r.s.subAt.slice(0,10)):'—'}</td><td>${r.n}</td><td>${r.s.closed?'مغلقة':r.sub?'مفتوحة':'—'}</td></tr>`).join('')}</tbody></table>`);
 }
 /* نافذة إضافة فعالية: تُكتب كاملةً وتُحفظ مباشرة */
 function openEventForm(src){
@@ -13420,6 +13569,8 @@ document.addEventListener('click',async e=>{
   if(e.target.closest('#v_report')){openVReport();return}
   if(e.target.closest('#v_repDate')){openVReport('range');return}
   if(e.target.closest('#v_imp')){openImport('events');return}
+  if(e.target.closest('#v_recon')){evReconOpen();return}
+  if(e.target.closest('#v_sub')||e.target.closest('[data-evsubtile]')){evSubDlg();return}
   if(e.target.closest('#v_impYear')){openImport('events',{annual:true});return}
   if(e.target.closest('#v_del')){delEventsShown();return}
   if(e.target.closest('#e_qrep')){openQReport('exec');return}
