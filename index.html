@@ -1952,7 +1952,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <button class="tab" data-view="dir"><span class="tabIc"><svg class="ic"><use href="#i-phone"/></svg></span>الدليل والمراسلات</button>
     </div>
   </div>
-  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.12.01 — v26</div></div>
+  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.12.01 — v27</div></div>
 </nav>
 
 <div class="vtabs" id="vtabs" hidden><div class="vtList" id="vtList" role="tablist" aria-label="الصفحات المفتوحة"></div>
@@ -6977,11 +6977,13 @@ const pzHeadKind=row=>{
   if(has('اسم الواعظ')||has('اسم الداعية')||(has('العنبر')&&!has('العنوان')))return 'preacher';
   if(has('اسم البرنامج')&&(has('المدرسين')||has('الحلقات')))return 'quran';
   if(has('اسم البرنامج')&&(has('الوعاظ')||has('المستفيدين')))return 'grand';
-  if(has('التاريخ')&&(has('العنوان')||has('الموضوع')||has('النوع')))return 'lesson';
+  if(has('التاريخ')&&(has('العنوان')||has('الموضوع')||has('النوع')||has('الفعالية')))return 'lesson';
   return '';
 };
 const PZ_COLS={
-  lesson:{day:['اليوم'],date:['التاريخ'],kind:['النوع','نوع الدرس'],title:['العنوان','الموضوع'],notes:['ملاحظات','الملاحظات']},
+  lesson:{day:['اليوم'],date:['التاريخ'],kind:['النوع','نوع الدرس'],title:['العنوان','الموضوع','عنوان الفعالية','اسم الفعالية','الفعالية'],notes:['ملاحظات','الملاحظات'],
+    /* أعمدة تقرير النشاط النسائي: تُسقَط على الدعاة والملاحظات والإجمالي العام */
+    preacher:['الداعية','اسم الداعية','الداعيات','الواعظة','المحاضر'],fia:['الفئة المستهدفة','الفئة المستفيدة'],ben:['عدد المستفيدين','المستفيدين']},
   preacher:{name:['اسم الواعظ','اسم الداعية','الاسم'],ward:['رقم العنبر','العنبر']},
   scholar:{students:['عدد الطلاب','الطلاب'],cat:['الصنف'],name:['اسم البرنامج'],start:['تاريخ بداية البرنامج','بداية البرنامج'],
     title:['عنوان البرنامج'],notes:['ملاحظات','الملاحظات']},
@@ -6996,24 +6998,35 @@ const pzColIdx=(head,syns)=>{const H=head.map(impNorm);
 const pzIsTotal=row=>/^(الإجمالي|إجمالي|اجمالي|المجموع)/.test(impTxt(row.find(c=>impTxt(c))||''));
 /* يُعيد {lesson:[],preacher:[],quran:[],grand:null,month,year} من مجموعة جداول */
 function pzClassify(tables){
-  const out={lesson:[],preacher:[],quran:[],scholar:[],grand:null,month:0,year:''};
-  const seen=new Set();
+  const out={lesson:[],preacher:[],quran:[],scholar:[],grand:null,month:0,year:'',sec:''};
+  const seen=new Set(); let lBen=0,lBenAny=false,lTot=0;
+  const monthIn=txt=>{for(const k in AR_MONTHS){if(k.length>=4&&new RegExp('(^|[\\s(/\\-–])'+k+'([\\s)،,/\\-–]|$)').test(txt)){out.month=AR_MONTHS[k];
+        const y=(ar2en(txt).match(/20\d{2}/)||[])[0]; if(y)out.year=y; return true}} return false};
+  const secIn=txt=>{const T=impNorm(txt); const sc=[PZ_W_DAWAH,PZ_W_QURAN,PZ_MINAH].find(x=>T.includes(impNorm(x))); if(sc)out.sec=sc};
+  (tables.heads||[]).forEach(h=>{if(!out.month)monthIn(h); if(!out.sec)secIn(h)});
   tables.forEach(tb=>{
     let kind='', idx={};
     tb.forEach(row=>{
       const txt=row.join(' ');
       /* الشهر والسنة من عناوين التقرير */
       /* الشهر من عناوين التقرير فقط (قبل صف عناوين الجدول)، لا من بيانات الصفوف */
-      if(!out.month&&!kind)for(const k in AR_MONTHS){if(k.length>=4&&new RegExp('(^|[\\s(])'+k+'([\\s)،,]|$)').test(txt)){out.month=AR_MONTHS[k];
-        const y=(ar2en(txt).match(/20\d{2}/)||[])[0]; if(y)out.year=y; break}}
+      if(!out.month&&!kind)monthIn(txt);
+      /* القسم من عنوان التقرير (مثل: «- النشاط النسائي لشؤون الدعوة والعلوم الإسلامية – شهر نوفمبر») */
+      if(!out.sec&&!kind)secIn(txt);
       const hk=pzHeadKind(row);
       if(hk){kind=hk; idx={}; for(const f in PZ_COLS[hk])idx[f]=pzColIdx(row,PZ_COLS[hk][f]); return}
       if(!kind)return;
-      if(pzIsTotal(row))return;
+      if(pzIsTotal(row)){if(kind==='lesson'){const nums=row.map(c=>+impNum(c)).filter(n=>n>0); if(nums.length)lTot=nums[nums.length-1]}return}
       const g=f=>idx[f]>=0?impTxt(row[idx[f]]):'';
       if(kind==='lesson'){
         const r={day:g('day'),date:impDate(g('date')),kind:g('kind'),title:g('title'),notes:g('notes')};
         if(!r.title&&!r.date)return;
+        /* الإسقاط: الداعية ← أسماء الدعاة، والفئة والمستفيدون ← الملاحظات، ومجموع المستفيدين ← الإجمالي العام */
+        const pr=g('preacher'), fi=g('fia'), bn=impNum(g('ben'));
+        if(pr)pr.split(/[،,\/]/).map(x=>impTxt(x)).filter(x=>x&&!/^\d+$/.test(x)).forEach(nm=>{
+          const k='P|'+impNorm(nm)+'|'; if(!seen.has(k)){seen.add(k); out.preacher.push({name:nm,ward:''})}});
+        if(bn){lBen+=+bn||0; lBenAny=true}
+        if(!r.notes&&(fi||bn||pr))r.notes=[pr?'الداعية: '+pr:'',fi?'الفئة: '+fi:'',bn?'المستفيدون: '+bn:''].filter(Boolean).join(' · ');
         if(!r.day&&r.date){const d=new Date(r.date+'T00:00:00'); r.day=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][d.getDay()]}
         const k='L|'+impNorm(r.title)+'|'+r.date; if(seen.has(k))return; seen.add(k); out.lesson.push(r);
       }else if(kind==='preacher'){
@@ -7032,6 +7045,8 @@ function pzClassify(tables){
       }
     });
   });
+  /* لا جدول إجمالي في الملف لكن للدروس عدد مستفيدين: يُنقل المجموع (أو صف «المجموع الكلي») إلى الإجمالي العام */
+  if(!out.grand&&lBenAny&&out.lesson.length)out.grand={lessons:String(out.lesson.length),jeha:'',fia:'',ben:String(lTot||lBen)};
   return out;
 }
 /* اختيار طريقة الاستيراد: من ملف أو لصق من جدول */
@@ -7057,7 +7072,9 @@ function openPzImport(){
     <p class="hint" style="margin:0 0 var(--s3)">يُقرأ الملف داخل جهازك. يُعرَف كل جدول من صف عناوينه:
       <b>دورات ودروس</b> (اليوم · التاريخ · النوع · العنوان)، <b>أسماء الدعاة</b> (اسم الواعظ · رقم العنبر)،
       <b>حلقات القرآن</b> (اسم البرنامج · عدد المدرسين …)، <b>طلاب المنح الدراسية</b> (عدد الطلاب · الصنف · اسم البرنامج · تاريخ بداية البرنامج · عنوان البرنامج · ملاحظات)، و<b>الإجمالي العام</b> يُنقل إلى مربعات الإدخال.
-      الجداول الأخرى تُتجاهل، والمكرر يُتخطّى.</p>
+      الجداول الأخرى تُتجاهل، والمكرر يُتخطّى. الأعمدة تُعرَف بأسمائها مهما اختلف ترتيبها.
+      وتقرير <b>النشاط النسائي</b> (عنوان الفعالية · اليوم · التاريخ · الداعية · الفئة المستهدفة · عدد المستفيدين) يُعرَف قسمه من عنوان التقرير،
+      وتُسقَط الفعاليات على الدروس، والداعيات على أسماء الدعاة، والمجموع على الإجمالي العام.</p>
     <label class="btn btn-p" style="justify-content:center;cursor:pointer;margin:0">${icon('up')}اختيار ملف
       <input type="file" id="pzImpFile" accept=".docx,.xlsx,.xlsm" hidden></label>
     <div class="fieldErr" id="pzImpErr" style="margin-top:var(--s3)"></div>
@@ -7077,7 +7094,8 @@ function openPzImport(){
       if(!n&&!C.grand)throw new Error('لم يُعثر على جداول الدروس أو الوعاظ أو الحلقات في الملف');
       const cnt=(k,l)=>`<div class="annStat"><div class="n tnum">${k}</div><div class="l">${l}</div></div>`;
       $('#pzImpInfo').innerHTML=`<div class="okBox" style="margin-top:var(--s3);font-weight:400">قُرئ الملف
-        <b dir="ltr">${esc(f.name)}</b>${C.month?` — ورد فيه شهر <b>${esc(MN[C.month])} ${esc(y)}</b>`:''}.</div>
+        <b dir="ltr">${esc(f.name)}</b>${C.month?` — ورد فيه شهر <b>${esc(MN[C.month])} ${esc(y)}</b>`:''}${C.sec?` — القسم: <b>${esc(C.sec)}</b>`:''}.
+        ${C.grand&&C.grand.ben?`<br>عدد المستفيدين: <b>${esc(C.grand.ben)}</b> — يُنقل إلى «الإجمالي العام».`:''}</div>
         <div class="annStats" style="margin-top:var(--s3)">${cnt(C.lesson.length,'درس ومحاضرة')}${cnt(C.preacher.length,'واعظ')}${
           cnt(C.quran.length,'برنامج قرآني')}${cnt(C.scholar.length,'برنامج منح دراسية')}${cnt(C.grand?'✓':'—','الإجمالي العام')}</div>
         <div class="g2" style="margin-top:var(--s3)">
@@ -7085,7 +7103,7 @@ function openPzImport(){
             `<option value="${i+1}"${i+1===m?' selected':''}>${esc(x)}</option>`).join('')}</select></div>
           <div class="fg"><label>السنة</label><input type="text" id="pzImpY" value="${esc(y)}"></div>
         </div>
-        <p class="hint" style="margin:0">${mine.length<2?`يُستورد ما يخص قسمك (${esc(mine[0])}) فقط.`:'الدروس والوعاظ إلى قسم الإرشاد الديني، والحلقات إلى قسم القرآن الكريم وعلومه.'}</p>`;
+        <p class="hint" style="margin:0">${C.sec&&mine.includes(C.sec)&&C.sec!==PZ_MINAH?`يُسجَّل في قسم <b>${esc(C.sec)}</b> كما ورد في عنوان التقرير.`:mine.length<2?`يُستورد ما يخص قسمك (${esc(mine[0])}) فقط.`:'الدروس والوعاظ إلى قسم الإرشاد الديني، والحلقات إلى قسم القرآن الكريم وعلومه.'}</p>`;
       $('#pzImpGo').disabled=false;
     }catch(e){ $('#pzImpInfo').innerHTML=''; E.textContent='تعذّرت القراءة: '+(e.message||e); $('#pzImpGo').disabled=true }
   };
@@ -7100,7 +7118,7 @@ function openPzImport(){
       const z={id:uid('z'),sec,type,month:m,year:y,...r};
       const k=impKey('prisons',z); if(have.has(k)){dup++;return} have.add(k); arr.push(z); added++ };
     /* القسم المستهدف: قسم المستخدم إن كان نسائياً، وإلا قسم الرجال (أو القسم المختار في الصفحة) */
-    const pick=zSecV();
+    const pick=(pzImp.sec&&mine.includes(pzImp.sec)&&pzImp.sec!==PZ_MINAH)?pzImp.sec:zSecV();
     const dSec=(pick&&!pzIsQuran(pick)&&mine.includes(pick))?pick:(mine.includes('الإرشاد الديني')?'الإرشاد الديني':mine.find(x=>!pzIsQuran(x)));
     const qSec=(pick&&pzIsQuran(pick)&&mine.includes(pick))?pick:(mine.includes('القرآن الكريم وعلومه')?'القرآن الكريم وعلومه':mine.find(x=>pzIsQuran(x)));
     if(dSec){pzImp.lesson.forEach(r=>put('lesson',dSec,r)); pzImp.preacher.forEach(r=>put('preacher',dSec,r))}
@@ -8488,11 +8506,12 @@ async function readDocxTables(buf){
   const doc=xdoc(xml);
   /* العناوين التي تسبق الجداول (مثل «فعاليات مدارس البنات» / «فعاليات مدارس البنين») تحدّد ميدان جدولها */
   const body=doc.documentElement.firstElementChild||doc.documentElement;
-  let curDom='', anyDom=false, period=null; const doms=[];
+  let curDom='', anyDom=false, period=null; const doms=[], heads=[];
   const tbls=[];
   [...body.children].forEach(el=>{
     if(el.localName==='p'){
       const tx=xtag(el,'t').map(t=>t.textContent).join('').replace(/\s+/g,' ').trim();
+      if(tx&&tx.length<=200&&heads.length<30)heads.push(tx);   /* عناوين المستند (للشهر والقسم) */
       if(tx&&tx.length<=80){ if(/بنات|طالبات|الطالبات/.test(tx)){curDom='بنات';anyDom=true} else if(/بنين|طلاب|الطلاب/.test(tx)){curDom='بنين';anyDom=true} }
       /* فترة التقرير في العناوين: «من تاريخ 4/10/2026 إلى 8/10/2026» */
       if(!period&&tx&&/من\s*تاريخ|الفترة|من\s+\d/.test(tx)){try{const P=evPeriodsIn(tx); if(P.length&&P[0].from!==P[0].to)period=P[0]; else if(P.length>=2)period={from:P[0].from,to:P[P.length-1].to}}catch(e){}}
@@ -8511,7 +8530,7 @@ async function readDocxTables(buf){
     return rows;
   }).filter(t=>t.length>1);
   if(!tables.length)throw new Error('لا توجد جداول في ملف الوورد — الاستيراد يقرأ الجداول فقط');
-  tables.period=period;
+  tables.period=period; tables.heads=heads;
   return tables;
 }
 async function readDocx(buf,kind){
