@@ -375,3 +375,31 @@ html[data-theme="heritage"] .card>h2 .ic{color:#B8913A!important}
 html[data-theme="heritage"] .kpi .ki{border-radius:50%!important}
 html[data-theme="heritage"] .chip{border-radius:4px!important}
 }
+
+/* ══════════ v24 — بلا شريط عنوان الصفحة، وصفحة المهام أكثر اختصاراً ══════════ */
+@media screen{
+/* حذف شريط عنوان الصفحة من كل الصفحات (يبقى مسار التنقل أعلى الصفحة) */
+html[data-theme] .view>.pageHead[id^="head_"]{display:none!important}
+html[data-theme] .view>.crumb{margin-bottom:8px}
+/* المهام: بلا أيقونات في بطاقات الأرقام وأزرار السجل */
+html[data-theme] #vTasks .tkStat .ico{display:none!important}
+html[data-theme] #vTasks .tkStat{padding:10px 14px!important;gap:0!important}
+html[data-theme] #vTasks .tkStat .n{font-size:22px!important}
+html[data-theme] #vTasks .tkTools .btn:not(.tkIco) .ic{display:none!important}
+/* المهام: شريط مضغوط — السجل والأيقونات أولاً ثم البحث والفلاتر */
+html[data-theme] #vTasks .tkBar{padding:8px 12px!important;margin-bottom:10px!important}
+html[data-theme] #vTasks .tkRow{gap:6px!important;align-items:center!important}
+html[data-theme] #vTasks .tkBar>.tkTools{margin:0 0 6px!important;padding:0 0 6px!important;border-top:0!important;border-bottom:1px dashed var(--ds-line)!important}
+html[data-theme] #vTasks .tkBar>.tkRow:not(.tkTools) .f>label:not(.sr){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+html[data-theme] #vTasks .tkBar>.tkRow:not(.tkTools) .f{margin:0!important}
+html[data-theme] #vTasks .tkSearch{flex:0 1 220px!important;max-width:220px;min-width:150px}
+html[data-theme] #vTasks .tkSearch .ic{bottom:50%!important;transform:translateY(50%)}
+html[data-theme] #vTasks .tkRow select,html[data-theme] #vTasks .tkRow input{min-height:32px!important;height:32px;font-size:12.5px}
+html[data-theme] #vTasks .tkRow .btn{height:32px!important;min-height:32px!important}
+html[data-theme] #vTasks .tkTools .btn.tkIco{width:30px!important;height:30px!important;min-height:30px!important;padding:0!important}
+html[data-theme] #vTasks .tkTools .tkSeg{padding:2px!important}
+html[data-theme] #vTasks .tkTools .tkSeg .btn.tkIco{width:28px!important;height:26px!important;min-height:26px!important}
+html[data-theme] #vTasks .tkBar .tkAdd{margin-inline-start:auto}
+html[data-theme] #vTasks .tkStats{gap:8px!important;margin-bottom:10px!important}
+html[data-theme] #vTasks .tTabs{margin-bottom:8px!important}
+}

@@ -1952,7 +1952,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <button class="tab" data-view="dir"><span class="tabIc"><svg class="ic"><use href="#i-phone"/></svg></span>الدليل والمراسلات</button>
     </div>
   </div>
-  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.11.30 — v23</div></div>
+  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.12.01 — v24</div></div>
 </nav>
 
 <div class="vtabs" id="vtabs" hidden><div class="vtList" id="vtList" role="tablist" aria-label="الصفحات المفتوحة"></div>
@@ -12422,6 +12422,17 @@ const vtMenuHide=()=>{const M=$('#vtMenu'); if(M)M.hidden=true};
     h.addEventListener('click',tog);
     h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}});
   });
+})();
+
+/* ══════════ صفحة المهام: شريط السجل والأيقونات في الأعلى (نقل عناصر الشاشة فقط، نفس الأزرار ونفس وظائفها) ══════════ */
+(()=>{
+  const v=$('#vTasks'), bar=v&&v.querySelector('.tkBar'), st=$('#t_stats'), tools=bar&&bar.querySelector('.tkTools');
+  if(!v||!bar||!st||!tools)return;
+  v.insertBefore(bar,st);                         /* الشريط فوق بطاقات الأرقام */
+  bar.insertBefore(tools,bar.firstElementChild);  /* صف السجل أولاً */
+  const sp=[...tools.children].find(x=>x.tagName==='SPAN'&&x.style.flex==='1 1 0%'||x.getAttribute('style')==='flex:1');
+  const ico=[bar.querySelector('.tkIco[data-ttab="cal"]'),$('#t_report'),bar.querySelector('.tkSeg')].filter(Boolean);
+  ico.forEach(el=>tools.insertBefore(el,sp||null));  /* أيقونات الرزنامة والطباعة وطريقة العرض بجانب السجل */
 })();
 
 /* ══════════ الأزرار أيقونات: الاسم يظهر عند تمرير الفأرة ══════════ */
