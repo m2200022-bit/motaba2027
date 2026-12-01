@@ -1952,7 +1952,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <button class="tab" data-view="dir"><span class="tabIc"><svg class="ic"><use href="#i-phone"/></svg></span>الدليل والمراسلات</button>
     </div>
   </div>
-  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.12.01 — v28</div></div>
+  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.12.01 — v29</div></div>
 </nav>
 
 <div class="vtabs" id="vtabs" hidden><div class="vtList" id="vtList" role="tablist" aria-label="الصفحات المفتوحة"></div>
@@ -6724,8 +6724,10 @@ const PZ_TYPES={
        ['ben','المستفيدين','number'],['workdays','أيام العمل','number'],
        ['circles','إجمالي الحلقات','number'],['execdays','أيام التنفيذ','text']]]]
 };
+/* النشاط النسائي لشؤون الدعوة: اسم الواعظة والمستفيدون أعمدة في جدول الخواطر نفسه */
 PZ_TYPES[PZ_W_DAWAH]=[
-  ['lesson','خواطر ودروس المؤسسات العقابية والإصلاحية (النساء)',PZ_TYPES['الإرشاد الديني'][0][2]],
+  ['lesson','خواطر ودروس المؤسسات العقابية والإصلاحية (النساء)',[...PZ_TYPES['الإرشاد الديني'][0][2].slice(0,4),
+    ['preacher','اسم الواعظة','text'],['ben','المستفيدين','number'],PZ_TYPES['الإرشاد الديني'][0][2][4]]],
   ['preacher','أسماء الداعيات المنفذات للبرنامج',[['name','اسم الواعظة','text'],['ward','رقم العنبر','text']]]];
 /* النشاط النسائي لشؤون القرآن: أعمدة الحلقات نفسها + «تاريخ الزيارة» (عدة تواريخ في عمود واحد) */
 const PZ_VIS=['visits','تاريخ الزيارة','dates'];
@@ -6773,12 +6775,13 @@ function pzGrand(){
     const M=recs.filter(r=>has((r[key]||{})[f])); if(!M.length)return {v:autoV,man:false,a:autoV};
     return {v:M.reduce((x,r)=>x+(+r[key][f]||0),0),man:true,a:autoV}};
   const dawah=(key,sec,name,base)=>{const L=pzRows('lesson',sec), P=pzRows('preacher',sec); const gr=g[key]||{};
-    const au=pick(key,'preachers',new Set(P.map(x=>(x.name||'').trim()).filter(Boolean)).size);
+    const au=pick(key,'preachers',new Set([...P.map(x=>x.name),...L.map(x=>x.preacher)].map(x=>String(x||'').trim()).filter(Boolean)).size);
+    const lb=L.reduce((a,x)=>a+(+impNum(x.ben||'')||0),0);
     const nn=pick(key,'lessons',base&&!recs?base:L.length);
     if(base&&recs&&!nn.man)nn.v=nn.a=base*Math.max(1,recs.length||0);
     const bb=pick(key,'ben','');
     return {key,sec,name,auto:au.v,autoA:au.a,autoMan:au.man,n:nn.v,nA:nn.a,nMan:nn.man,base,
-      jeha:gr.jeha??PZ_JEHA,fia:gr.fia??PZ_FIA,ben:bb.man?bb.v:'',benA:'',benMan:bb.man,dawah:true,act:L.length+P.length}};
+      jeha:gr.jeha??PZ_JEHA,fia:gr.fia??PZ_FIA,ben:bb.man?bb.v:(lb||''),benA:lb||'',benMan:bb.man,dawah:true,act:L.length+P.length}};
   const quran=(key,sec,name)=>{const Q=pzRows('quran',sec); const gr=g[key]||{};
     const au=pick(key,'preachers',Q.reduce((a,x)=>a+(+x.teachers||0),0));
     const nn=pick(key,'circles',Q.reduce((a,x)=>a+(+x.circles||0),0));
@@ -6878,7 +6881,7 @@ function pzStatPairs(sec){
   const D=pzRows('preacher',sec||'الإرشاد الديني');
   const ben=pzGrandRows(sec?[sec]:PZ_SECS).reduce((a,r)=>a+(+r.ben||0),0);
   return [[L.length,'خاطرة ودرس'],[new Set(L.map(x=>x.date).filter(Boolean)).size,'يوم تنفيذ'],
-          [new Set(D.map(x=>(x.name||'').trim()).filter(Boolean)).size,'واعظ منفِّذ'],
+          [new Set([...D.map(x=>x.name),...L.map(x=>x.preacher)].map(x=>String(x||'').trim()).filter(Boolean)).size,'واعظ منفِّذ'],
           [ben.toLocaleString('en'),'مستفيد']];
 }
 function zStats(){
@@ -6911,6 +6914,8 @@ function zTables(){
       /* حلقات القرآن: جدول واحد للرجال والنساء، والنشاط النسائي صف فيه بعمود الفئة */
       const isQ=type==='quran';
       if(isQ&&sc===PZ_W_QURAN&&secs.includes(PZ_M_QURAN))return;
+      /* النشاط النسائي لشؤون الدعوة: أسماء الداعيات في عمود «اسم الواعظة» بجدول الخواطر؛ الجدول المنفصل يظهر فقط إن كانت فيه سجلات سابقة */
+      if(type==='preacher'&&sc===PZ_W_DAWAH&&!pzRows(type,sc).length)return;
       const qSecs=isQ?(sc===PZ_M_QURAN?PZ_QSECS.filter(s=>secs.includes(s)):[sc]):[sc];
       const rows=qSecs.flatMap(s=>pzRows(type,s)); n+=rows.length; zView.push([sc,type,cols0,rows]);
       let cols=isQ?[cols0[0],['_g','الفئة','text'],...cols0.slice(1)]:cols0;
@@ -7024,9 +7029,9 @@ function pzClassify(tables){
         /* الإسقاط: الداعية ← أسماء الدعاة، والفئة والمستفيدون ← الملاحظات، ومجموع المستفيدين ← الإجمالي العام */
         const pr=g('preacher'), fi=g('fia'), bn=impNum(g('ben'));
         if(pr)pr.split(/[،,\/]/).map(x=>impTxt(x)).filter(x=>x&&!/^\d+$/.test(x)).forEach(nm=>{
-          const k='P|'+impNorm(nm)+'|'; if(!seen.has(k)){seen.add(k); out.preacher.push({name:nm,ward:''})}});
+          const k='P|'+impNorm(nm)+'|'; if(!seen.has(k)){seen.add(k); out.preacher.push({name:nm,ward:'',_fromLesson:1})}});
         if(bn){lBen+=+bn||0; lBenAny=true}
-        if(!r.notes&&(fi||bn||pr))r.notes=[pr?'الداعية: '+pr:'',fi?'الفئة: '+fi:'',bn?'المستفيدون: '+bn:''].filter(Boolean).join(' · ');
+        if(pr||fi||bn)Object.assign(r,{_pr:pr,_fi:fi,_bn:bn});
         if(!r.day&&r.date){const d=new Date(r.date+'T00:00:00'); r.day=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][d.getDay()]}
         const k='L|'+impNorm(r.title)+'|'+r.date; if(seen.has(k))return; seen.add(k); out.lesson.push(r);
       }else if(kind==='preacher'){
@@ -7064,6 +7069,16 @@ function openPzImpChoice(){
   $('#ov').classList.add('on');
 }
 let pzImp=null;
+/* سجل الدرس بحسب القسم: النشاط النسائي لشؤون الدعوة ← عمودا «اسم الواعظة» و«المستفيدين» والنوع «محاضرة» إن لم يرد؛
+   غيره ← الداعية والفئة والمستفيدون في الملاحظات */
+function pzLessonRec(sec,r){
+  const {_pr,_fi,_bn,...b}=r;
+  if(sec===PZ_W_DAWAH)return {...b,kind:b.kind||'محاضرة',preacher:_pr||'',ben:_bn||'',notes:b.notes||''};
+  if(!b.notes&&(_pr||_fi||_bn))b.notes=[_pr?'الداعية: '+_pr:'',_fi?'الفئة: '+_fi:'',_bn?'المستفيدون: '+_bn:''].filter(Boolean).join(' · ');
+  return b;
+}
+/* أسماء الدعاة من الملف: للنشاط النسائي لشؤون الدعوة لا يُضاف جدول منفصل (الأسماء في عمود اسم الواعظة) */
+const pzImpPreachers=(sec,C)=>sec===PZ_W_DAWAH?C.preacher.filter(x=>!x._fromLesson):C.preacher.map(({_fromLesson,...x})=>x);
 /* أقسام الوجهة للاستيراد: قسم الدروس/الدعاة، وقسم الحلقات */
 function pzImpTargets(C,mine){
   const pick=(C.sec&&mine.includes(C.sec)&&C.sec!==PZ_MINAH)?C.sec:zSecV();
@@ -7080,7 +7095,7 @@ function pzImpPreview(C,mine,m,y){
     return `<section class="card" style="margin-top:var(--s3)"><h2>${esc(pzLabel(sec,type))} <span class="note">${esc(sec)} — ${esc(per)}</span></h2>
       <div class="tw"><table class="gridT"><thead><tr><th style="width:44px">م</th>${F.map(f=>`<th>${esc(f[1])}</th>`).join('')}</tr></thead>
       <tbody>${rows.map((r,i)=>`<tr><td class="tnum">${i+1}</td>${F.map(f=>`<td>${cell(f,r[f[0]])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`};
-  let h=tbl(dSec,'lesson',C.lesson)+tbl(dSec,'preacher',C.preacher)+tbl(qSec,'quran',C.quran)+tbl(PZ_MINAH,'scholar',C.scholar);
+  let h=tbl(dSec,'lesson',C.lesson.map(r=>pzLessonRec(dSec,r)))+tbl(dSec,'preacher',pzImpPreachers(dSec,C))+tbl(qSec,'quran',C.quran)+tbl(PZ_MINAH,'scholar',C.scholar);
   if(C.grand&&dSec)h+=`<section class="card" style="margin-top:var(--s3)"><h2>الإجمالي العام <span class="note">${esc(dSec)} — ${esc(per)}</span></h2>
     <div class="tw"><table class="gridT"><thead><tr><th>اسم البرنامج / الجهة</th><th>الفئة</th><th>عدد الدروس</th><th>الجهة المتعاونة</th><th>الفئة المستفيدة</th><th>عدد المستفيدين</th></tr></thead>
     <tbody><tr><td>${esc(dSec)}</td><td>${esc(pzGender(dSec))}</td><td class="tnum">${esc(C.grand.lessons||String(C.lesson.length)||'—')}</td>
@@ -7119,7 +7134,7 @@ function openPzImport(){
       $('#pzImpInfo').innerHTML=`<div class="okBox" style="margin-top:var(--s3);font-weight:400">قُرئ الملف
         <b dir="ltr">${esc(f.name)}</b>${C.month?` — ورد فيه شهر <b>${esc(MN[C.month])} ${esc(y)}</b>`:''}${C.sec?` — القسم: <b>${esc(C.sec)}</b>`:''}.
         ${C.grand&&C.grand.ben?`<br>عدد المستفيدين: <b>${esc(C.grand.ben)}</b> — يُنقل إلى «الإجمالي العام».`:''}</div>
-        <div class="annStats" style="margin-top:var(--s3)">${cnt(C.lesson.length,'درس ومحاضرة')}${cnt(C.preacher.length,'واعظ')}${
+        <div class="annStats" style="margin-top:var(--s3)">${cnt(C.lesson.length,'درس ومحاضرة')}${cnt(C.preacher.length,C.sec===PZ_W_DAWAH?'واعظة (في عمود اسم الواعظة)':'واعظ')}${
           cnt(C.quran.length,'برنامج قرآني')}${cnt(C.scholar.length,'برنامج منح دراسية')}${cnt(C.grand?'✓':'—','الإجمالي العام')}</div>
         <div class="g2" style="margin-top:var(--s3)">
           <div class="fg"><label>يُسجَّل في شهر</label><select id="pzImpM">${MN.slice(1).map((x,i)=>
@@ -7149,7 +7164,7 @@ function openPzImport(){
       const k=impKey('prisons',z); if(have.has(k)){dup++;return} have.add(k); arr.push(z); added++ };
     /* القسم المستهدف: قسم المستخدم إن كان نسائياً، وإلا قسم الرجال (أو القسم المختار في الصفحة) */
     const {dSec,qSec}=pzImpTargets(pzImp,mine);
-    if(dSec){pzImp.lesson.forEach(r=>put('lesson',dSec,r)); pzImp.preacher.forEach(r=>put('preacher',dSec,r))}
+    if(dSec){pzImp.lesson.forEach(r=>put('lesson',dSec,pzLessonRec(dSec,r))); pzImpPreachers(dSec,pzImp).forEach(r=>put('preacher',dSec,r))}
     /* طلاب المنح الدراسية: تخص قسم الإرشاد الديني */
     if(mine.includes(PZ_MINAH))pzImp.scholar.forEach(r=>put('scholar',PZ_MINAH,r));
     if(qSec)pzImp.quran.forEach(r=>put('quran',qSec,r));
@@ -7984,12 +7999,12 @@ function pzPrintBody(){
           <td class="d">${cell(r.start)}</td><td>${cell(r.title)}</td><td>${cell(r.notes)}</td></tr>`).join('')
         +`<tr class="ptot"><td colspan="7" class="tl">إجمالي طلاب المنح الدراسية · ${SC.length===1?'برنامج واحد':SC.length===2?'برنامجان':SC.length+' برامج'}<span class="tpl">${SC.reduce((a,x)=>a+(+x.students||0),0)} طالباً</span></td></tr>`);
     }else if(!pzIsQuran(sc)){
-      const L=pzRows('lesson',sc), P=pzRows('preacher',sc);
+      const L=pzRows('lesson',sc), P=pzRows('preacher',sc), W=sc===PZ_W_DAWAH, wBen=L.reduce((a,x)=>a+(+impNum(x.ben||'')||0),0);
       if(L.length)sb+=tbl('خواطر ودروس المؤسسات العقابية والإصلاحية',
-        ['م',['اليوم','d'],'التاريخ',['النوع','d'],['العنوان','w'],['ملاحظات','nt']],
+        ['م',['اليوم','d'],'التاريخ',['النوع','d'],['العنوان','w'],...(W?[['اسم الواعظة','w'],'المستفيدين']:[]),['ملاحظات','nt']],
         L.map((r,i)=>`<tr><td class="n"><span class="rn">${i+1}</span></td><td class="d">${cell(r.day)}</td><td class="n">${d(r.date)||'—'}</td>
-          <td class="d">${r.kind?`<span class="kch">${esc(r.kind)}</span>`:'—'}</td><td class="tw">${cell(r.title)}</td><td class="nt">${r.notes?(String(r.notes).length<=24?`<span class="npl">${esc(r.notes)}</span>`:esc(r.notes)):'—'}</td></tr>`).join('')
-        +`<tr class="ptot"><td colspan="6" class="tl">إجمالي الخواطر والدروس<span class="tpl">${L.length}</span></td></tr>`,
+          <td class="d">${r.kind?`<span class="kch">${esc(r.kind)}</span>`:'—'}</td><td class="tw">${cell(r.title)}</td>${W?`<td>${cell(r.preacher)}</td><td class="n">${cell(r.ben)}</td>`:''}<td class="nt">${r.notes?(String(r.notes).length<=24?`<span class="npl">${esc(r.notes)}</span>`:esc(r.notes)):'—'}</td></tr>`).join('')
+        +`<tr class="ptot"><td colspan="${W?8:6}" class="tl">إجمالي الخواطر والدروس<span class="tpl">${L.length}</span>${W&&wBen?` · المستفيدون<span class="tpl">${wBen}</span>`:''}</td></tr>`,
         {keep:true,dense:L.length>12});
       if(P.length){
         /* جدول الوعاظ بعمودين متجاورين كما في النموذج المعتمد */
@@ -8170,6 +8185,8 @@ function offXlsx(page){
     if(!zGrandOnly())secs.forEach(sc=>(PZ_TYPES[sc]||[]).forEach(([type,label,cols0])=>{
       const isQ=type==='quran';
       if(isQ&&sc===PZ_W_QURAN&&secs.includes(PZ_M_QURAN))return;
+      /* النشاط النسائي لشؤون الدعوة: أسماء الداعيات في عمود «اسم الواعظة» بجدول الخواطر؛ الجدول المنفصل يظهر فقط إن كانت فيه سجلات سابقة */
+      if(type==='preacher'&&sc===PZ_W_DAWAH&&!pzRows(type,sc).length)return;
       const qSecs=isQ&&sc===PZ_M_QURAN?PZ_QSECS.filter(s=>secs.includes(s)):[sc];
       const rows=qSecs.flatMap(s=>pzRows(type,s)); if(!rows.length)return; n+=rows.length;
       const cols=isQ?[cols0[0],['_g','الفئة','text'],...cols0.slice(1)]:cols0;
@@ -12587,7 +12604,7 @@ function igPrisons(R){
   const gM=GR.filter(r=>pzGender(r.sec)==='رجال'), gW=GR.filter(r=>pzGender(r.sec)==='نساء');
   const sumB=A=>A.reduce((a,r)=>a+(+r.ben||0),0), sumN=A=>A.reduce((a,r)=>a+(+r.n||0),0);
   const days=new Set(L.map(x=>x.date).filter(Boolean)).size;
-  const preachers=new Set(P.map(x=>(x.name||'').trim()).filter(Boolean)).size;
+  const preachers=new Set([...P.map(x=>x.name),...L.map(x=>x.preacher)].map(x=>String(x||'').trim()).filter(Boolean)).size;
   const wards=new Set(P.map(x=>String(x.ward||'').trim()).filter(Boolean)).size;
   const circles=Q.reduce((a,x)=>a+(+x.circles||0),0), teachers=Q.reduce((a,x)=>a+(+x.teachers||0),0), qBen=Q.reduce((a,x)=>a+(+x.ben||0),0);
   /* الأشهر: بيانات كل شهر على حدة */
