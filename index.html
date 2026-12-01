@@ -1952,7 +1952,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <button class="tab" data-view="dir"><span class="tabIc"><svg class="ic"><use href="#i-phone"/></svg></span>الدليل والمراسلات</button>
     </div>
   </div>
-  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.12.01 — v30</div></div>
+  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.12.01 — v31</div></div>
 </nav>
 
 <div class="vtabs" id="vtabs" hidden><div class="vtList" id="vtList" role="tablist" aria-label="الصفحات المفتوحة"></div>
@@ -6872,6 +6872,9 @@ function zSum(){
   const el=$('#z_sum'); if(!el)return;
   const secs=zSecV()?[zSecV()]:pzMySecs(); const GR=pzMySecs().length?pzGrandRows(secs):[];
   if(!GR.length){el.hidden=true; el.innerHTML=''; return}
+  el.hidden=false; el.innerHTML=zSumHTML(GR);
+}
+function zSumHTML(GR){
   const sum=(A,f)=>A.reduce((a,r)=>a+(+r[f]||0),0), fmt=n=>Number(n||0).toLocaleString('en');
   const ben=sum(GR,'ben'), men=sum(GR.filter(r=>pzGender(r.sec)==='رجال'),'ben'), women=sum(GR.filter(r=>pzGender(r.sec)==='نساء'),'ben');
   const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -6881,8 +6884,7 @@ function zSum(){
     ben:I('<circle cx="12" cy="8" r="3"/><path d="M6 20v-1a6 6 0 0 1 12 0v1"/><circle cx="5" cy="10" r="2"/><circle cx="19" cy="10" r="2"/><path d="M2 18a4 4 0 0 1 3-4M22 18a4 4 0 0 0-3-4"/>'),
     p:I('<circle cx="12" cy="8" r="3.5"/><path d="M5 21v-1a7 7 0 0 1 14 0v1z"/>')};
   const it=(k,n,l)=>`<div class="zsIt"><span class="zsIc">${ic[k]}</span><b class="tnum">${fmt(n)}</b><span>${esc(l)}</span></div>`;
-  el.hidden=false;
-  el.innerHTML=`<h2>الإجمالي العام لدورات ودروس وخواطر المؤسسات العقابية والإصلاحية <small>${esc(MN[ZM()])} ${esc(ZY())}</small></h2>
+  return `<h2>الإجمالي العام لدورات ودروس وخواطر المؤسسات العقابية والإصلاحية <small>${esc(MN[ZM()])} ${esc(ZY())}</small></h2>
     <div class="zsRow">${it('prog',GR.length,'إجمالي البرامج')}${it('teach',sum(GR,'auto'),'الوعاظ والمدرسون')}${it('book',sum(GR,'n'),'الدروس والخواطر والحلقات')}${it('ben',ben,'إجمالي المستفيدين')}</div>
     <div class="zsFoot"><span>${ic.p}رجال: <b class="tnum">${fmt(men)}</b></span><span>${ic.p}نساء: <b class="tnum">${fmt(women)}</b></span></div>`;
 }
@@ -8077,7 +8079,9 @@ function pzPrintBody(){
         <td class="n">${r.ben?(+r.ben).toLocaleString('en'):'—'}</td></tr>`).join('')
       +`<tr class="ptot"><td colspan="3">الإجمالي</td><td>${GR.reduce((a,r)=>a+(+r.auto||0),0)}</td>
         <td>${GR.reduce((a,r)=>a+(+r.n||0),0)}</td><td colspan="2">—</td>
-        <td>${GR.reduce((a,r)=>a+(+r.ben||0),0).toLocaleString('en')}</td></tr>`)}
+        <td>${GR.reduce((a,r)=>a+(+r.ben||0),0).toLocaleString('en')}</td></tr>`);
+    /* بطاقة الإجمالي العام كما في أسفل الصفحة */
+    out+=`<section class="zSum zSumP">${zSumHTML(GR)}</section>`}
   return any?out:'';
 }
 function offPrint(page,mode){

@@ -484,4 +484,21 @@ html[data-theme] #vTasks .tkIdx small{font-size:10.5px;color:var(--muted);font-w
 .zsFoot b{color:var(--primary);font-weight:800}
 }
 @media screen and (max-width:800px){.zsRow{grid-template-columns:repeat(2,1fr);row-gap:18px}.zsIt:nth-child(3){border-inline-start:0}}
-@media print{.zSum{display:none!important}}
+@media print{
+#vPrisons .zSum{display:none!important}
+.zSumP{display:block!important;background:#fff;border:1px solid #8A1538;border-radius:10px;overflow:hidden;margin:10px 0 0;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid;page-break-inside:avoid}
+.zSumP>h2,.pz .zSumP>h2{margin:0!important;padding:8px 14px!important;background:#F6E9EC!important;color:#8A1538!important;font-size:14px!important;font-weight:800!important;text-align:right!important;border:0!important}
+.zSumP>h2 small{font-size:10.5px;color:#6B5A5E;font-weight:600;margin-inline-start:6px}
+.zSumP .zsRow{display:grid;grid-template-columns:repeat(4,1fr);padding:12px 6px}
+.zSumP .zsIt{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.zSumP .zsIt+.zsIt{border-inline-start:1px solid #E7DADD}
+.zSumP .zsIc{width:52px;height:52px;border-radius:50%;background:#F6E9EC!important;color:#8A1538;display:grid;place-items:center}
+.zSumP .zsIc svg{width:26px;height:26px}
+.pz .zSumP .zsIt b,.zSumP .zsIt b{font-size:22px!important;font-weight:800;color:#8A1538;line-height:1.1}
+.pz .zSumP .zsIt>span:last-child,.zSumP .zsIt>span:last-child{font-size:11.5px!important;color:#2B1A1F}
+.zSumP .zsFoot{display:grid;grid-template-columns:1fr 1fr;background:#F6E9EC!important;padding:7px}
+.zSumP .zsFoot span{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;color:#2B1A1F}
+.zSumP .zsFoot span+span{border-inline-start:1px solid #E7DADD}
+.zSumP .zsFoot svg{width:18px;height:18px;color:#8A1538}
+.zSumP .zsFoot b{color:#8A1538;font-weight:800}
+}
