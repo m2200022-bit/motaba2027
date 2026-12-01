@@ -1952,7 +1952,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <button class="tab" data-view="dir"><span class="tabIc"><svg class="ic"><use href="#i-phone"/></svg></span>الدليل والمراسلات</button>
     </div>
   </div>
-  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.12.01 — v27</div></div>
+  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.12.01 — v28</div></div>
 </nav>
 
 <div class="vtabs" id="vtabs" hidden><div class="vtList" id="vtList" role="tablist" aria-label="الصفحات المفتوحة"></div>
@@ -7064,6 +7064,29 @@ function openPzImpChoice(){
   $('#ov').classList.add('on');
 }
 let pzImp=null;
+/* أقسام الوجهة للاستيراد: قسم الدروس/الدعاة، وقسم الحلقات */
+function pzImpTargets(C,mine){
+  const pick=(C.sec&&mine.includes(C.sec)&&C.sec!==PZ_MINAH)?C.sec:zSecV();
+  const dSec=(pick&&!pzIsQuran(pick)&&mine.includes(pick))?pick:(mine.includes('الإرشاد الديني')?'الإرشاد الديني':mine.find(x=>!pzIsQuran(x)));
+  const qSec=(pick&&pzIsQuran(pick)&&mine.includes(pick))?pick:(mine.includes('القرآن الكريم وعلومه')?'القرآن الكريم وعلومه':mine.find(x=>pzIsQuran(x)));
+  return {dSec,qSec};
+}
+/* معاينة الملف قبل الاستيراد: الجداول كما تُعرض في صفحة المؤسسات (قراءة فقط) */
+function pzImpPreview(C,mine,m,y){
+  const {dSec,qSec}=pzImpTargets(C,mine), per=`${MN[m]} ${y}`;
+  const cell=(f,v)=>f[2]==='dates'?esc(pzVisTxt(v)):f[2]==='date'?esc(v?dmy(v):''):esc(v==null||v===''?'—':String(v));
+  const tbl=(sec,type,rows)=>{ if(!sec||!rows.length||!mine.includes(sec))return '';
+    const F=pzDefs(sec,type); if(!F.length)return '';
+    return `<section class="card" style="margin-top:var(--s3)"><h2>${esc(pzLabel(sec,type))} <span class="note">${esc(sec)} — ${esc(per)}</span></h2>
+      <div class="tw"><table class="gridT"><thead><tr><th style="width:44px">م</th>${F.map(f=>`<th>${esc(f[1])}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map((r,i)=>`<tr><td class="tnum">${i+1}</td>${F.map(f=>`<td>${cell(f,r[f[0]])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`};
+  let h=tbl(dSec,'lesson',C.lesson)+tbl(dSec,'preacher',C.preacher)+tbl(qSec,'quran',C.quran)+tbl(PZ_MINAH,'scholar',C.scholar);
+  if(C.grand&&dSec)h+=`<section class="card" style="margin-top:var(--s3)"><h2>الإجمالي العام <span class="note">${esc(dSec)} — ${esc(per)}</span></h2>
+    <div class="tw"><table class="gridT"><thead><tr><th>اسم البرنامج / الجهة</th><th>الفئة</th><th>عدد الدروس</th><th>الجهة المتعاونة</th><th>الفئة المستفيدة</th><th>عدد المستفيدين</th></tr></thead>
+    <tbody><tr><td>${esc(dSec)}</td><td>${esc(pzGender(dSec))}</td><td class="tnum">${esc(C.grand.lessons||String(C.lesson.length)||'—')}</td>
+    <td>${esc(C.grand.jeha||PZ_JEHA)}</td><td>${esc(C.grand.fia||PZ_FIA)}</td><td class="tnum"><b>${esc(C.grand.ben||'—')}</b></td></tr></tbody></table></div></section>`;
+  return h||'<p class="hint">لا توجد بيانات تخص أقسامك في الملف.</p>';
+}
 function openPzImport(){
   const mine=pzMySecs(); if(!mine.length){toast('هذه الصفحة تخص قسمي الإرشاد والقرآن',true);return}
   pzImp=null;
@@ -7103,8 +7126,15 @@ function openPzImport(){
             `<option value="${i+1}"${i+1===m?' selected':''}>${esc(x)}</option>`).join('')}</select></div>
           <div class="fg"><label>السنة</label><input type="text" id="pzImpY" value="${esc(y)}"></div>
         </div>
+        <button type="button" class="btn" id="pzImpPrev" style="margin:0 0 var(--s2)">${icon('search')}عرض الملف كما في النظام</button>
+        <div id="pzImpPrevBox" hidden></div>
         <p class="hint" style="margin:0">${C.sec&&mine.includes(C.sec)&&C.sec!==PZ_MINAH?`يُسجَّل في قسم <b>${esc(C.sec)}</b> كما ورد في عنوان التقرير.`:mine.length<2?`يُستورد ما يخص قسمك (${esc(mine[0])}) فقط.`:'الدروس والوعاظ إلى قسم الإرشاد الديني، والحلقات إلى قسم القرآن الكريم وعلومه.'}</p>`;
       $('#pzImpGo').disabled=false;
+      const pv=()=>{const B=$('#pzImpPrevBox'); if(B&&!B.hidden)B.innerHTML=pzImpPreview(C,mine,+$('#pzImpM').value||m,impTxt($('#pzImpY').value)||y)};
+      $('#pzImpPrev').onclick=()=>{const B=$('#pzImpPrevBox'); B.hidden=!B.hidden;
+        $('#pzImpPrev').innerHTML=B.hidden?`${icon('search')}عرض الملف كما في النظام`:`${icon('close')}إخفاء العرض`; pv();
+        if(!B.hidden)B.scrollIntoView({behavior:'smooth',block:'start'})};
+      $('#pzImpM').onchange=pv; $('#pzImpY').oninput=pv;
     }catch(e){ $('#pzImpInfo').innerHTML=''; E.textContent='تعذّرت القراءة: '+(e.message||e); $('#pzImpGo').disabled=true }
   };
   $('#pzImpGo').onclick=()=>{
@@ -7118,9 +7148,7 @@ function openPzImport(){
       const z={id:uid('z'),sec,type,month:m,year:y,...r};
       const k=impKey('prisons',z); if(have.has(k)){dup++;return} have.add(k); arr.push(z); added++ };
     /* القسم المستهدف: قسم المستخدم إن كان نسائياً، وإلا قسم الرجال (أو القسم المختار في الصفحة) */
-    const pick=(pzImp.sec&&mine.includes(pzImp.sec)&&pzImp.sec!==PZ_MINAH)?pzImp.sec:zSecV();
-    const dSec=(pick&&!pzIsQuran(pick)&&mine.includes(pick))?pick:(mine.includes('الإرشاد الديني')?'الإرشاد الديني':mine.find(x=>!pzIsQuran(x)));
-    const qSec=(pick&&pzIsQuran(pick)&&mine.includes(pick))?pick:(mine.includes('القرآن الكريم وعلومه')?'القرآن الكريم وعلومه':mine.find(x=>pzIsQuran(x)));
+    const {dSec,qSec}=pzImpTargets(pzImp,mine);
     if(dSec){pzImp.lesson.forEach(r=>put('lesson',dSec,r)); pzImp.preacher.forEach(r=>put('preacher',dSec,r))}
     /* طلاب المنح الدراسية: تخص قسم الإرشاد الديني */
     if(mine.includes(PZ_MINAH))pzImp.scholar.forEach(r=>put('scholar',PZ_MINAH,r));
