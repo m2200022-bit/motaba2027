@@ -450,3 +450,17 @@ html[data-theme] #vTasks .tkC .tkRemBox .btn{margin-top:0!important}
 @media screen and (max-width:1300px){html[data-theme] #t_cards.taskCards{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media screen and (max-width:900px){html[data-theme] #t_cards.taskCards{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media screen and (max-width:600px){html[data-theme] #t_cards.taskCards{grid-template-columns:1fr!important}}
+
+/* ══════════ v26 — تجميع بطاقات المهام ومؤشر من 100 ══════════ */
+@media screen{
+html[data-theme] #vTasks .tkGrpH{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-weight:800;font-size:13.5px;color:var(--primary-dark,#5E0E26);
+  padding:6px 2px 2px;border-bottom:2px solid var(--ds-line);margin-top:4px}
+html[data-theme] #vTasks .tkGrpH span{background:var(--soft);border-radius:20px;padding:0 9px;font-size:12px}
+html[data-theme] #vTasks .tkGrpH.g0{color:#A32D2D;border-color:#F1C9C9}
+html[data-theme] #vTasks .tkGrpH.g1{color:#8A6A00;border-color:#EBCB5B}
+html[data-theme] #vTasks .tkIdx{display:flex;align-items:center;gap:8px}
+html[data-theme] #vTasks .tkIdx .br{flex:1;height:7px;border-radius:7px;background:var(--soft,#F3E9EC);overflow:hidden}
+html[data-theme] #vTasks .tkIdx .br i{display:block;height:100%;border-radius:7px}
+html[data-theme] #vTasks .tkIdx b{font-size:13px;font-weight:800;color:var(--text);white-space:nowrap}
+html[data-theme] #vTasks .tkIdx small{font-size:10.5px;color:var(--muted);font-weight:600}
+}

@@ -1952,7 +1952,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <button class="tab" data-view="dir"><span class="tabIc"><svg class="ic"><use href="#i-phone"/></svg></span>الدليل والمراسلات</button>
     </div>
   </div>
-  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.12.01 — v25</div></div>
+  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.12.01 — v26</div></div>
 </nav>
 
 <div class="vtabs" id="vtabs" hidden><div class="vtList" id="vtList" role="tablist" aria-label="الصفحات المفتوحة"></div>
@@ -5455,6 +5455,8 @@ function progressRing(pct,done,total,size=58){
     </svg><small class="tnum">${done}/${total}</small></div>`;
 }
 let tPg={p:1,sig:''};
+const tkGrp=t=>t.done?3:tkAsstOnly(t)?1:taskStatus(t).k==='late'?0:2;
+const TK_GRP=['المتأخرة','بقي '+TK_ASST,'بقية المهام','المنجزة'];
 function tTable(){
   const q=$('#t_q').value.trim(), k=$('#t_fKind').value, s=$('#t_fSt').value,
         d=isManager()?$('#t_fDept').value:'', mode=$('#t_view').value;
@@ -5468,6 +5470,8 @@ function tTable(){
     if(q&&!`${t.no||''} ${t.title} ${t.det} ${t.entity} ${t.secs.join(' ')}`.includes(q))return false;
     return true;
   }).sort((a,b)=>{
+    /* التجميع: المتأخرة معاً، ثم «بقي مكتب المساعد» معاً، ثم بقية المهام بحسب الحالة */
+    const ga=tkGrp(a),gb=tkGrp(b); if(ga!==gb)return ga-gb;
     const ra=TK_RANK[taskStatus(a).k],rb=TK_RANK[taskStatus(b).k];
     if(ra!==rb)return ra-rb;
     return String(a.due||'9999').localeCompare(String(b.due||'9999'));
@@ -5491,8 +5495,10 @@ function tTable(){
     const ps=$('#t_pp'); if(ps)ps.onchange=()=>{store.set(KEY+'_tkpp',ps.value); tPg.p=1; tTable()};
   }
   if(cards){
+    const GN={}; tView.forEach(t=>{const g=tkGrp(t); GN[g]=(GN[g]||0)+1}); let gPrev=-1;
     $('#t_cards').innerHTML=PV.length?PV.map(t=>{
       const s2=taskStatus(t), can=offCanEdit('tasks',t);
+      const g=tkGrp(t), gHd=g!==gPrev&&Object.keys(GN).length>1?`<div class="tkGrpH g${g}">${esc(TK_GRP[g])} <span class="tnum">${GN[g]}</span></div>`:''; gPrev=g;
       const asst=tkAsstOnly(t), secs=repSecs('tasks',t), pend=tkPend(t), dn=secs.length-pend.length, pct=secs.length?Math.round(dn*100/secs.length):0;
       const pk=s2.k==='done'?'done':s2.k==='late'?'late':(s2.k==='near'||s2.k==='soon')?'soon':'prog';
       const pl={done:['مكتملة','check'],late:['متأخرة',null],soon:[s2.k==='near'?(s2.t):'قاربت الاستحقاق','alert'],prog:['قيد التنفيذ',null]}[pk];
@@ -5500,7 +5506,7 @@ function tTable(){
       const sync='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 0 0-14.9-3M4 13a8 8 0 0 0 14.9 3"/><path d="M5 3v5h5M19 21v-5h-5"/></svg>';
       const pIc=pk==='late'?clock:pk==='prog'?sync:icon(pl[1]);
       const team=t.secs.length?t.secs.join(' · '):(t.entity||'—');
-      return `<article class="tkC s-${s2.k}${asst?' tkAsst':''}">
+      return gHd+`<article class="tkC s-${s2.k}${asst?' tkAsst':''}">
         <div class="task-ring-row">${progressRing(pct,dn,secs.length)}<div class="task-ring-body">
         <div class="hd"><span><span class="no tnum">${esc(t.no||'')}</span><span class="kd">· ${esc(t.kind||'')}${t.prio&&t.prio!=='عادية'?' · '+esc(t.prio):''}</span></span>
           <span class="tkPill p-${pk}" title="${esc(s2.t)}">${pIc}${esc(pl[0])}</span></div>
@@ -5508,6 +5514,7 @@ function tTable(){
         ${t.fromCal||asst?`<div class="tkBadges">${t.fromCal?'<span class="calChip">من الرزنامة</span>':''}${asst?`<span class="tkAsstTag" title="ردّت الأقسام كلها ولم يبقَ إلا ${TK_ASST}">بقي ${TK_ASST}</span>`:''}</div>`:''}
         <div class="ds">${esc(t.det||t.entity||'')}</div></div></div>
         ${secs.length?`<div class="tkRepL"><span>الردود <b class="tnum">${dn} من ${secs.length}</b></span><span class="tkDue">${icon('cal')}<b class="tnum">${esc(t.due||'—')}</b></span></div>
+        <div class="tkIdx" title="مؤشر إنجاز ردود الأقسام: ${pct} من 100"><span class="br"><i style="width:${pct}%;background:${pct>=100?'#3B6D11':pct>=50?'var(--primary,#8A1538)':'#C9A227'}"></i></span><b class="tnum">${pct}<small>/100</small></b></div>
         ${t.done?'':pend.length?`<div class="tkFollow" title="${esc(pend.join(' · '))}">${icon('alert')}<span><b>يجب متابعة ${pend.length===secs.length?'كل الأقسام':pend.length===1?'قسم':pend.length+' أقسام'}:</b> ${esc(pend.join(' · '))}</span></div>`
           :`<div class="tkFollow ok">${icon('check')}<span>ردّت كل الأقسام</span></div>`}`:''}
         ${t.memoId||t.ref?`<div><span class="calChip" ${t.memoId?`data-gomemo="${esc(t.memoId)}" style="cursor:pointer"`:''} title="الرقم المرجعي الموحَّد">${icon('archive')}المرجع: ${esc(t.ref||'')}</span></div>`:''}
