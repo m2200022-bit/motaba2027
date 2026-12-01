@@ -464,3 +464,24 @@ html[data-theme] #vTasks .tkIdx .br i{display:block;height:100%;border-radius:7p
 html[data-theme] #vTasks .tkIdx b{font-size:13px;font-weight:800;color:var(--text);white-space:nowrap}
 html[data-theme] #vTasks .tkIdx small{font-size:10.5px;color:var(--muted);font-weight:600}
 }
+
+/* ══════════ v30 — بطاقة الإجمالي العام أسفل صفحة المؤسسات ══════════ */
+@media screen{
+.zSum{background:var(--surface);border:1px solid var(--primary);border-radius:14px;overflow:hidden;margin:var(--s3,14px) 0}
+.zSum>h2{margin:0;padding:14px 22px;background:var(--soft,#F6E9EC);color:var(--primary);font-size:17px;font-weight:800;border:0!important}
+.zSum>h2 small{font-size:12px;color:var(--muted);font-weight:600;margin-inline-start:8px}
+.zsRow{display:grid;grid-template-columns:repeat(4,1fr);padding:22px 10px}
+.zsIt{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:0 10px}
+.zsIt+.zsIt{border-inline-start:1px solid var(--ds-line,#E7E1E3)}
+.zsIc{width:84px;height:84px;border-radius:50%;background:var(--soft,#F6E9EC);color:var(--primary);display:grid;place-items:center;margin-bottom:4px}
+.zsIc svg{width:42px;height:42px}
+.zsIt b{font-size:34px;font-weight:800;color:var(--primary);line-height:1.1}
+.zsIt>span:last-child{font-size:14.5px;color:var(--text)}
+.zsFoot{display:grid;grid-template-columns:1fr 1fr;background:var(--soft,#F6E9EC);padding:12px}
+.zsFoot span{display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;color:var(--text)}
+.zsFoot span+span{border-inline-start:1px solid var(--ds-line,#E7E1E3)}
+.zsFoot svg{width:26px;height:26px;color:var(--primary)}
+.zsFoot b{color:var(--primary);font-weight:800}
+}
+@media screen and (max-width:800px){.zsRow{grid-template-columns:repeat(2,1fr);row-gap:18px}.zsIt:nth-child(3){border-inline-start:0}}
+@media print{.zSum{display:none!important}}

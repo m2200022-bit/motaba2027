@@ -1952,7 +1952,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <button class="tab" data-view="dir"><span class="tabIc"><svg class="ic"><use href="#i-phone"/></svg></span>الدليل والمراسلات</button>
     </div>
   </div>
-  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.12.01 — v29</div></div>
+  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.12.01 — v30</div></div>
 </nav>
 
 <div class="vtabs" id="vtabs" hidden><div class="vtList" id="vtList" role="tablist" aria-label="الصفحات المفتوحة"></div>
@@ -2359,6 +2359,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
     <span class="chip" id="z_cnt">—</span>
   </section>
   <div id="z_content"></div>
+  <section class="zSum" id="z_sum" hidden></section>
 </main>
 <datalist id="offUnits"></datalist>
 <datalist id="offTitles"></datalist>
@@ -6864,7 +6865,26 @@ function zRender(){
     offSelect(ys,yrs,'',ZY())}
   const sel=$('#z_fSec'), mine=pzMySecs();
   if(sel&&!isManager()&&mine.length===1){sel.value=mine[0];sel.disabled=true}
-  zStats(); zTables();
+  zStats(); zTables(); zSum();
+}
+/* بطاقة أسفل الصفحة: الإجمالي العام لدورات ودروس وخواطر المؤسسات (من جدول الإجمالي العام نفسه) */
+function zSum(){
+  const el=$('#z_sum'); if(!el)return;
+  const secs=zSecV()?[zSecV()]:pzMySecs(); const GR=pzMySecs().length?pzGrandRows(secs):[];
+  if(!GR.length){el.hidden=true; el.innerHTML=''; return}
+  const sum=(A,f)=>A.reduce((a,r)=>a+(+r[f]||0),0), fmt=n=>Number(n||0).toLocaleString('en');
+  const ben=sum(GR,'ben'), men=sum(GR.filter(r=>pzGender(r.sec)==='رجال'),'ben'), women=sum(GR.filter(r=>pzGender(r.sec)==='نساء'),'ben');
+  const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const ic={prog:I('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 9h.01M12 9h4M9 13h.01M12 13h4M9 17h.01M12 17h4"/>'),
+    teach:I('<circle cx="7" cy="6" r="2.2"/><path d="M5 21v-6l-1-1v-3a2 2 0 0 1 2-2h2l5-3M10 4h10v9h-8M8 21v-5"/>'),
+    book:I('<path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6v14"/>'),
+    ben:I('<circle cx="12" cy="8" r="3"/><path d="M6 20v-1a6 6 0 0 1 12 0v1"/><circle cx="5" cy="10" r="2"/><circle cx="19" cy="10" r="2"/><path d="M2 18a4 4 0 0 1 3-4M22 18a4 4 0 0 0-3-4"/>'),
+    p:I('<circle cx="12" cy="8" r="3.5"/><path d="M5 21v-1a7 7 0 0 1 14 0v1z"/>')};
+  const it=(k,n,l)=>`<div class="zsIt"><span class="zsIc">${ic[k]}</span><b class="tnum">${fmt(n)}</b><span>${esc(l)}</span></div>`;
+  el.hidden=false;
+  el.innerHTML=`<h2>الإجمالي العام لدورات ودروس وخواطر المؤسسات العقابية والإصلاحية <small>${esc(MN[ZM()])} ${esc(ZY())}</small></h2>
+    <div class="zsRow">${it('prog',GR.length,'إجمالي البرامج')}${it('teach',sum(GR,'auto'),'الوعاظ والمدرسون')}${it('book',sum(GR,'n'),'الدروس والخواطر والحلقات')}${it('ben',ben,'إجمالي المستفيدين')}</div>
+    <div class="zsFoot"><span>${ic.p}رجال: <b class="tnum">${fmt(men)}</b></span><span>${ic.p}نساء: <b class="tnum">${fmt(women)}</b></span></div>`;
 }
 function pzStatPairs(sec){
   if(sec===PZ_MINAH){const S=pzRows('scholar',sec);
