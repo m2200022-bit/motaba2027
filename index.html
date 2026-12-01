@@ -1952,7 +1952,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <button class="tab" data-view="dir"><span class="tabIc"><svg class="ic"><use href="#i-phone"/></svg></span>الدليل والمراسلات</button>
     </div>
   </div>
-  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.12.01 — v32</div></div>
+  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.12.01 — v33</div></div>
 </nav>
 
 <div class="vtabs" id="vtabs" hidden><div class="vtList" id="vtList" role="tablist" aria-label="الصفحات المفتوحة"></div>
@@ -6728,7 +6728,7 @@ const PZ_TYPES={
 /* النشاط النسائي لشؤون الدعوة: اسم الواعظة والمستفيدون أعمدة في جدول الخواطر نفسه */
 PZ_TYPES[PZ_W_DAWAH]=[
   ['lesson','خواطر ودروس المؤسسات العقابية والإصلاحية (النساء)',[...PZ_TYPES['الإرشاد الديني'][0][2].slice(0,4),
-    ['preacher','اسم الواعظة','text'],['ben','المستفيدين','number'],PZ_TYPES['الإرشاد الديني'][0][2][4]]],
+    ['preacher','الداعية','text'],['ben','المستفيدين','number'],PZ_TYPES['الإرشاد الديني'][0][2][4]]],
   ['preacher','أسماء الداعيات المنفذات للبرنامج',[['name','اسم الواعظة','text'],['ward','رقم العنبر','text']]]];
 /* النشاط النسائي لشؤون القرآن: أعمدة الحلقات نفسها + «تاريخ الزيارة» (عدة تواريخ في عمود واحد) */
 const PZ_VIS=['visits','تاريخ الزيارة','dates'];
@@ -7010,7 +7010,7 @@ const pzHeadKind=row=>{
 const PZ_COLS={
   lesson:{day:['اليوم'],date:['التاريخ'],kind:['النوع','نوع الدرس'],title:['العنوان','الموضوع','عنوان الفعالية','اسم الفعالية','الفعالية'],notes:['ملاحظات','الملاحظات'],
     /* أعمدة تقرير النشاط النسائي: تُسقَط على الدعاة والملاحظات والإجمالي العام */
-    preacher:['الداعية','اسم الداعية','الداعيات','الواعظة','المحاضر'],fia:['الفئة المستهدفة','الفئة المستفيدة'],ben:['عدد المستفيدين','المستفيدين']},
+    preacher:['الداعية','اسم الداعية','الداعيات','الواعظة','اسم الواعظة','المحاضر'],fia:['الفئة المستهدفة','الفئة المستفيدة'],ben:['عدد المستفيدين','المستفيدين','المستفيدون','عدد المستفيدات']},
   preacher:{name:['اسم الواعظ','اسم الداعية','الاسم'],ward:['رقم العنبر','العنبر']},
   scholar:{students:['عدد الطلاب','الطلاب'],cat:['الصنف'],name:['اسم البرنامج'],start:['تاريخ بداية البرنامج','بداية البرنامج'],
     title:['عنوان البرنامج'],notes:['ملاحظات','الملاحظات']},
@@ -7156,7 +7156,7 @@ function openPzImport(){
       $('#pzImpInfo').innerHTML=`<div class="okBox" style="margin-top:var(--s3);font-weight:400">قُرئ الملف
         <b dir="ltr">${esc(f.name)}</b>${C.month?` — ورد فيه شهر <b>${esc(MN[C.month])} ${esc(y)}</b>`:''}${C.sec?` — القسم: <b>${esc(C.sec)}</b>`:''}.
         ${C.grand&&C.grand.ben?`<br>عدد المستفيدين: <b>${esc(C.grand.ben)}</b> — يُنقل إلى «الإجمالي العام».`:''}</div>
-        <div class="annStats" style="margin-top:var(--s3)">${cnt(C.lesson.length,'درس ومحاضرة')}${cnt(C.preacher.length,C.sec===PZ_W_DAWAH?'واعظة (في عمود اسم الواعظة)':'واعظ')}${
+        <div class="annStats" style="margin-top:var(--s3)">${cnt(C.lesson.length,'درس ومحاضرة')}${cnt(C.preacher.length,C.sec===PZ_W_DAWAH?'داعية (في عمود الداعية)':'واعظ')}${
           cnt(C.quran.length,'برنامج قرآني')}${cnt(C.scholar.length,'برنامج منح دراسية')}${cnt(C.grand?'✓':'—','الإجمالي العام')}</div>
         <div class="g2" style="margin-top:var(--s3)">
           <div class="fg"><label>يُسجَّل في شهر</label><select id="pzImpM">${MN.slice(1).map((x,i)=>
@@ -8023,10 +8023,10 @@ function pzPrintBody(){
     }else if(!pzIsQuran(sc)){
       const L=pzRows('lesson',sc), P=pzRows('preacher',sc), W=sc===PZ_W_DAWAH, wBen=L.reduce((a,x)=>a+(+impNum(x.ben||'')||0),0);
       if(L.length)sb+=tbl('خواطر ودروس المؤسسات العقابية والإصلاحية',
-        ['م',['اليوم','d'],'التاريخ',['النوع','d'],['العنوان','w'],...(W?[['اسم الواعظة','w'],'المستفيدين']:[]),['ملاحظات','nt']],
+        ['م',['اليوم','d'],'التاريخ',['النوع','d'],['العنوان','w'],...(W?[['الداعية','w'],'المستفيدين']:[]),['ملاحظات','nt']],
         L.map((r,i)=>`<tr><td class="n"><span class="rn">${i+1}</span></td><td class="d">${cell(r.day)}</td><td class="n">${d(r.date)||'—'}</td>
           <td class="d">${r.kind?`<span class="kch">${esc(r.kind)}</span>`:'—'}</td><td class="tw">${cell(r.title)}</td>${W?`<td>${cell(r.preacher)}</td><td class="n">${cell(r.ben)}</td>`:''}<td class="nt">${r.notes?(String(r.notes).length<=24?`<span class="npl">${esc(r.notes)}</span>`:esc(r.notes)):'—'}</td></tr>`).join('')
-        +`<tr class="ptot"><td colspan="${W?8:6}" class="tl">إجمالي الخواطر والدروس<span class="tpl">${L.length}</span>${W&&wBen?` · المستفيدون<span class="tpl">${wBen}</span>`:''}</td></tr>`,
+        +`<tr class="ptot"><td colspan="${W?8:6}" class="tl">إجمالي الخواطر والدروس<span class="tpl">${L.length}</span>${W&&wBen?` · المستفيدين<span class="tpl">${wBen}</span>`:''}</td></tr>`,
         {keep:true,dense:L.length>12});
       if(P.length){
         /* جدول الوعاظ بعمودين متجاورين كما في النموذج المعتمد */
