@@ -753,7 +753,7 @@ html[data-theme="night"] #vTasks .tkStat .n{color:var(--text)!important}html[dat
 .selBar .selGrp{display:inline-flex;gap:4px;align-items:center}
 .selBar select{padding:6px 8px;border-radius:8px;border:1px solid var(--ring);font-size:12.5px}
 .btn-del{color:#c0392b!important;border-color:#f1c4bf!important;background:#fff5f4!important}
-.dash{color:#a7adb4}
+.dash{color:#5F6672}
 html.dark .kpi{background:#17201c}html.dark .pgTbl .gridT thead th{background:#1d2a24!important;color:#cfe3d7!important}
 html.dark .selBar{background:#17221d;border-color:#2c4136}html.dark .selBar .btn{background:#1a2420}
 @media(max-width:1000px){.kpiRow{grid-template-columns:repeat(2,1fr)}.tlRow .f{max-width:none}}
@@ -1034,7 +1034,7 @@ tr.dirtyRow{background:#fffdf3}
 .calChip{display:inline-block;font-size:10.5px;font-weight:700;color:#7d6320;background:#fbf3df;border:1px solid #ecd9a8;border-radius:999px;padding:0 7px;margin-inline-start:6px;vertical-align:middle}
 .rpath{display:inline-flex;align-items:center;gap:3px}
 .rpath .rbox{width:13px;height:13px;border:1.5px solid var(--line2,#b9b0a0);border-radius:3px;background:#fff;display:inline-block}
-.rpath .rbox.on{background:#2f8f5b;border-color:#2f8f5b}
+.rpath .rbox.on{background:#1F6E46;border-color:#1F6E46}
 .rpath .rbox.adm{border-radius:50%;border-color:#7d6320}
 .rpath .rbox.adm.on{background:#7d6320}
 .rpath small{margin-inline-start:4px;color:var(--ink2)}
@@ -1437,7 +1437,7 @@ body.hasVtabs .wrap{padding-top:calc(var(--hdrH) + 46px + 52px)}
 .igIns li::before{content:"";width:8px;height:8px;border-radius:50%;background:#0B7A55;margin-top:7px;flex:none}
 .igIns li.w{background:#FFF6F5;border-color:#F2D0CB}
 .igIns li.w::before{background:#C0392B}
-.igIns li.g::before{background:#2F8F5B}
+.igIns li.g::before{background:#1F6E46}
 .igMini{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
 .igMini div{background:#F1F6F3;border-radius:10px;padding:8px 10px}
 .igMini b{display:block;font-size:17px;color:#075E45;font-variant-numeric:tabular-nums}
@@ -1670,13 +1670,13 @@ tbody tr:hover{background:#FCF8F1}
 .fsSec.w12{grid-column:1/-1}
 .fsSec h3{margin:0 0 8px;font-size:14px;color:#075E45;display:flex;align-items:center;gap:7px}
 .fsSec h3 .c{margin-inline-start:auto;background:#0B7A55;color:#fff;border-radius:999px;padding:0 9px;font-size:12px;line-height:20px}
-.fsSec h3 .c.z{background:#2F8F5B}
+.fsSec h3 .c.z{background:#1F6E46}
 .fsT{width:100%;border-collapse:collapse;font-size:12.5px}
 .fsT th{background:#F1F6F3;color:#075E45;font-weight:700;padding:5px 6px;border-bottom:1px solid #DCE6E0;text-align:right}
 .fsT td{padding:5px 6px;border-bottom:1px solid #F1E9EC;vertical-align:top}
 .fsT tr[data-go]{cursor:pointer}.fsT tr[data-go]:hover td{background:#F5FAF7}
-.fsT .lt{color:#B42318;font-weight:700}.fsT .ok{color:#2F8F5B;font-weight:700}
-.fsEmpty{color:#2F8F5B;font-size:12.5px;padding:6px 0}
+.fsT .lt{color:#B42318;font-weight:700}.fsT .ok{color:#1F6E46;font-weight:700}
+.fsEmpty{color:#1F6E46;font-size:12.5px;padding:6px 0}
 @media(max-width:900px){.fsSec{grid-column:1/-1}}
 .bkBar{position:fixed;bottom:14px;left:14px;z-index:90;background:#fff;border:1px solid #CFE3D8;border-inline-start:4px solid #0B7A55;border-radius:12px;
   box-shadow:0 12px 30px rgba(7,94,69,.2);padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:13px;max-width:520px}
@@ -1721,10 +1721,24 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g-primar
 .qbtn.on,.vt.on{background:var(--grad);border-color:var(--g-dark);color:#fff;box-shadow:inset 0 -2px 0 var(--g-gold)}
 .topbar::after{background:linear-gradient(90deg,#0B7A55,#B89445,#0B7A55)}
 }
+/* ===== تحسينات الوصول والعرض — v47 ===== */
+:focus-visible{outline:2px solid var(--nav,#0B5E45)!important;outline-offset:2px!important;box-shadow:0 0 0 4px #fff!important}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline-offset:1px!important;box-shadow:none!important}
+@media(max-width:600px){
+  .topbar .who>div:first-child,.topbar .who .verChip{display:none}
+  .topbar .brand{display:none}
+  .topbar .gsWrap{min-width:0;margin:0 6px}
+  .topbar .gsBox{min-width:0;padding:0 10px}
+  .topbar .gsTools{font-size:0;gap:0;padding:0 9px}
+  .topbar .who{flex:none;gap:4px}
+  .topbar .who .netDot .nl{display:inline!important;position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  :is(#app,#login,body) :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]):not([type=range]),select,textarea){font-size:16px!important}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=38">
+<link rel="stylesheet" href="theme.css?v=39">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -1924,7 +1938,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v46</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v47</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -12835,8 +12849,8 @@ function igSchools(R){
   ${igC('w6','المستفيدون: بنين وبنات',igDonut([{l:'بنين',v:A.reduce((a,s)=>a+ben(s),0),c:IG_M},{l:'بنات',v:B.reduce((a,s)=>a+ben(s),0),c:IG_W}],'مستفيد'))}
   ${igC('w6','أكثر المدارس استضافةً للفعاليات',igBars(igCount(list,'school').map(x=>({...x,c:IG_M})),{top:10}),'أعلى 10')}
   ${igC('w6','أكثر المقدِّمين تنفيذاً',igBars(igCount(list,'by').filter(x=>x.l!=='غير محدَّد'),{top:10}),'أعلى 10')}
-  ${igC('w4','مستوى التفاعل',igDonut(['مرتفع','متوسط','ضعيف','غير محدَّد'].map((k,i)=>({l:k,v:list.filter(s=>imp(s.impact)===k).length,c:['#2F8F5B','#B08A3E','#A33A5B','#B7AEB3'][i]})),'فعالية'))}
-  ${igC('w4','حالة الاعتماد',igDonut(Object.entries(ST).map(([k,l],i)=>({l,v:list.filter(s=>(s.state||'draft')===k).length,c:['#B7AEB3','#B08A3E','#C0392B','#2F8F5B'][i]})),'فعالية'))}
+  ${igC('w4','مستوى التفاعل',igDonut(['مرتفع','متوسط','ضعيف','غير محدَّد'].map((k,i)=>({l:k,v:list.filter(s=>imp(s.impact)===k).length,c:['#1F6E46','#B08A3E','#A33A5B','#B7AEB3'][i]})),'فعالية'))}
+  ${igC('w4','حالة الاعتماد',igDonut(Object.entries(ST).map(([k,l],i)=>({l,v:list.filter(s=>(s.state||'draft')===k).length,c:['#B7AEB3','#B08A3E','#C0392B','#1F6E46'][i]})),'فعالية'))}
   ${igC('w4','أيام التنفيذ في الأسبوع',igCols(wd))}
   ${igC('w12','قراءة في الأرقام',`<ul class="igIns">${insW}${insW2}${ins.map(t=>`<li>${t}</li>`).join('')||'<li>لا توجد فعاليات في هذه الفترة.</li>'}</ul>`)}
   ${igFoot()}`;
@@ -13159,7 +13173,7 @@ function tkCommit(from,to){
 function tkCommitTable(C){
   return `<table class="cmT"><thead><tr><th>م</th><th>القسم</th><th>المهام المسندة</th><th>ردّ عليها</th><th>في الوقت</th><th>نسبة الالتزام</th><th>متوسط أيام الرد</th><th>متأخرة الآن</th><th>التذكيرات</th></tr></thead><tbody>${
     C.map((x,i)=>`<tr><td>${i+1}</td><td class="rt">${esc(x.d)}</td><td>${x.n}</td><td>${x.rep}</td><td>${x.onTime}</td>
-      <td><div class="cmBar"><i style="width:${x.pct}%;background:${x.pct>=80?'#2F8F5B':x.pct>=50?'#C98A12':'#B42318'}"></i></div><b>${x.pct}%</b></td>
+      <td><div class="cmBar"><i style="width:${x.pct}%;background:${x.pct>=80?'#1F6E46':x.pct>=50?'#C98A12':'#B42318'}"></i></div><b>${x.pct}%</b></td>
       <td>${x.avg===null?'—':x.avg.toFixed(1)+' يوم'}</td><td${x.late?' style="color:#B42318;font-weight:700"':''}>${x.late}</td><td>${x.rem}</td></tr>`).join('')}</tbody></table>`;
 }
 function tkCommitDlg(){
@@ -13408,7 +13422,7 @@ function ledTrashDlg(){
 function ledHistRows(H,withRec){
   return `<div class="remDept" style="margin:0"><table><thead><tr><th>التاريخ</th><th>بواسطة</th>${withRec?'<th>السجل</th>':''}<th>العملية</th><th>ما تغيّر</th></tr></thead><tbody>${
     H.map(h=>`<tr><td style="white-space:nowrap">${esc(dmy(String(h.t).slice(0,10)))} <small>${esc(String(h.t).slice(11,16))}</small></td><td>${esc(h.u||'')}</td>${withRec?`<td>${esc(h.rec||'')}<br><small>${esc(h.coll||'')}</small></td>`:''}
-      <td>${esc(h.a||'')}</td><td>${(h.f||[]).map(([l,b,a])=>`<div><b>${esc(l)}</b>: <span style="color:#B42318;text-decoration:line-through">${esc(b)}</span> ← <span style="color:#2F8F5B">${esc(a)}</span></div>`).join('')||'—'}</td></tr>`).join('')}</tbody></table></div>`;
+      <td>${esc(h.a||'')}</td><td>${(h.f||[]).map(([l,b,a])=>`<div><b>${esc(l)}</b>: <span style="color:#B42318;text-decoration:line-through">${esc(b)}</span> ← <span style="color:#1F6E46">${esc(a)}</span></div>`).join('')||'—'}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function ledShowHist(coll,o,title){
   const H=(o&&o._h)||[];
@@ -13686,8 +13700,8 @@ function dshCommit(){
   return {C:C.map(x=>({...x,prev:prev.has(x.d)?prev.get(x.d):null})),A,B};
 }
 const dshTrend=(a,b)=>b===null||b===undefined?'<small style="color:var(--muted)">جديد</small>'
-  :a>b?`<b style="color:#2F8F5B">▲ ${a-b}</b>`:a<b?`<b style="color:#B42318">▼ ${b-a}</b>`:'<small style="color:var(--muted)">ثابت</small>';
-const dshBar=(v,c)=>`<div class="dshBar"><i style="width:${Math.max(0,Math.min(100,v||0))}%;background:${c||(v>=80?'#2F8F5B':v>=50?'#C98A12':'#B42318')}"></i></div>`;
+  :a>b?`<b style="color:#1F6E46">▲ ${a-b}</b>`:a<b?`<b style="color:#B42318">▼ ${b-a}</b>`:'<small style="color:var(--muted)">ثابت</small>';
+const dshBar=(v,c)=>`<div class="dshBar"><i style="width:${Math.max(0,Math.min(100,v||0))}%;background:${c||(v>=80?'#1F6E46':v>=50?'#C98A12':'#B42318')}"></i></div>`;
 function dshRender(){
   const box=$('#dsh_body'); if(!box)return;
   if(!isManager()){box.innerHTML='<p class="hint">لوحة القيادة للمدير.</p>';return}
@@ -13712,7 +13726,7 @@ function dshRender(){
     <span class="note">متوسط الإنجاز السنوي، ووضع المشاريع، وتعبئة الربع مقارنة بالربع السابق</span></h2>
     <div class="in" style="overflow-x:auto"><table class="dshT"><thead><tr><th>م</th><th>القسم</th><th>المشاريع</th><th>مكتملة</th><th>قيد الإنجاز</th><th>متأخرة</th>
       <th style="min-width:150px">متوسط الإنجاز السنوي</th><th>تعبئة الربع ${QN[q]}</th>${q>1?`<th>الربع ${QN[q-1]}</th><th>التغيّر</th>`:''}</tr></thead><tbody>${
-      L.map((x,i)=>`<tr><td>${i+1}</td><td class="rt"><b>${esc(x.d)}</b></td><td>${x.n}</td><td style="color:#2F8F5B">${x.done}</td><td>${x.prog}</td>
+      L.map((x,i)=>`<tr><td>${i+1}</td><td class="rt"><b>${esc(x.d)}</b></td><td>${x.n}</td><td style="color:#1F6E46">${x.done}</td><td>${x.prog}</td>
         <td${x.late?' style="color:#B42318;font-weight:700"':''}>${x.late}</td>
         <td>${x.ach===null?'<small>لا مستهدف</small>':`${dshBar(x.ach)}<b>${x.ach}%</b>`}</td><td>${dshBar(x.fill,'var(--brand)')}<b>${x.fill}%</b></td>
         ${q>1?`<td>${x.fillP}%</td><td>${dshTrend(x.fill,x.fillP)}</td>`:''}</tr>`).join('')||'<tr><td colspan="10">لا مشاريع في الخطة التنفيذية</td></tr>'}</tbody></table></div></section>
@@ -13806,7 +13820,7 @@ function ntfDlg(){
   offDrawer('الإشعارات','ردود الأقسام على المهام — الأحدث أولاً',A.length?`<table class="dshT"><thead><tr><th></th><th>القسم</th><th>المهمة</th><th>الرد</th><th>التاريخ</th></tr></thead><tbody>${
     A.map(x=>`<tr${S.has(x.id)?'':' style="background:#FFF8E6"'}><td>${S.has(x.id)?'':'<b style="color:#B42318">●</b>'}</td><td>${esc(x.d)}</td>
       <td class="rt"><a href="#" data-ntfopen="${esc(x.t.id)}">${esc(x.t.no||'')} ${esc(x.t.title||'')}</a></td>
-      <td class="rt"><small>${x.r.done?'<b style="color:#2F8F5B">منجز</b> ':''}${esc(String(x.r.txt||'').slice(0,90))}</small></td><td>${esc(dmy(String(x.at).slice(0,10)))}</td></tr>`).join('')}</tbody></table>`
+      <td class="rt"><small>${x.r.done?'<b style="color:#1F6E46">منجز</b> ':''}${esc(String(x.r.txt||'').slice(0,90))}</small></td><td>${esc(dmy(String(x.at).slice(0,10)))}</td></tr>`).join('')}</tbody></table>`
     :'<p class="hint">لا توجد ردود بعد.</p>',`<button class="btn btn-p" id="ntfAll">${icon('check')}تعليم الكل كمقروء</button><button class="btn" id="dCancel">إغلاق</button>`);
   $('#dCancel').onclick=closeDrawer;
   $('#ntfAll').onclick=()=>{ntfMark(ntfAll().map(x=>x.id)); ntfPaint(0); closeDrawer(); toast('عُلّمت الإشعارات كمقروءة')};
