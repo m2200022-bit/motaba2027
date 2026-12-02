@@ -562,3 +562,11 @@ html[data-theme] .repCard.open{border-color:var(--accent,#B8913A)!important}
 html[data-theme] .repAsst .repCard{border-inline-start-color:var(--primary,#8A1538)!important}
 }
 @media screen and (max-width:640px){html[data-theme] .repCard .repTop{grid-template-columns:1fr auto;}}
+
+/* ══════════ v43 — رقم الإصدار بجوار اسم المستخدم + أيقونة الرد المكتوب ══════════ */
+@media screen{
+html[data-theme] .verChip{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;background:var(--soft,#F1E6D3);color:var(--primary-dark,#5E0E26);font-size:11.5px;font-weight:800;border:1px solid var(--ds-line,#EADFCB);white-space:nowrap}
+html[data-theme] .repFile{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--soft,#F1E6D3);color:var(--primary,#8A1538);margin-inline-start:6px}
+html[data-theme] .repFile .ic{width:14px;height:14px}
+}
+@media print{.verChip{display:none!important}}

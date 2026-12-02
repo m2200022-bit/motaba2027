@@ -1924,6 +1924,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v43</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -1952,7 +1953,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <button class="tab" data-view="dir"><span class="tabIc"><svg class="ic"><use href="#i-phone"/></svg></span>الدليل والمراسلات</button>
     </div>
   </div>
-  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.12.02 — v42</div></div>
+  <div class="navFoot"><span class="saveState" id="saveState">—</span></div>
 </nav>
 
 <div class="vtabs" id="vtabs" hidden><div class="vtList" id="vtList" role="tablist" aria-label="الصفحات المفتوحة"></div>
@@ -7494,7 +7495,7 @@ function repCard(k,o,d,open){
   return `<div class="repCard${r.done?' on':''}${open?' open':''}" data-rep="${esc(d)}">
     <div class="repTop">
       <label class="repChk"><input type="checkbox" data-rd="${esc(d)}" ${r.done?'checked':''} ${can?'':'disabled'}>
-        <b>${esc(d)}</b></label>
+        <b>${esc(d)}</b>${String(r.txt||'').trim()?`<span class="repFile" title="يوجد رد مكتوب — اضغط للاطلاع"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>`:''}</label>
       ${repBadge(r.done,r.txt)}
       <span class="repDate"><input type="date" data-rt="${esc(d)}" value="${esc(r.date||'')}" ${can?'':'disabled'} aria-label="تاريخ الرد"></span>
       <button type="button" class="repTg" aria-label="عرض الرد" title="عرض / إخفاء الرد"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button>
@@ -7520,9 +7521,9 @@ function openReplies(kind,id){
     `${isM?`<p class="hint" style="margin:0 0 var(--s3)">المذكرة محوَّلة إلى إدارة الدعوة والإرشاد الديني، والإدارة تنتظر ردود الأقسام أدناه؛ وبعد اكتمالها تُغلق المذكرة برد الإدارة إلى الجهة الطالبة.</p>`:''}
      <div class="sec"><h3>${icon('bars')}${isM?'ردود الأقسام المحوَّل إليها':'ردود الجهات'} <small style="font-weight:400;color:var(--muted);font-size:12px">— تسجيل الرد يعني اعتماده مباشرة</small></h3><div class="in repWrap">${
        summary+(()=>{const mine=mineDept(); let first=true; return req.map(d=>{const r=repOf(o,d);
-         const op=(mine&&d===mine)||!!String(r.txt||'').trim()||(isManager()&&first&&!(first=false)); return repCard(kind,o,d,op)}).join('')})()}</div></div>
+         const op=!r.done&&((mine&&d===mine)||!!String(r.txt||'').trim()||(isManager()&&first&&!(first=false))); return repCard(kind,o,d,op)}).join('')})()}</div></div>
      ${isM?'':`<div class="sec repAsst"><h3>${icon('check')}اعتماد ${TK_ASST} <small style="font-weight:400;color:var(--muted);font-size:12px">— لا يُحسب ضمن ردود الجهات، ومطلوب «منجز ومعتمد» للإنجاز والإغلاق</small></h3><div class="in">${
-       repCard(kind,o,TK_ASST,mineDept()===TK_ASST||!!String(repOf(o,TK_ASST).txt||'').trim())}</div></div>`}
+       repCard(kind,o,TK_ASST,!repOf(o,TK_ASST).done&&(mineDept()===TK_ASST||!!String(repOf(o,TK_ASST).txt||'').trim()))}</div></div>`}
      ${isM&&isManager()?(()=>{const a=o.adminReply||{}; const allDone=secs.length&&secs.every(d=>repOf(o,d).done);
        return `<div class="sec" id="adminClose"><h3>${icon('check')}رد إدارة الدعوة والإرشاد الديني إلى الجهة الطالبة — إغلاق المذكرة</h3><div class="in">
         ${allDone?'':`<p class="hint" style="margin:0 0 var(--s2)">لم تكتمل ردود الأقسام بعد (${secs.filter(d=>repOf(o,d).done).length} من ${secs.length}). يمكن الإغلاق مع ذلك إن رأت الإدارة.</p>`}
@@ -7535,10 +7536,12 @@ function openReplies(kind,id){
      <span class="repNote" style="flex:1;justify-content:flex-start">${icon('info')}تسجيل الرد يعني اعتماده مباشرة (لا يتطلب اعتمادًا إضافيًا).</span>`);
   $('#dCancel').onclick=closeDrawer;
   document.querySelectorAll('#dBody .repTg').forEach(b=>b.onclick=()=>b.closest('.repCard').classList.toggle('open'));
+  /* أيقونة الرد المكتوب: تفتح الرد للاطلاع دون تغيير علامة الإنجاز */
+  document.querySelectorAll('#dBody .repFile').forEach(b=>b.addEventListener('click',e=>{e.preventDefault(); e.stopPropagation(); b.closest('.repCard').classList.toggle('open')}));
   const ct=$('#dBody [data-o="adminTxt"]'), cc=$('#dBody [data-o="closeMemo"]');
   if(ct&&cc)ct.addEventListener('input',()=>{if(ct.value.trim())cc.checked=true});
   document.querySelectorAll('#dBody [data-rd]').forEach(cb=>cb.addEventListener('change',()=>{
-    const c=cb.closest('.repCard'); c.classList.toggle('on',cb.checked); if(cb.checked)c.classList.add('open');
+    const c=cb.closest('.repCard'); c.classList.toggle('on',cb.checked); if(cb.checked)c.classList.remove('open');   /* المنجز والمعتمد يُطوى لتوفير المساحة */
     const b=c.querySelector('.badge'), tx=c.querySelector('[data-rx]');
     b.outerHTML=repBadge(cb.checked,tx&&tx.value);
     const dt=c.querySelector('[data-rt]'); if(cb.checked&&!dt.value)dt.value=todayISO();
