@@ -1952,7 +1952,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <button class="tab" data-view="dir"><span class="tabIc"><svg class="ic"><use href="#i-phone"/></svg></span>الدليل والمراسلات</button>
     </div>
   </div>
-  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.12.02 — v39</div></div>
+  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.12.02 — v40</div></div>
 </nav>
 
 <div class="vtabs" id="vtabs" hidden><div class="vtList" id="vtList" role="tablist" aria-label="الصفحات المفتوحة"></div>
@@ -6958,8 +6958,8 @@ function zTables(){
         <tbody>${rows.length?rows.map((r,i)=>{const rc=pzCanEdit(r.sec);
           return `<tr><td>${rc?`<input type="checkbox" class="zPick" data-id="${esc(r.id)}">`:''}</td>
           <td class="tnum">${i+1}</td>${
-          cols.map(([k,,ty])=>k==='_g'?`<td><span class="chip">${esc(pzGender(r.sec))}</span></td>`:ty==='dates'?`<td class="tnum" style="white-space:normal;min-width:110px">${(Array.isArray(r[k])&&r[k].length)?r[k].slice().sort().map(d=>`<span style="white-space:nowrap">${esc(dmy(d))}</span>`).join('، '):'—'}</td>`:`<td${ty==='number'||ty==='date'?' class="tnum"':''}>${
-            esc(r[k]===undefined||r[k]===''?'—':r[k])}</td>`).join('')}
+          cols.map(([k,,ty])=>k==='_g'?`<td><span class="chip">${esc(pzGender(r.sec))}</span></td>`:ty==='dates'?`<td class="tnum" style="white-space:normal;min-width:110px">${(Array.isArray(r[k])&&r[k].length)?r[k].slice().sort().map(d=>`<span style="white-space:nowrap">${esc(dmy(d))}</span>`).join('، '):'—'}</td>`:`<td${(k==='day'||k==='date')&&dayBad(r.day,r.date)?` class="dayBad${k==='date'?' tnum':''}" title="${esc(dayBadMsg(r.day,r.date))}"`:ty==='number'||ty==='date'?' class="tnum"':''}>${
+            esc(r[k]===undefined||r[k]===''?'—':r[k])}${k==='day'&&dayBad(r.day,r.date)?` <span class="dayFix">${icon('alert')}${esc(dayBad(r.day,r.date))}</span>`:''}</td>`).join('')}
           <td class="rowAct"><button class="rowbtn" data-off="prisons" data-id="${esc(r.id)}">${icon(rc?'edit':'info')}${rc?'تحرير':'عرض'}</button>${
             rc?` <button class="rowbtn" data-zdup="${esc(r.id)}" title="استنساخ هذا البرنامج في الشهر نفسه ثم تعديله">${icon('plus')}استنساخ</button>`:''}</td></tr>`}).join('')
           :`<tr><td colspan="${cols.length+3}" class="emptyRow">لا توجد سجلات لهذا الشهر</td></tr>`}
@@ -6998,6 +6998,9 @@ function zTables(){
         <td class="tnum">${GR.reduce((a,r)=>a+(+r.ben||0),0).toLocaleString('en')}</td></tr>
       </tbody></table></section>`;
   }
+  { const bad=zView.flatMap(([,,,rows])=>rows).filter(r=>dayBad(r.day,r.date));
+    if(bad.length)html=`<div class="lockBanner dayBanner">${icon('alert')}<span><b>${bad.length===1?'سجل واحد':bad.length+' سجلات'}</b> اليوم فيها لا يطابق التاريخ (مُعلَّمة بالأحمر في الجداول): ${
+      esc(bad.slice(0,4).map(r=>`${dmy(r.date)} كُتب «${r.day}» والصحيح «${dayBad(r.day,r.date)}»`).join('، '))}${bad.length>4?'…':''}</span></div>`+html; }
   $('#z_content').innerHTML=html||`<section class="card"><div class="in"><p class="hint">لا توجد أقسام متاحة.</p></div></section>`;
   $('#z_cnt').textContent=gOnly?`${pzGrandRows(secs).length} برامج في الإجمالي العام`:`${n} سجلاً`;
   zSel();
@@ -7117,12 +7120,12 @@ function pzImpTargets(C,mine){
 /* معاينة الملف قبل الاستيراد: الجداول كما تُعرض في صفحة المؤسسات (قراءة فقط) */
 function pzImpPreview(C,mine,m,y){
   const {dSec,qSec}=pzImpTargets(C,mine), per=`${MN[m]} ${y}`;
-  const cell=(f,v)=>f[2]==='dates'?esc(pzVisTxt(v)):f[2]==='date'?esc(v?dmy(v):''):esc(v==null||v===''?'—':String(v));
+  const cell=(f,v,r)=>(f[0]==='day'&&r&&dayBad(r.day,r.date))?`<span class="dayBad" title="${esc(dayBadMsg(r.day,r.date))}">${esc(v)} ${icon('alert')}${esc(dayBad(r.day,r.date))}</span>`:f[2]==='dates'?esc(pzVisTxt(v)):f[2]==='date'?esc(v?dmy(v):''):esc(v==null||v===''?'—':String(v));
   const tbl=(sec,type,rows)=>{ if(!sec||!rows.length||!mine.includes(sec))return '';
     const F=pzDefs(sec,type); if(!F.length)return '';
     return `<section class="card" style="margin-top:var(--s3)"><h2>${esc(pzLabel(sec,type))} <span class="note">${esc(sec)} — ${esc(per)}</span></h2>
       <div class="tw"><table class="gridT"><thead><tr><th style="width:44px">م</th>${F.map(f=>`<th>${esc(f[1])}</th>`).join('')}</tr></thead>
-      <tbody>${rows.map((r,i)=>`<tr><td class="tnum">${i+1}</td>${F.map(f=>`<td>${cell(f,r[f[0]])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`};
+      <tbody>${rows.map((r,i)=>`<tr><td class="tnum">${i+1}</td>${F.map(f=>`<td>${cell(f,r[f[0]],r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`};
   let h=tbl(dSec,'lesson',C.lesson.map(r=>pzLessonRec(dSec,r)))+tbl(dSec,'preacher',pzImpPreachers(dSec,C))+tbl(qSec,'quran',C.quran)+tbl(PZ_MINAH,'scholar',C.scholar);
   if(C.grand&&dSec)h+=`<section class="card" style="margin-top:var(--s3)"><h2>الإجمالي العام <span class="note">${esc(dSec)} — ${esc(per)}</span></h2>
     <div class="tw"><table class="gridT"><thead><tr><th>اسم البرنامج / الجهة</th><th>الفئة</th><th>عدد الدروس</th><th>الجهة المتعاونة</th><th>الفئة المستفيدة</th><th>عدد المستفيدين</th></tr></thead>
@@ -7161,6 +7164,7 @@ function openPzImport(){
       const cnt=(k,l)=>`<div class="annStat"><div class="n tnum">${k}</div><div class="l">${l}</div></div>`;
       $('#pzImpInfo').innerHTML=`<div class="okBox" style="margin-top:var(--s3);font-weight:400">قُرئ الملف
         <b dir="ltr">${esc(f.name)}</b>${C.month?` — ورد فيه شهر <b>${esc(MN[C.month])} ${esc(y)}</b>`:''}${C.sec?` — القسم: <b>${esc(C.sec)}</b>`:''}.
+        ${(()=>{const b=C.lesson.filter(r=>dayBad(r.day,r.date)); return b.length?`<div class="dayWarn" style="margin-top:6px">${icon('alert')}<span><b>${b.length}</b> ${b.length===1?'صف':'صفوف'} في الملف اليوم فيها لا يطابق التاريخ: ${esc(b.slice(0,4).map(r=>`${dmy(r.date)} «${r.day}» والصحيح «${dayBad(r.day,r.date)}»`).join('، '))} — راجعها قبل الاستيراد أو صحّحها بعده.</span></div>`:''})()}
         ${C.grand&&C.grand.ben?`<br>عدد المستفيدين: <b>${esc(C.grand.ben)}</b> — يُنقل إلى «الإجمالي العام».`:''}</div>
         <div class="annStats" style="margin-top:var(--s3)">${cnt(C.lesson.length,'درس ومحاضرة')}${cnt(C.preacher.length,C.sec===PZ_W_DAWAH?'داعية (في عمود الداعية)':'واعظ')}${
           cnt(C.quran.length,'برنامج قرآني')}${cnt(C.scholar.length,'برنامج منح دراسية')}${cnt(C.grand?'✓':'—','الإجمالي العام')}</div>
@@ -7258,6 +7262,15 @@ const PZ_PASTE=[
   ['quran','حلقات القرآن (م · اسم البرنامج · عدد المدرسين · المستفيدين · أيام العمل · إجمالي الحلقات · أيام التنفيذ)'],
   ['scholar','طلاب المنح الدراسية (م · عدد الطلاب · الصنف · اسم البرنامج · تاريخ بداية البرنامج · عنوان البرنامج · ملاحظات)'],
 ];
+/* مطابقة اليوم مع التاريخ: تُرجع اليوم الصحيح إن لم يطابق المكتوب، وإلا '' */
+const DAY_OF=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const dayNormA=x=>String(x||'').trim().replace(/[إأآ]/g,'ا').replace(/ى/g,'ي').replace(/^يوم\s*/,'').replace(/\s+/g,'');
+function dayBad(day,date){
+  if(!day||!date||!/^\d{4}-\d{2}-\d{2}$/.test(String(date)))return '';
+  const d=new Date(date+'T12:00:00'); if(isNaN(d))return '';
+  const ok=DAY_OF[d.getDay()]; return dayNormA(day)===dayNormA(ok)?'':ok;
+}
+const dayBadMsg=(day,date)=>{const ok=dayBad(day,date); return ok?`اليوم «${day}» لا يطابق التاريخ ${dmy(date)} — التاريخ يوافق يوم ${ok}`:''};
 const AR_DAYS=['الأحد','الاثنين','الإثنين','الثلاثاء','الأربعاء','الاربعاء','الخميس','الجمعة','السبت'];
 function pzParsePaste(type,text){
   const isNum=v=>/^[\d٠-٩]+$/.test(impTxt(v));
@@ -7421,6 +7434,13 @@ function openPz(id){
       type=((PZ_TYPES[sec]||[])[0]||[])[0];draw()};
     if($('#zType'))$('#zType').onchange=e=>{type=e.target.value;draw()};
     visWire();
+    /* تنبيه فوري: اليوم لا يطابق التاريخ */
+    const dIn=document.querySelector('#drawer [data-o="day"]'), tIn=document.querySelector('#drawer [data-o="date"]');
+    if(dIn&&tIn){const chk=()=>{const m=dayBadMsg(dIn.value,tIn.value); [dIn,tIn].forEach(x=>x.classList.toggle('dayBadIn',!!m));
+        let w=$('#dayWarn'); if(!w){w=document.createElement('div'); w.id='dayWarn'; w.className='dayWarn'; tIn.closest('.fg').after(w)}
+        w.hidden=!m; w.innerHTML=m?`${icon('alert')}<span>${esc(m)} <button type="button" class="btn" id="dayFixBtn">تصحيح اليوم إلى ${esc(dayBad(dIn.value,tIn.value))}</button></span>`:'';
+        const fb=$('#dayFixBtn'); if(fb)fb.onclick=()=>{dIn.value=dayBad(dIn.value,tIn.value); chk()}};
+      dIn.addEventListener('input',chk); tIn.addEventListener('input',chk); tIn.addEventListener('change',chk); chk()}
     if($('#dDel'))$('#dDel').onclick=()=>{
       if(!confirm('حذف هذا السجل؟'))return;
       OFF().prisons=all.filter(x=>x.id!==id);
