@@ -1724,7 +1724,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g-primar
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="theme.css?v=38">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -1952,7 +1952,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <button class="tab" data-view="dir"><span class="tabIc"><svg class="ic"><use href="#i-phone"/></svg></span>الدليل والمراسلات</button>
     </div>
   </div>
-  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.12.02 — v37</div></div>
+  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.12.02 — v38</div></div>
 </nav>
 
 <div class="vtabs" id="vtabs" hidden><div class="vtList" id="vtList" role="tablist" aria-label="الصفحات المفتوحة"></div>
@@ -8029,7 +8029,7 @@ function pzPrintBody(){
         L.map((r,i)=>`<tr><td class="n"><span class="rn">${i+1}</span></td><td class="d">${cell(r.day)}</td><td class="n">${d(r.date)||'—'}</td>
           <td class="d">${r.kind?`<span class="kch">${esc(r.kind)}</span>`:'—'}</td><td class="tw">${cell(r.title)}</td>${W?`<td>${cell(r.preacher)}</td><td class="n">${cell(r.ben)}</td>`:''}<td class="nt">${r.notes?(String(r.notes).length<=24?`<span class="npl">${esc(r.notes)}</span>`:esc(r.notes)):'—'}</td></tr>`).join('')
         +`<tr class="ptot"><td colspan="${W?8:6}" class="tl">إجمالي الخواطر والدروس<span class="tpl">${L.length}</span>${W&&wBen?` · المستفيدين<span class="tpl">${wBen}</span>`:''}</td></tr>`,
-        {keep:L.length<=16,dense:L.length>12});   /* الجدول الطويل يُقسَم بين الصفحات بدل ترك الصفحة الأولى فارغة */
+        {keep:L.length<=19,dense:L.length>12});   /* الجدول الطويل يُقسَم بين الصفحات بدل ترك الصفحة الأولى فارغة */
       if(P.length){
         /* جدول الوعاظ بعمودين متجاورين كما في النموذج المعتمد */
         const half=Math.ceil(P.length/2), R=[];

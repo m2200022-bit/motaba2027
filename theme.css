@@ -505,8 +505,9 @@ html[data-theme] #vTasks .tkIdx small{font-size:10.5px;color:var(--muted);font-w
 
 /* ══════════ v36 — شعار الوزارة الرسمي يملأ مساحته في ترويسة التقارير بنسبته الأصلية ══════════ */
 @media print{
-  html #printArea .pzHead .wmark.wimg,html #printArea .pz.pzX .pzHead .wmark.wimg{width:72mm!important;height:auto!important;max-height:none!important;flex:none;object-fit:contain;display:block}
-  html #printArea .pzHead .wsp,html #printArea .pz.pzX .pzHead .wsp{width:72mm!important}
+  html #printArea .pzHead .wmark.wimg,html #printArea .pz.pzX .pzHead .wmark.wimg{width:62mm!important;height:auto!important;max-height:none!important;flex:none;object-fit:contain;display:block}
+  html #printArea .pzHead .wsp,html #printArea .pz.pzX .pzHead .wsp{width:62mm!important}
+  html #printArea .pz.pzX .pzHead{padding-top:0!important;margin-bottom:6px!important}
   html #printArea .pz.evRep .pzHead .wmark.wimg{width:62mm!important;height:auto!important}
   html #printArea .phead .wmark.wimg{width:58mm!important;height:auto!important;padding:4px 8px}
 }
