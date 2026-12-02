@@ -502,3 +502,22 @@ html[data-theme] #vTasks .tkIdx small{font-size:10.5px;color:var(--muted);font-w
 .zSumP .zsFoot svg{width:18px;height:18px;color:#8A1538}
 .zSumP .zsFoot b{color:#8A1538;font-weight:800}
 }
+
+/* ══════════ v34 — إطار هندسي لكل التقارير المطبوعة (الإطار 1) + شعار أكبر ══════════ */
+@media print{
+  /* الإطار: خط عنابي عريض وداخله خط ذهبي رفيع، يتكرر في كل صفحة */
+  #printArea:not(:has(.ig))::before{content:"";position:fixed;inset:4mm;border:3px solid #8A1538;outline:1.2px solid #B8913A;outline-offset:-7px;
+    z-index:50;pointer-events:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  /* مربعات ذهبية مائلة في الزوايا الأربع */
+  #printArea:not(:has(.ig))::after{content:"";position:fixed;inset:calc(4mm - 7px);z-index:51;pointer-events:none;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M8 0L16 8L8 16L0 8Z' fill='%23B8913A'/%3E%3C/svg%3E") left top/16px 16px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M8 0L16 8L8 16L0 8Z' fill='%23B8913A'/%3E%3C/svg%3E") right top/16px 16px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M8 0L16 8L8 16L0 8Z' fill='%23B8913A'/%3E%3C/svg%3E") left bottom/16px 16px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M8 0L16 8L8 16L0 8Z' fill='%23B8913A'/%3E%3C/svg%3E") right bottom/16px 16px no-repeat;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  /* المحتوى داخل الإطار */
+  html #printArea:not(:has(.ig)){padding:0 13mm!important}
+  /* الشعار أكبر */
+  html #printArea .pzHead .wmark,html #printArea .pz.pzX .pzHead .wmark{width:210px!important;height:89px!important}
+  html #printArea .pzHead .wsp,html #printArea .pz.pzX .pzHead .wsp{width:210px!important}
+  html #printArea .pz.evRep .pzHead .wmark{width:62mm!important;height:auto!important}
+  html #printArea .phead .wmark{width:190px!important;height:80px!important}
+  html #printArea .phead .pmark{width:56px!important;height:76px!important}
+}
