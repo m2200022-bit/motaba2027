@@ -1952,7 +1952,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <button class="tab" data-view="dir"><span class="tabIc"><svg class="ic"><use href="#i-phone"/></svg></span>الدليل والمراسلات</button>
     </div>
   </div>
-  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.12.02 — v38</div></div>
+  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.12.02 — v39</div></div>
 </nav>
 
 <div class="vtabs" id="vtabs" hidden><div class="vtList" id="vtList" role="tablist" aria-label="الصفحات المفتوحة"></div>
@@ -6794,6 +6794,10 @@ function pzGrand(){
     quran('r2','القرآن الكريم وعلومه','حلقات تعليم القرآن الكريم - قسم القرآن الكريم'),
     dawah('r3',PZ_W_DAWAH,'السجن المركزي (الوعظ) - النشاط النسائي لشؤون الدعوة والعلوم الإسلامية'),
     quran('r4',PZ_W_QURAN,'حلقات تعليم القرآن الكريم - '+PZ_W_QURAN_NAME),
+    /* طلاب المنح الدراسية ضمن الإجمالي العام: صف لكل برنامج (للعرض فقط، من جدول المنح) */
+    ...pzRows('scholar',PZ_MINAH).map((x,i)=>({key:'s_'+(x.id||i),sec:PZ_MINAH,name:x.name||'طلاب المنح الدراسية للمؤسسات العقابية والإصلاحية',
+      auto:'',autoA:'',autoMan:false,n:'',nA:'',nMan:false,nTxt:'نظام التعليم المدمج',ro:true,scholar:true,
+      jeha:'إدارة المؤسسات العقابية والإصلاحية، كلية المجتمع',fia:'نزلاء السجون',ben:+x.students||0,benA:+x.students||0,benMan:false,act:1})),
   ];
 }
 const pzGrandRows=secs=>pzGrand().filter(r=>secs.includes(r.sec));
@@ -6816,7 +6820,7 @@ function pzBenMissing(){
   try{
     months.forEach(([y,m])=>{
       offRange=null; state.zm=m; state.zy=String(y);
-      const miss=pzGrandRows(secs).filter(r=>(r.key==='r1'||r.act)&&!(+r.ben)).map(r=>r.name);
+      const miss=pzGrandRows(secs).filter(r=>!r.ro&&(r.key==='r1'||r.act)&&!(+r.ben)).map(r=>r.name);
       if(miss.length)out.push({y,m,rows:miss});
     });
   }finally{offRange=save0; state.zm=sm; state.zy=sy}
@@ -6983,7 +6987,9 @@ function zTables(){
       <section class="card tw" style="margin-bottom:var(--s3)">
       <h2>الإجمالي العام لدورات ودروس وخواطر المؤسسات العقابية والإصلاحية <span class="note">${esc(MN[ZM()])} ${esc(ZY())} · كل الأرقام قابلة للتعديل وتُحفظ لهذا الشهر؛ الفارغ يُحسب تلقائياً من الجداول، ودروس الوعظ الصباحي أساسها ${PZ_R1_BASE}</span></h2>
       <table class="gridT"><thead><tr>${PZ_GRAND_H.map((h,i)=>`<th${i===0?' style="width:54px"':''}>${esc(h)}</th>`).join('')}</tr></thead>
-      <tbody>${GR.map((r,i)=>`<tr><td class="tnum">${i+1}</td><td>${esc(r.name)}</td><td><span class="chip">${esc(pzGender(r.sec))}</span></td>
+      <tbody>${GR.map((r,i)=>r.ro?`<tr><td class="tnum">${i+1}</td><td>${esc(r.name)}</td><td><span class="chip">${esc(pzGender(r.sec))}</span></td>
+        <td class="tnum">—</td><td>${esc(r.nTxt||'—')}</td><td>${esc(r.jeha)}</td><td>${esc(r.fia)}</td><td class="tnum">${esc((+r.ben||0).toLocaleString('en'))}</td></tr>`
+        :`<tr><td class="tnum">${i+1}</td><td>${esc(r.name)}</td><td><span class="chip">${esc(pzGender(r.sec))}</span></td>
         <td class="tnum">${num(r,'auto',r.autoMan,r.autoA,'التلقائي')}</td>
         <td class="tnum">${num(r,'n',r.nMan,r.nA,r.base?'الأساس':'التلقائي')}</td><td>${inp(r,'jeha')}</td><td>${inp(r,'fia')}</td>
         <td class="tnum">${num(r,'ben',r.benMan&&!r.dawah,r.benA,'التلقائي')}</td></tr>`).join('')}
@@ -8030,7 +8036,7 @@ function pzPrintBody(){
           <td class="d">${r.kind?`<span class="kch">${esc(r.kind)}</span>`:'—'}</td><td class="tw">${cell(r.title)}</td>${W?`<td>${cell(r.preacher)}</td><td class="n">${cell(r.ben)}</td>`:''}<td class="nt">${r.notes?(String(r.notes).length<=24?`<span class="npl">${esc(r.notes)}</span>`:esc(r.notes)):'—'}</td></tr>`).join('')
         +`<tr class="ptot"><td colspan="${W?8:6}" class="tl">إجمالي الخواطر والدروس<span class="tpl">${L.length}</span>${W&&wBen?` · المستفيدين<span class="tpl">${wBen}</span>`:''}</td></tr>`,
         {keep:L.length<=19,dense:L.length>12});   /* الجدول الطويل يُقسَم بين الصفحات بدل ترك الصفحة الأولى فارغة */
-      if(P.length){
+      if(P.length&&!W){   /* النشاط النسائي لشؤون الدعوة: أسماء الداعيات في عمود «الداعية» بجدول الخواطر، فلا يُطبع جدولها المنفصل */
         /* جدول الوعاظ بعمودين متجاورين كما في النموذج المعتمد */
         const half=Math.ceil(P.length/2), R=[];
         for(let i=0;i<half;i++){const a=P[i], b=P[i+half];
@@ -8076,8 +8082,8 @@ function pzPrintBody(){
   if(GR.length){any=true;
     out+=tbl('الإجمالي العام لدورات ودروس وخواطر المؤسسات العقابية والإصلاحية',
       ['م',['اسم البرنامج / الجهة','w'],['الفئة','d'],'عدد الوعاظ / المدرسين','عدد الدروس، الخواطر، الحلقات',['الجهة المتعاونة','w'],'الفئة المستفيدة','عدد المستفيدين'],
-      GR.map((r,i)=>`<tr><td class="n"><span class="rn">${i+1}</span></td><td>${cell(r.name)}</td><td class="d">${pzGender(r.sec)}</td><td class="n">${r.auto}</td>
-        <td class="n">${cell(r.n)}</td><td>${cell(r.jeha)}</td><td class="n">${cell(r.fia)}</td>
+      GR.map((r,i)=>`<tr><td class="n"><span class="rn">${i+1}</span></td><td>${cell(r.name)}</td><td class="d">${pzGender(r.sec)}</td><td class="n">${r.ro?'—':r.auto}</td>
+        <td class="n">${r.nTxt?esc(r.nTxt):cell(r.n)}</td><td>${cell(r.jeha)}</td><td class="n">${cell(r.fia)}</td>
         <td class="n">${r.ben?(+r.ben).toLocaleString('en'):'—'}</td></tr>`).join('')
       +`<tr class="ptot"><td colspan="3">الإجمالي</td><td>${GR.reduce((a,r)=>a+(+r.auto||0),0)}</td>
         <td>${GR.reduce((a,r)=>a+(+r.n||0),0)}</td><td colspan="2">—</td>
