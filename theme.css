@@ -10,8 +10,8 @@
 [data-theme="qatari"]  { --primary:#8A1538; --primary-dark:#5E0E26; --accent:#C9A227; --bg:#FAF6F2; --surface:#FFFFFF; --text:#2B1A1F; --muted:#7A6267; --soft:#F3E9EC; --font:'Cairo',sans-serif; }
 [data-theme="emerald"] { --primary:#0F5C4A; --primary-dark:#0A3F33; --accent:#B8913A; --bg:#F4F8F6; --surface:#FFFFFF; --text:#13261F; --muted:#5B6F67; --soft:#E3EFEA; --font:'Tajawal',sans-serif; }
 [data-theme="navy"]    { --primary:#1B3A6B; --primary-dark:#11264A; --accent:#1FA3A3; --bg:#F4F6FA; --surface:#FFFFFF; --text:#16213A; --muted:#5E6A80; --soft:#E4EAF4; --font:'IBM Plex Sans Arabic',sans-serif; }
-[data-theme="sand"]    { --primary:#7A4E2D; --primary-dark:#55361F; --accent:#2F6F6A; --bg:#FAF5EC; --surface:#FFFDF8; --text:#33251A; --muted:#7D6A58; --soft:#F1E6D3; --font:'Noto Kufi Arabic',sans-serif; }
-[data-theme="heritage"]{ --primary:#8A1538; --primary-dark:#5E0E26; --accent:#B8913A; --bg:#FAF5EC; --surface:#FFFDF8; --text:#33251A; --muted:#7D6A58; --soft:#F1E6D3; --font:'Lusail',sans-serif; }
+[data-theme="sand"]    { --primary:#7A4E2D; --primary-dark:#55361F; --accent:#2F6F6A; --bg:#FAF5EC; --surface:#FFFDF8; --text:#33251A; --muted:#6A5847; --soft:#F1E6D3; --font:'Noto Kufi Arabic',sans-serif; }
+[data-theme="heritage"]{ --primary:#8A1538; --primary-dark:#5E0E26; --accent:#B8913A; --bg:#FAF5EC; --surface:#FFFDF8; --text:#33251A; --muted:#6A5847; --soft:#F1E6D3; --font:'Lusail',sans-serif; }
 [data-theme="night"]   { --primary:#1E2733; --primary-dark:#141B24; --accent:#D4AF37; --bg:#10151C; --surface:#1A222D; --text:#ECE7DA; --muted:#9AA3AE; --soft:#232E3B; --font:'Almarai',sans-serif; }
 
 /* ── نمط الأشكال ── */
