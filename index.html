@@ -1924,7 +1924,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v43</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v44</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -7533,8 +7533,10 @@ function openReplies(kind,id){
         <div class="fg"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" data-o="closeMemo" style="width:auto" ${o.done?'checked':''}> إغلاق المذكرة (إنجاز نهائي)</label></div>
        </div></div>`})():''}`,
     `<button class="btn btn-p" id="dSave">${isM&&isManager()?'حفظ الردود والإغلاق':'حفظ الردود'}</button><button class="btn" id="dCancel">إغلاق</button>
+     <button class="btn" id="repPrintBtn" title="طباعة الردود بطاقاتٍ مربعة: القسم والتاريخ والرد">${icon('print')}طباعة الردود</button>
      <span class="repNote" style="flex:1;justify-content:flex-start">${icon('info')}تسجيل الرد يعني اعتماده مباشرة (لا يتطلب اعتمادًا إضافيًا).</span>`);
   $('#dCancel').onclick=closeDrawer;
+  $('#repPrintBtn').onclick=()=>repCardsPrint(kind,id);
   document.querySelectorAll('#dBody .repTg').forEach(b=>b.onclick=()=>b.closest('.repCard').classList.toggle('open'));
   /* أيقونة الرد المكتوب: تفتح الرد للاطلاع دون تغيير علامة الإنجاز */
   document.querySelectorAll('#dBody .repFile').forEach(b=>b.addEventListener('click',e=>{e.preventDefault(); e.stopPropagation(); b.closest('.repCard').classList.toggle('open')}));
@@ -7585,6 +7587,45 @@ function openReplies(kind,id){
       `${o.no||o.title} · ${req.filter(d=>repOf(o,d).done).length}/${req.length}`);
     save(); closeDrawer(); (isM?aRender:tRender)(); if(!isM&&typeof calRender==='function')calRender();
     toast(n?`سُجّل ${n} رداً معتمداً`:'حُفظت الردود')};
+}
+/* طباعة الردود: بطاقات مربعة لكل جهة (القسم · الحالة · التاريخ · نص الرد) بترويسة الشعارين وعنوان المهمة ورقمها */
+function repCardsPrint(kind,id){
+  const o=(OFF()[kind]||[]).find(x=>x.id===id); if(!o)return;
+  const isM=kind==='memos';
+  const req=isM?repSecs(kind,o):repSecs(kind,o).filter(d=>d!==TK_ASST);
+  const list=isM?req:[...req,TK_ASST];
+  const dn=req.filter(d=>repOf(o,d).done).length;
+  const st=r=>r.done?['ok','منجز ومعتمد']:String(r.txt||'').trim()?['wt','قيد الانتظار']:['no','غير منجز'];
+  const cards=list.map((d,i)=>{const r=repOf(o,d), [k,l]=st(r);
+    return `<div class="rpC ${k}${d===TK_ASST&&!isM?' asst':''}"><div class="rpH"><span class="rpN">${i+1}</span><b>${esc(d)}</b></div>
+      <div class="rpS"><span class="rpSt">● ${l}</span><span class="rpD">${r.date?esc(dmy(r.date)):'—'}</span></div>
+      <div class="rpX">${String(r.txt||'').trim()?esc(r.txt).replace(/\n/g,'<br>'):'<span class="rpE">لا يوجد رد مكتوب</span>'}</div>
+      ${r.done&&(r.by||r.apBy)?`<div class="rpB">الرد: ${esc(r.by||'—')} · الاعتماد: ${esc(r.apBy||r.by||'—')}</div>`:''}
+      ${d===TK_ASST&&!isM?'<div class="rpB">اعتماد الإغلاق — لا يُحسب ضمن ردود الجهات</div>':''}</div>`}).join('');
+  $('#printArea').innerHTML=`<style>
+    #printArea .rpW{font-family:'Lusail',sans-serif;color:#2b1a1f;direction:rtl}
+    #printArea .rpHd{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid #B8913A;padding-bottom:8px;margin-bottom:10px}
+    #printArea .rpHd img.w{width:62mm;height:auto}#printArea .rpHd img.d{width:46mm;height:auto}
+    #printArea .rpHd .t{flex:1;text-align:center}
+    #printArea .rpHd .t h1{margin:0;font-size:15pt;color:#8A1538;font-weight:800}
+    #printArea .rpHd .t h2{margin:3px 0 0;font-size:12pt;color:#2b1a1f;font-weight:700}
+    #printArea .rpHd .t .m{font-size:9.5pt;color:#6b5a5e;margin-top:3px}
+    #printArea .rpG{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}
+    #printArea .rpC{aspect-ratio:1/1;border:1.5px solid #E2D3C2;border-top:5px solid #bdb4a8;border-radius:8px;padding:3mm;display:flex;flex-direction:column;gap:2mm;overflow:hidden;break-inside:avoid;page-break-inside:avoid;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    #printArea .rpC.ok{border-top-color:#1f9d5c}#printArea .rpC.wt{border-top-color:#d9a21b}#printArea .rpC.asst{border-top-color:#8A1538;background:#FBF6EA}
+    #printArea .rpH{display:flex;align-items:center;gap:2mm}#printArea .rpH b{font-size:11pt;color:#5E0E26;line-height:1.35}
+    #printArea .rpN{flex:none;width:6mm;height:6mm;border-radius:50%;background:#F1E6D3;color:#8A1538;font-size:8.5pt;font-weight:800;display:grid;place-items:center}
+    #printArea .rpS{display:flex;justify-content:space-between;font-size:9pt;border-bottom:1px dashed #E2D3C2;padding-bottom:1.5mm}
+    #printArea .ok .rpSt{color:#0b6b47}#printArea .wt .rpSt{color:#8a6a00}#printArea .no .rpSt{color:#8c8178}
+    #printArea .rpD{font-weight:700}
+    #printArea .rpX{flex:1;font-size:9.5pt;line-height:1.6;overflow:hidden}
+    #printArea .rpE{color:#a59a90}
+    #printArea .rpB{font-size:7.5pt;color:#6b5a5e}
+  </style><div class="rpW"><div class="rpHd"><img class="w" src="${WZ_LOGO}" alt="">
+    <div class="t"><h1>${isM?'ردود الجهات على المذكرة':'ردود الأقسام على المهمة'}</h1><h2>${o.no?esc(o.no)+' — ':''}${esc(o.title||'')}</h2>
+      <div class="m">الردود المكتملة ${dn} من ${req.length}${o.due?' · تاريخ التسليم المتوقع '+esc(dmy(o.due)):''} · طُبع في ${esc(dmy(todayISO()))}</div></div>
+    <img class="d" src="${DAWAH_LOGO}" alt=""></div><div class="rpG">${cards}</div></div>`;
+  printWithPage('@page{size:A4 portrait;margin:10mm}');
 }
 const openMemoReplies=id=>openReplies('memos',id);
 const openTaskReplies=id=>openReplies('tasks',id);
