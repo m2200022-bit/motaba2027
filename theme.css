@@ -514,10 +514,4 @@ html[data-theme] #vTasks .tkIdx small{font-size:10.5px;color:var(--muted);font-w
     -webkit-print-color-adjust:exact;print-color-adjust:exact}
   /* المحتوى داخل الإطار */
   html #printArea:not(:has(.ig)){padding:0 13mm!important}
-  /* الشعار أكبر */
-  html #printArea .pzHead .wmark,html #printArea .pz.pzX .pzHead .wmark{width:210px!important;height:89px!important}
-  html #printArea .pzHead .wsp,html #printArea .pz.pzX .pzHead .wsp{width:210px!important}
-  html #printArea .pz.evRep .pzHead .wmark{width:62mm!important;height:auto!important}
-  html #printArea .phead .wmark{width:190px!important;height:80px!important}
-  html #printArea .phead .pmark{width:56px!important;height:76px!important}
 }
