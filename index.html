@@ -1952,7 +1952,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <button class="tab" data-view="dir"><span class="tabIc"><svg class="ic"><use href="#i-phone"/></svg></span>الدليل والمراسلات</button>
     </div>
   </div>
-  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.12.02 — v40</div></div>
+  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.12.02 — v41</div></div>
 </nav>
 
 <div class="vtabs" id="vtabs" hidden><div class="vtList" id="vtList" role="tablist" aria-label="الصفحات المفتوحة"></div>
@@ -5332,19 +5332,33 @@ function tkTaskRemLog(id){
   const D=Object.entries(t.remind||{}).filter(([d,L])=>L&&L.length);
   const tot=D.reduce((a,[d,L])=>a+L.length,0);
   offDrawer('سجل التذكيرات',`${t.no?t.no+' — ':''}${t.title||''} · ${tot} تذكير`,
-    D.length?D.map(([d,L])=>`<div class="sec"><h3>${icon('user')}${esc(d)} — أُرسل ${L.length} مرة · آخرها ${tkLbl(L.length)}</h3><div class="in"><div class="remDept" style="margin:0"><table>
+    D.length?D.map(([d,L])=>`<div class="sec"><h3>${icon('user')}${esc(d)} — أُرسل ${L.length} مرة · آخرها ${tkLbl(L.length)}
+      <button type="button" class="btn tkGo" data-tkgo="${esc(t.id)}|${esc(d)}" title="فتح رد ${esc(d)} لتعديل الإنجاز">${icon('edit')}رد القسم — إجراء اللازم</button></h3><div class="in"><div class="remDept" style="margin:0"><table>
       <thead><tr><th>الإرسال</th><th>التاريخ والوقت</th><th>الطريقة</th><th>بواسطة</th></tr></thead><tbody>${
       L.map((x,i)=>({x,i})).reverse().map(({x,i})=>`<tr><td><b>${tkLbl(i+1)}</b></td><td>${tkDT(x.at)}</td><td>${esc(x.via||'—')}</td><td>${esc(x.by||'')}</td></tr>`).join('')}</tbody></table></div></div></div>`).join('')
     :`<p class="hint">لم يُرسَل أي تذكير لهذه المهمة بعد. يُسجَّل التذكير تلقائياً عند الإرسال عبر البريد وتأكيد نجاحه.</p>`,
-    `<button class="btn" id="dCancel">إغلاق</button>`);
+    `<button class="btn btn-p" data-tkgo="${esc(t.id)}|">${icon('edit')}ردود الأقسام (${repCount(t,'tasks')})</button><button class="btn" id="dCancel">إغلاق</button>`);
   $('#dCancel').onclick=closeDrawer; $('#ov').classList.add('on');
 }
+/* من التذكيرات إلى ردود الأقسام: فتح نافذة الردود للمهمة، وفتح بطاقة القسم المحدد وإبرازها لإجراء اللازم */
+function tkGoReps(id,dept){
+  const t=offAll('tasks').find(x=>x.id===id); if(!t){toast('المهمة غير موجودة',true);return}
+  openReplies('tasks',id);
+  if(!dept)return;
+  setTimeout(()=>{const c=[...document.querySelectorAll('#drawer .repCard')].find(x=>x.dataset.rep===dept); if(!c)return;
+    document.querySelectorAll('#drawer .repCard.open').forEach(x=>{if(x!==c)x.classList.remove('open')});
+    c.classList.add('open','repFocus'); c.scrollIntoView({behavior:'smooth',block:'center'});
+    const ta=c.querySelector('textarea'); if(ta&&!ta.disabled)ta.focus({preventScroll:true});
+    setTimeout(()=>c.classList.remove('repFocus'),2600)},120);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tkgo]'); if(!b)return; e.stopPropagation(); e.preventDefault();
+  const v=String(b.dataset.tkgo), i=v.indexOf('|'); tkGoReps(v.slice(0,i),v.slice(i+1))},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tkrl]'); if(!b)return; e.stopPropagation(); e.preventDefault(); tkTaskRemLog(b.dataset.tkrl)},true);
 function tkRemLine(t){
   const escChip=t.esc&&!t.done?`<span class="chip" style="background:#B42318;color:#fff" title="رُفعت للمدير ${esc(dmy(String(t.esc.at).slice(0,10)))} بعد التذكير ${tkOrd(t.esc.n)} على ${esc(t.esc.dept||'')}">${icon('alert')}مُصعَّدة للمدير</span>`:'';
   const D=Object.entries(t.remind||{}).filter(([d,L])=>L&&L.length&&(repSecs('tasks',t).includes(d)||tkPend(t).includes(d)));
   if(!D.length)return escChip?`<div class="tkRemBox">${escChip}</div>`:'';
-  return `<div class="tkRemBox">${escChip}${D.map(([d,L])=>`<div class="tkRemD"><b>${icon('mail')}${esc(d)} — أُرسل ${L.length} ${L.length===1?'مرة':L.length===2?'مرتان':'مرات'}</b>
+  return `<div class="tkRemBox">${escChip}${D.map(([d,L])=>`<div class="tkRemD tkGoL" data-tkgo="${esc(t.id)}|${esc(d)}" title="اضغط لفتح رد ${esc(d)} وتعديل الإنجاز"><b>${icon('mail')}${esc(d)} — أُرسل ${L.length} ${L.length===1?'مرة':L.length===2?'مرتان':'مرات'}</b>
     <div class="tkRem">${L.map((x,i)=>`<span title="${esc((x.via||'')+(x.by?' — '+x.by:''))}">${tkLbl(i+1)}: ${tkDT(x.at)}</span>`).join('')}</div></div>`).join('')}
     <button class="btn" data-tkrl="${esc(t.id)}" style="padding:1px 10px;font-size:12px;min-height:0;margin-top:4px">${icon('cal')}سجل التذكيرات</button></div>`;
 }
@@ -13054,7 +13068,7 @@ function tkRemLog(){
     (R.length||E.length?`<div class="sec"><h3>${icon('user')}حسب القسم</h3><div class="in"><div class="remDept" style="margin:0"><table><thead><tr><th>القسم</th><th>رسائل البريد</th><th>عدد التذكيرات (مهمة × تذكير)</th><th>عدد المهام</th><th>آخر تذكير</th></tr></thead><tbody>${
       Object.entries(byD).sort((a,b)=>b[1].n-a[1].n).map(([d,x])=>`<tr><td>${esc(d)}</td><td><b>${tkMailSent(d).length}</b></td><td>${x.n}</td><td>${x.tasks.size}</td><td>${esc(dmy(x.last.slice(0,10)))}</td></tr>`).join('')}</tbody></table></div></div></div>
     <div class="sec"><h3>${icon('cal')}كل التذكيرات — الأحدث أولاً</h3><div class="in"><div class="remDept" style="margin:0"><table><thead><tr><th>التاريخ</th><th>القسم</th><th>المهمة</th><th>رقم التذكير</th><th>الطريقة</th><th>بواسطة</th></tr></thead><tbody>${
-      R.map(r=>`<tr><td>${esc(dmy(r.x.at.slice(0,10)))} <small>${esc(tkHM(r.x.at))}</small></td><td>${esc(r.d)}</td><td>${r.t.no?`<b>${esc(r.t.no)}</b> `:''}${esc(r.t.title||'')}${r.t.done?' <small>(منجزة)</small>':''}</td><td>التذكير ${tkOrd(r.n)}</td><td>${esc(r.x.via||'—')}</td><td>${esc(r.x.by||'')}</td></tr>`).join('')}</tbody></table></div></div></div>${mailSec}`
+      R.map(r=>`<tr class="tkGoR" data-tkgo="${esc(r.t.id)}|${esc(r.d)}" title="اضغط لفتح رد ${esc(r.d)} على هذه المهمة وتعديل الإنجاز"><td>${esc(dmy(r.x.at.slice(0,10)))} <small>${esc(tkHM(r.x.at))}</small></td><td>${esc(r.d)}</td><td>${r.t.no?`<b>${esc(r.t.no)}</b> `:''}${esc(r.t.title||'')}${r.t.done?' <small>(منجزة)</small>':''}</td><td>التذكير ${tkOrd(r.n)}</td><td>${esc(r.x.via||'—')}</td><td>${esc(r.x.by||'')}</td></tr>`).join('')}</tbody></table></div></div></div>${mailSec}`
     :`<p class="hint">لا توجد تذكيرات بعد. تُسجَّل تلقائياً عند الإرسال من «تذكير الأقسام بالمتأخر» أو من زر «بريد» في المهمة.</p>`),
     `<button class="btn" id="dCancel">إغلاق</button>`);
   $('#dCancel').onclick=closeDrawer; $('#ov').classList.add('on');

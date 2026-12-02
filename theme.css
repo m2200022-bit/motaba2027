@@ -524,3 +524,13 @@ html[data-theme] .dayWarn{display:flex;gap:6px;align-items:flex-start;background
 html[data-theme] .dayWarn .ic{width:15px;height:15px;flex:none;margin-top:2px}
 html[data-theme] .dayWarn .btn{height:26px;min-height:26px;font-size:12px;padding:0 10px;margin-inline-start:6px}
 }
+
+/* ══════════ v41 — من التذكيرات إلى ردود الأقسام ══════════ */
+@media screen{
+html[data-theme] .tkGo{height:26px!important;min-height:26px!important;font-size:12px!important;padding:0 10px!important;margin-inline-start:auto}
+html[data-theme] .sec>h3:has(.tkGo){display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+html[data-theme] .tkGoL,html[data-theme] tr.tkGoR{cursor:pointer}
+html[data-theme] .tkGoL:hover b{text-decoration:underline;color:var(--primary)}
+html[data-theme] tr.tkGoR:hover td{background:var(--ds-hover,#FBF5EA)!important}
+html[data-theme] .repCard.repFocus{box-shadow:0 0 0 3px var(--accent,#B8913A)!important;transition:box-shadow .3s}
+}
