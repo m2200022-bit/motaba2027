@@ -1924,7 +1924,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v44</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v45</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -7621,10 +7621,17 @@ function repCardsPrint(kind,id){
     #printArea .rpX{flex:1;font-size:9.5pt;line-height:1.6;overflow:hidden}
     #printArea .rpE{color:#a59a90}
     #printArea .rpB{font-size:7.5pt;color:#6b5a5e}
-  </style><div class="rpW"><div class="rpHd"><img class="w" src="${WZ_LOGO}" alt="">
-    <div class="t"><h1>${isM?'ردود الجهات على المذكرة':'ردود الأقسام على المهمة'}</h1><h2>${o.no?esc(o.no)+' — ':''}${esc(o.title||'')}</h2>
-      <div class="m">الردود المكتملة ${dn} من ${req.length}${o.due?' · تاريخ التسليم المتوقع '+esc(dmy(o.due)):''} · طُبع في ${esc(dmy(todayISO()))}</div></div>
-    <img class="d" src="${DAWAH_LOGO}" alt=""></div><div class="rpG">${cards}</div></div>`;
+    #printArea .rpLg{display:flex;align-items:center;justify-content:space-between;padding-bottom:4mm;border-bottom:2px solid #B8913A;margin-bottom:5mm}
+    #printArea .rpLg img.w{width:62mm;height:auto}#printArea .rpLg img.d{width:46mm;height:auto}
+    #printArea .rpBox{border:1.5px solid #8A1538;border-radius:8px;padding:4mm 5mm;text-align:center;margin-bottom:6mm;background:#FBF6EA;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    #printArea .rpBox .k{font-size:9.5pt;color:#8A1538;font-weight:700}
+    #printArea .rpBox h2{margin:2mm 0;font-size:14pt;color:#2b1a1f;font-weight:800;line-height:1.45}
+    #printArea .rpBox .m{font-size:9pt;color:#6b5a5e}
+    #printArea .rpT{margin:0 0 3mm;font-size:13pt;color:#fff;background:#8A1538;border-radius:6px;padding:2mm 4mm;font-weight:800;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  </style><div class="rpW"><div class="rpLg"><img class="w" src="${WZ_LOGO}" alt=""><img class="d" src="${DAWAH_LOGO}" alt=""></div>
+    <div class="rpBox"><div class="k">${isM?'المذكرة':'المهمة'}${o.no?' رقم <span dir="ltr">'+esc(o.no)+'</span>':''}</div><h2>${esc(o.title||'')}</h2>
+      <div class="m">الردود المكتملة ${dn} من ${req.length}${o.due?' · تاريخ التسليم المتوقع <span dir="ltr">'+esc(dmy(o.due))+'</span>':''} · طُبع في <span dir="ltr">${esc(dmy(todayISO()))}</span></div></div>
+    <div class="rpT">${isM?'ردود الجهات':'ردود الأقسام'}</div><div class="rpG">${cards}</div></div>`;
   printWithPage('@page{size:A4 portrait;margin:10mm}');
 }
 const openMemoReplies=id=>openReplies('memos',id);
