@@ -534,3 +534,31 @@ html[data-theme] .tkGoL:hover b{text-decoration:underline;color:var(--primary)}
 html[data-theme] tr.tkGoR:hover td{background:var(--ds-hover,#FBF5EA)!important}
 html[data-theme] .repCard.repFocus{box-shadow:0 0 0 3px var(--accent,#B8913A)!important;transition:box-shadow .3s}
 }
+
+/* ══════════ v42 — ردود الجهات: ملخص الحالة وصفوف مضغوطة (بألوان الهوية) ══════════ */
+@media screen{
+html[data-theme] .repSum{border:1px solid var(--ds-line,#EADFCB);border-radius:10px;background:var(--surface);padding:10px 14px;margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 18px}
+html[data-theme] .repSum .rsT{display:flex;flex-direction:column;gap:5px}
+html[data-theme] .repSum .rsT b{font-size:14px;color:var(--primary-dark,#5E0E26)}
+html[data-theme] .repSum .rsT small{font-size:11px;color:var(--muted)}
+html[data-theme] .rsDots{display:flex;align-items:center;gap:0}
+html[data-theme] .rsDots i{width:11px;height:11px;border-radius:50%;background:#D8CFC3;position:relative;margin-inline-end:16px}
+html[data-theme] .rsDots i:not(:last-child)::after{content:"";position:absolute;top:4px;inset-inline-start:11px;width:16px;height:3px;background:#D8CFC3}
+html[data-theme] .rsDots i.on{background:#1f9d5c}html[data-theme] .rsDots i.on:not(:last-child)::after{background:#1f9d5c}
+html[data-theme] .repSum .rsN{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-size:13.5px}
+html[data-theme] .repSum .rsN b{font-size:16px}
+html[data-theme] .repSum .ok{color:#0b6b47}html[data-theme] .repSum .wt{color:#8a6a00}html[data-theme] .repSum .du{color:var(--accent,#B8913A);font-weight:700}
+html[data-theme] .repCard{margin-bottom:6px!important}
+html[data-theme] .repCard .repTop{display:grid!important;grid-template-columns:minmax(0,1fr) 130px 150px 28px;align-items:center;gap:8px;padding:7px 12px!important}
+html[data-theme] .repCard .repChk b{font-size:13.5px!important}
+html[data-theme] .repCard .badge{background:transparent!important;padding:0!important;font-weight:700;font-size:12.5px;display:inline-flex;align-items:center;gap:6px}
+html[data-theme] .repCard .badge .d{width:8px;height:8px;border-radius:50%;display:inline-block}
+html[data-theme] .repCard .badge.b-done{color:#0b6b47!important}html[data-theme] .repCard .badge.b-done .d{background:#1f9d5c}
+html[data-theme] .repCard .badge.b-wait{color:#8a6a00!important}html[data-theme] .repCard .badge.b-wait .d{background:#d9a21b}
+html[data-theme] .repCard .badge.b-none{color:var(--muted)!important}html[data-theme] .repCard .badge.b-none .d{background:#bdb4a8}
+html[data-theme] .repCard .repDate{padding:0 6px!important}
+html[data-theme] .repCard .repDate input{width:120px!important;font-size:12.5px}
+html[data-theme] .repCard.open{border-color:var(--accent,#B8913A)!important}
+html[data-theme] .repAsst .repCard{border-inline-start-color:var(--primary,#8A1538)!important}
+}
+@media screen and (max-width:640px){html[data-theme] .repCard .repTop{grid-template-columns:1fr auto;}}

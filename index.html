@@ -1952,7 +1952,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <button class="tab" data-view="dir"><span class="tabIc"><svg class="ic"><use href="#i-phone"/></svg></span>الدليل والمراسلات</button>
     </div>
   </div>
-  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.12.02 — v41</div></div>
+  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.12.02 — v42</div></div>
 </nav>
 
 <div class="vtabs" id="vtabs" hidden><div class="vtList" id="vtList" role="tablist" aria-label="الصفحات المفتوحة"></div>
@@ -4888,6 +4888,7 @@ function tkToggleDone(id){
   const t=OFF().tasks.find(x=>x.id===id); if(!t)return;
   if(!offCanEdit('tasks',t)){toast('لا تملك صلاحية إغلاق هذه المهمة',true);return}
   if(!t.done){
+    if(!tkAsstOk(t)){toast(`الإنجاز والإغلاق يتطلب اعتماد ${TK_ASST} (منجز ومعتمد) في ردود الجهات`,true); tkGoReps(t.id,TK_ASST); return}
     if(!confirm(`إنجاز وإغلاق المهمة «${t.title||''}»؟${t.repeat?'\nستُنشأ النسخة التالية تلقائياً.':''}`))return;
     t.done=true; t.doneAt=todayISO(); t.updates=t.updates||[];
     t.updates.unshift({at:new Date().toISOString(),by:me.name||me.u,txt:'أُنجزت وأُغلقت المهمة'});
@@ -5254,10 +5255,14 @@ function taskStatus(t){
   return{k:'track',t:`ضمن الوقت — ${dLabel(n)}`,b:'track'};
 }
 /* الأقسام التي لم ترد بعد على المهمة */
-const tkPend=t=>repSecs('tasks',t).filter(d=>{const r=(t.rep||{})[d]; return !(r&&(r.done||String(r.txt||'').trim()))});
+const tkPend=t=>repSecs('tasks',t).filter(d=>{if(d==='مكتب المساعد')return false; const r=(t.rep||{})[d]; return !(r&&(r.done||String(r.txt||'').trim()))});   /* مكتب المساعد ليس من الجهات المطلوب منها الرد */
 /* لم يبقَ إلا مكتب المساعد */
 const TK_ASST='مكتب المساعد';
-const tkAsstOnly=t=>!t.done&&(()=>{const P=tkPend(t); return P.length===1&&P[0]===TK_ASST})();
+/* مكتب المساعد لا يُحسب ضمن الجهات المطلوب منها الرد؛ اعتماده (منجز ومعتمد) شرط للإنجاز والإغلاق */
+const tkReq=t=>repSecs('tasks',t).filter(d=>d!==TK_ASST);
+const tkPendReq=t=>tkPend(t).filter(d=>d!==TK_ASST);
+const tkAsstOk=t=>!!((t.rep||{})[TK_ASST]&&(t.rep||{})[TK_ASST].done);
+const tkAsstOnly=t=>!t.done&&tkReq(t).length>0&&!tkPendReq(t).length&&!tkAsstOk(t);
 /* تاريخ إرسال المهمة: تاريخ البداية، وإلا تاريخ تسجيلها */
 const tkSent=t=>t.start||String(t.at||'').slice(0,10)||'';
 const tkLateDays=t=>{const n=daysTo(t.due); return n!==null&&n<0?-n:0};
@@ -5368,7 +5373,7 @@ const dayDiff=(a,b)=>{const x=new Date(a+'T00:00:00'),y=new Date(b+'T00:00:00');
   return isNaN(x)||isNaN(y)?null:Math.round((y-x)/86400000)};
 /* الخط الزمني: نسبة المدة المنقضية بين البداية والاستحقاق + إنجاز الأقسام (الردود المعتمدة) */
 function tkTimeline(t){
-  const secs=repSecs('tasks',t).length, done=Object.values(t.rep||{}).filter(r=>r&&r.done).length;
+  const secs=tkReq(t).length, done=tkReq(t).filter(d=>((t.rep||{})[d]||{}).done).length;
   const st=t.start||(t.at||'').slice(0,10)||t.due, en=t.due;
   let pct=0,label='بلا مدة',cls='track';
   if(t.done){pct=100;label='منجزة';cls='done'}
@@ -5414,7 +5419,7 @@ function tStats(){
     tile('c-today','near','تستحق اليوم',nToday,svg('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>'),`تستحق اليوم ${nToday} — والتسليم خلال يوم ${c('near')}`)+
     tile('c-soon','soon','قاربت الاستحقاق',c('soon'),svg('<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/>'),'تستحق خلال الأيام القادمة')+
     tile('c-done','done','منجزة',c('done'),svg('<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'),'المهام المنجزة')+
-    (()=>{let need=0,got=0; A.filter(t=>!t.done).forEach(t=>{const n=repSecs('tasks',t).length; need+=n; got+=n-tkPend(t).length});
+    (()=>{let need=0,got=0; A.filter(t=>!t.done).forEach(t=>{const n=tkReq(t).length; need+=n; got+=n-tkPendReq(t).length});
       return `<div class="tkStat c-reps" title="ردود الأقسام على المهام المفتوحة: وصل ${got} من ${need}"><span><span class="l">ردود الأقسام</span>
         <span class="n tnum" style="display:block">${got}<small> من ${need}</small></span></span></div>`})();
   /* الأقسام التي لم تستكمل ردودها على المهام المفتوحة */
@@ -5514,7 +5519,7 @@ function tTable(){
     $('#t_cards').innerHTML=PV.length?PV.map(t=>{
       const s2=taskStatus(t), can=offCanEdit('tasks',t);
       const g=tkGrp(t), gHd=g!==gPrev&&Object.keys(GN).length>1?`<div class="tkGrpH g${g}">${esc(TK_GRP[g])} <span class="tnum">${GN[g]}</span></div>`:''; gPrev=g;
-      const asst=tkAsstOnly(t), secs=repSecs('tasks',t), pend=tkPend(t), dn=secs.length-pend.length, pct=secs.length?Math.round(dn*100/secs.length):0;
+      const asst=tkAsstOnly(t), secs=tkReq(t), pend=tkPendReq(t), dn=secs.length-pend.length, pct=secs.length?Math.round(dn*100/secs.length):0;
       const pk=s2.k==='done'?'done':s2.k==='late'?'late':(s2.k==='near'||s2.k==='soon')?'soon':'prog';
       const pl={done:['مكتملة','check'],late:['متأخرة',null],soon:[s2.k==='near'?(s2.t):'قاربت الاستحقاق','alert'],prog:['قيد التنفيذ',null]}[pk];
       const clock='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
@@ -5531,7 +5536,8 @@ function tTable(){
         ${secs.length?`<div class="tkRepL"><span>الردود <b class="tnum">${dn} من ${secs.length}</b></span><span class="tkDue">${icon('cal')}<b class="tnum">${esc(t.due||'—')}</b></span></div>
         <div class="tkIdx" title="مؤشر إنجاز ردود الأقسام: ${pct} من 100"><span class="br"><i style="width:${pct}%;background:${pct>=100?'#3B6D11':pct>=50?'var(--primary,#8A1538)':'#C9A227'}"></i></span><b class="tnum">${pct}<small>/100</small></b></div>
         ${t.done?'':pend.length?`<div class="tkFollow" title="${esc(pend.join(' · '))}">${icon('alert')}<span><b>يجب متابعة ${pend.length===secs.length?'كل الأقسام':pend.length===1?'قسم':pend.length+' أقسام'}:</b> ${esc(pend.join(' · '))}</span></div>`
-          :`<div class="tkFollow ok">${icon('check')}<span>ردّت كل الأقسام</span></div>`}`:''}
+          :tkAsstOk(t)?`<div class="tkFollow ok">${icon('check')}<span>ردّت كل الأقسام واعتمد ${TK_ASST}</span></div>`
+          :`<div class="tkFollow">${icon('alert')}<span><b>ردّت كل الأقسام</b> — بقي اعتماد ${TK_ASST} (منجز ومعتمد) للإنجاز والإغلاق</span></div>`}`:''}
         ${t.memoId||t.ref?`<div><span class="calChip" ${t.memoId?`data-gomemo="${esc(t.memoId)}" style="cursor:pointer"`:''} title="الرقم المرجعي الموحَّد">${icon('archive')}المرجع: ${esc(t.ref||'')}</span></div>`:''}
         <div class="mt"><div>${icon('user')}<span><small>فريق العمل</small><b class="tm" title="${esc(team)}">${esc(team)}</b></span></div>
           <div>${icon('cal')}<span><small>تاريخ الاستحقاق</small><b class="tnum">${esc(t.due||'—')}</b></span></div></div>
@@ -7480,14 +7486,16 @@ function openPz(id){
 const repSecs=(k,o)=>{const a=(k==='memos'?o.waiting:o.secs)||[];
   return a.length?a.slice():memoSecs()};
 const repOf=(o,d)=>((o.rep||{})[d])||{done:false,date:'',txt:'',by:'',apBy:'',apAt:''};
-const repCan=(k,o,d)=>isManager()||(mineDept()&&mineDept()===d&&repSecs(k,o).includes(d));
+const repCan=(k,o,d)=>isManager()||(mineDept()&&mineDept()===d&&(repSecs(k,o).includes(d)||(k==='tasks'&&d===TK_ASST)));
+/* حالة الجهة: منجز ومعتمد · قيد الانتظار (رد مكتوب لم يُعتمد) · غير منجز */
+const repBadge=(done,txt)=>`<span class="badge b-${done?'done':String(txt||'').trim()?'wait':'none'}"><span class="d"></span>${done?'منجز ومعتمد':String(txt||'').trim()?'قيد الانتظار':'غير منجز'}</span>`;
 function repCard(k,o,d,open){
   const r=repOf(o,d), can=repCan(k,o,d);
   return `<div class="repCard${r.done?' on':''}${open?' open':''}" data-rep="${esc(d)}">
     <div class="repTop">
       <label class="repChk"><input type="checkbox" data-rd="${esc(d)}" ${r.done?'checked':''} ${can?'':'disabled'}>
         <b>${esc(d)}</b></label>
-      <span class="badge b-${r.done?'done':'none'}"><span class="d"></span>${r.done?'منجز ومعتمد':'غير منجز'}</span>
+      ${repBadge(r.done,r.txt)}
       <span class="repDate"><input type="date" data-rt="${esc(d)}" value="${esc(r.date||'')}" ${can?'':'disabled'} aria-label="تاريخ الرد"></span>
       <button type="button" class="repTg" aria-label="عرض الرد" title="عرض / إخفاء الرد"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button>
     </div>
@@ -7500,14 +7508,21 @@ function repCard(k,o,d,open){
 }
 function openReplies(kind,id){
   const o=(OFF()[kind]||[]).find(x=>x.id===id); if(!o)return;
-  const secs=repSecs(kind,o);
   const isM=kind==='memos';
+  /* المهام: مكتب المساعد خارج الجهات المطلوب منها الرد، ويظهر منفصلاً للاعتماد قبل الإغلاق */
+  const req=isM?repSecs(kind,o):repSecs(kind,o).filter(d=>d!==TK_ASST);
+  const secs=isM?req:[...req,TK_ASST];
+  const summary=(()=>{const dn=req.filter(d=>repOf(o,d).done).length, wt=req.length-dn, due=o.due||o.dueDate||'';
+    return `<div class="repSum"><div class="rsT"><b>ملخص حالة الجهات</b><span class="rsDots">${req.map(d=>`<i class="${repOf(o,d).done?'on':''}" title="${esc(d)}"></i>`).join('')}</span><small>مكتمل ${dn} من ${req.length}</small></div>
+      <div class="rsN"><span class="ok">● مكتمل: <b class="tnum">${dn}</b></span><span class="wt">● قيد الانتظار: <b class="tnum">${wt}</b></span>${due?`<span class="du">تاريخ التسليم المتوقع: <b class="tnum">${esc(dmy(due))}</b></span>`:''}</div></div>`})();
   offDrawer(isM?`ردود الجهات · مذكرة ${o.no||''}`:`ردود الأقسام · مهمة ${o.no||''}`,
     o.title||'',
     `${isM?`<p class="hint" style="margin:0 0 var(--s3)">المذكرة محوَّلة إلى إدارة الدعوة والإرشاد الديني، والإدارة تنتظر ردود الأقسام أدناه؛ وبعد اكتمالها تُغلق المذكرة برد الإدارة إلى الجهة الطالبة.</p>`:''}
      <div class="sec"><h3>${icon('bars')}${isM?'ردود الأقسام المحوَّل إليها':'ردود الجهات'} <small style="font-weight:400;color:var(--muted);font-size:12px">— تسجيل الرد يعني اعتماده مباشرة</small></h3><div class="in repWrap">${
-       (()=>{const mine=mineDept(); let first=true; return secs.map(d=>{const r=repOf(o,d);
+       summary+(()=>{const mine=mineDept(); let first=true; return req.map(d=>{const r=repOf(o,d);
          const op=(mine&&d===mine)||!!String(r.txt||'').trim()||(isManager()&&first&&!(first=false)); return repCard(kind,o,d,op)}).join('')})()}</div></div>
+     ${isM?'':`<div class="sec repAsst"><h3>${icon('check')}اعتماد ${TK_ASST} <small style="font-weight:400;color:var(--muted);font-size:12px">— لا يُحسب ضمن ردود الجهات، ومطلوب «منجز ومعتمد» للإنجاز والإغلاق</small></h3><div class="in">${
+       repCard(kind,o,TK_ASST,mineDept()===TK_ASST||!!String(repOf(o,TK_ASST).txt||'').trim())}</div></div>`}
      ${isM&&isManager()?(()=>{const a=o.adminReply||{}; const allDone=secs.length&&secs.every(d=>repOf(o,d).done);
        return `<div class="sec" id="adminClose"><h3>${icon('check')}رد إدارة الدعوة والإرشاد الديني إلى الجهة الطالبة — إغلاق المذكرة</h3><div class="in">
         ${allDone?'':`<p class="hint" style="margin:0 0 var(--s2)">لم تكتمل ردود الأقسام بعد (${secs.filter(d=>repOf(o,d).done).length} من ${secs.length}). يمكن الإغلاق مع ذلك إن رأت الإدارة.</p>`}
@@ -7524,9 +7539,8 @@ function openReplies(kind,id){
   if(ct&&cc)ct.addEventListener('input',()=>{if(ct.value.trim())cc.checked=true});
   document.querySelectorAll('#dBody [data-rd]').forEach(cb=>cb.addEventListener('change',()=>{
     const c=cb.closest('.repCard'); c.classList.toggle('on',cb.checked); if(cb.checked)c.classList.add('open');
-    const b=c.querySelector('.badge');
-    b.className='badge b-'+(cb.checked?'done':'none');
-    b.innerHTML='<span class="d"></span>'+(cb.checked?'منجز ومعتمد':'غير منجز');
+    const b=c.querySelector('.badge'), tx=c.querySelector('[data-rx]');
+    b.outerHTML=repBadge(cb.checked,tx&&tx.value);
     const dt=c.querySelector('[data-rt]'); if(cb.checked&&!dt.value)dt.value=todayISO();
   }));
   $('#dSave').onclick=()=>{
@@ -7555,7 +7569,7 @@ function openReplies(kind,id){
           o.updates.unshift({at:new Date().toISOString(),by:d,txt:sig})});
     }
     /* ردود الأقسام لا تُنجز المذكرة؛ الإنجاز برد إدارة الدعوة إلى الجهة الطالبة (من هنا أو من التحرير) */
-    if(!isM&&secs.length&&done.length===secs.length)o.done=true;
+    if(!isM&&req.length&&req.every(d=>repOf(o,d).done)&&repOf(o,TK_ASST).done)o.done=true;
     if(isM&&isManager()&&$('#dBody [data-o="closeMemo"]')){
       const txt=$('#dBody [data-o="adminTxt"]').value.trim(), date=$('#dBody [data-o="adminDate"]').value, no=$('#dBody [data-o="adminNo"]').value.trim();
       const close=$('#dBody [data-o="closeMemo"]').checked;
@@ -7565,7 +7579,7 @@ function openReplies(kind,id){
       if(close){ if(!o.doneNo&&no)o.doneNo=no; if(!o.replyDate&&date)o.replyDate=date }
     }
     sysLog(isM?'تسجيل ردود مذكرة':'تسجيل ردود مهمة',
-      `${o.no||o.title} · ${done.length}/${secs.length}`);
+      `${o.no||o.title} · ${req.filter(d=>repOf(o,d).done).length}/${req.length}`);
     save(); closeDrawer(); (isM?aRender:tRender)(); if(!isM&&typeof calRender==='function')calRender();
     toast(n?`سُجّل ${n} رداً معتمداً`:'حُفظت الردود')};
 }
@@ -7581,8 +7595,8 @@ function memoPath(m){
     html:`<div class="rpath" title="${esc(boxes.map(b=>(b.on?'✓ ':'○ ')+b.l).join(' · '))}">${
       boxes.map(b=>`<span class="rbox${b.on?' on':''}${b.admin?' adm':''}"></span>`).join('')}<small class="tnum">${n} من ${boxes.length}</small></div>`};
 }
-const repCount=(o,k)=>{const s=repSecs(k||'memos',o).length,
-  d=Object.values(o.rep||{}).filter(r=>r.done).length;
+const repCount=(o,k)=>{const S=repSecs(k||'memos',o).filter(x=>k!=='tasks'||x!==TK_ASST), s=S.length,
+  d=S.filter(x=>((o.rep||{})[x]||{}).done).length;
   return s?`${d}/${s}`:(d?String(d):'—')};
 
 /* ══════════ التقارير: مطبوع + إكسل ══════════ */
