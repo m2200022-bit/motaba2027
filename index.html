@@ -1743,6 +1743,31 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline-offset:1
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
  if(localStorage.getItem('dawah_theme_night')==='1'){h.setAttribute('data-theme','night');h.classList.add('dark')}}catch(e){}})();</script>
+<style>
+/* انتقال الصفحات (انثناء وانطواء) */
+.page-warp{position:fixed;z-index:30;overflow:hidden;pointer-events:none;border-radius:14px;transform-origin:0% 100%;will-change:transform,opacity;backface-visibility:hidden;box-shadow:0 18px 50px rgba(60,20,25,.22);animation:pageWarp .56s cubic-bezier(.55,.05,.35,1) forwards}
+@keyframes pageWarp{0%{transform:perspective(1400px) none;opacity:1;border-radius:0}35%{transform:perspective(1400px) rotateX(10deg) rotateY(-8deg) skewY(-2.5deg) scale(.97);opacity:1}100%{transform:perspective(1400px) rotateX(62deg) rotateY(-26deg) skewY(-9deg) scale(.55) translate(-12%,-38%);opacity:0}}
+@media (max-width:760px){.page-warp{animation-duration:.42s}}
+@media print{.page-warp{display:none!important}}
+</style>
+<script>
+/* انتقال الصفحات: الصفحة القديمة تنثني وتنطوي من زاويتها كاشفة الصفحة الجديدة تحتها.
+   خفيف: نسخة من الجزء الظاهر فقط، تحريك transform وopacity فقط، ثم تُحذف. */
+window.pageWarp=function(el){try{
+  if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches||(navigator.webdriver&&!window.__warpTest))return;
+  var r=el.getBoundingClientRect(),vh=innerHeight;if(r.width<50||r.bottom<=0||r.top>=vh)return;
+  var old=document.querySelector('.page-warp');if(old)old.remove();
+  var top=Math.max(r.top,0),h=Math.min(r.bottom,vh)-top,cl=el.cloneNode(true);
+  cl.removeAttribute('id');cl.removeAttribute('hidden');
+  cl.querySelectorAll('[id]').forEach(function(n){n.removeAttribute('id')});
+  cl.style.margin='0';cl.style.maxWidth='none';cl.style.width=r.width+'px';cl.style.transform='translateY('+(r.top-top)+'px)';
+  var bg=getComputedStyle(document.body).backgroundColor;if(!bg||bg==='rgba(0, 0, 0, 0)')bg=getComputedStyle(document.documentElement).backgroundColor;if(!bg||bg==='rgba(0, 0, 0, 0)')bg='#fff';
+  var L=document.createElement('div');L.className='page-warp';L.setAttribute('aria-hidden','true');L.inert=true;
+  L.style.cssText='top:'+top+'px;left:'+r.left+'px;width:'+r.width+'px;height:'+h+'px;background:'+bg;
+  L.appendChild(cl);document.body.appendChild(L);
+  var done=function(){L.remove()};L.addEventListener('animationend',done,{once:true});setTimeout(done,900);
+}catch(e){}};
+</script>
 </head>
 <body>
 
@@ -1938,7 +1963,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v47</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v48</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -12442,6 +12467,7 @@ function setView(v){
     document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
     return}
   $('#noPage').hidden=true;
+  if(view&&v!==view&&window.pageWarp)pageWarp(document.querySelector('main.view:not([hidden])'));
   view=v;
   $('#vExec').hidden=v!=='exec';$('#vStrat').hidden=v!=='strat';
   $('#vMonthly').hidden=v!=='monthly';$('#vEvents').hidden=v!=='events';
