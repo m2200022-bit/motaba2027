@@ -1924,7 +1924,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v45</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v46</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -7600,7 +7600,6 @@ function repCardsPrint(kind,id){
     return `<div class="rpC ${k}${d===TK_ASST&&!isM?' asst':''}"><div class="rpH"><span class="rpN">${i+1}</span><b>${esc(d)}</b></div>
       <div class="rpS"><span class="rpSt">● ${l}</span><span class="rpD">${r.date?esc(dmy(r.date)):'—'}</span></div>
       <div class="rpX">${String(r.txt||'').trim()?esc(r.txt).replace(/\n/g,'<br>'):'<span class="rpE">لا يوجد رد مكتوب</span>'}</div>
-      ${r.done&&(r.by||r.apBy)?`<div class="rpB">الرد: ${esc(r.by||'—')} · الاعتماد: ${esc(r.apBy||r.by||'—')}</div>`:''}
       ${d===TK_ASST&&!isM?'<div class="rpB">اعتماد الإغلاق — لا يُحسب ضمن ردود الجهات</div>':''}</div>`}).join('');
   $('#printArea').innerHTML=`<style>
     #printArea .rpW{font-family:'Lusail',sans-serif;color:#2b1a1f;direction:rtl}
