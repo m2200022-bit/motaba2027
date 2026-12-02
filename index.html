@@ -1952,7 +1952,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <button class="tab" data-view="dir"><span class="tabIc"><svg class="ic"><use href="#i-phone"/></svg></span>الدليل والمراسلات</button>
     </div>
   </div>
-  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.12.02 — v36</div></div>
+  <div class="navFoot"><span class="saveState" id="saveState">—</span><div class="saveState" id="appVer" style="margin-top:4px;font-weight:700">الإصدار 2026.12.02 — v37</div></div>
 </nav>
 
 <div class="vtabs" id="vtabs" hidden><div class="vtList" id="vtList" role="tablist" aria-label="الصفحات المفتوحة"></div>
@@ -7700,7 +7700,7 @@ function printTitleOf(pa){
 const PZ_TOP_MM=20;
 window.addEventListener('beforeprint',()=>{
   const pa=$('#printArea'); if(!pa||pa.dataset.wrapped||!pa.innerHTML.trim())return;
-  const [t,b]=pa.querySelector('.ig')?[6,2]:[0,0];   /* المسافة داخل الإطار تأتي من حشوة #printArea المتكررة في كل صفحة (theme.css) */   /* مسافة داخل الإطار الهندسي */
+  const [t,b]=pa.querySelector('.pz')?[6,2]:[9,12];   /* مسافة داخل الإطار الهندسي */
   const title=printTitleOf(pa).replace(/\s+/g,' ').trim();
   pa.dataset.prevTitle=document.title; if(title)document.title=title;
   pa.innerHTML=`<table class="pgWrap"><thead><tr><td><div style="height:${t}mm"></div></td></tr></thead>
@@ -8100,7 +8100,7 @@ function offPrint(page,mode){
     </div>`;
     if(mode==='docx'){docxFromPrintArea('pzx');return}
     /* التذييل وترقيم الصفحات في الهامش السفلي لكل صفحة */
-    printWithPage(`@page{size:A4 landscape;margin:0 0 15mm 0;@bottom-center{content:"وزارة الأوقاف والشؤون الإسلامية — إدارة الدعوة والإرشاد الديني · تاريخ الطباعة: ${dmy(todayISO())} · صفحة " counter(page) " من " counter(pages);font-family:"Sakkal Majalla",serif;font-size:10pt;color:#4A5A6B;direction:rtl;vertical-align:middle;padding-bottom:3mm}}`);
+    printWithPage(`@page:first{margin-top:0}@page{size:A4 landscape;margin:${PZ_TOP_MM}mm 0 13mm 0;@bottom-center{content:"وزارة الأوقاف والشؤون الإسلامية — إدارة الدعوة والإرشاد الديني · تاريخ الطباعة: ${dmy(todayISO())} · صفحة " counter(page) " من " counter(pages);font-family:"Sakkal Majalla",serif;font-size:10pt;color:#4A5A6B;direction:rtl;vertical-align:middle;padding-bottom:3mm}}`);
     return;
   }
   let sub='',stats='',head='',rows='';
@@ -8190,7 +8190,7 @@ function offPrint(page,mode){
       ${summary}${depts.map((d,i)=>block(hList.filter(x=>(x.dept||'')===d),d,i)).join('')}
       <div class="pzFoot">وزارة الأوقاف والشؤون الإسلامية — إدارة الدعوة والإرشاد الديني · تاريخ الطباعة: ${dmy(todayISO())}</div></div>`;
     if(mode==='docx'){docxFromPrintArea('pzxGold');return}
-    printWithPage(`@page{size:A4 landscape;margin:0 0 15mm 0;@bottom-center{content:"وزارة الأوقاف والشؤون الإسلامية — إدارة الدعوة والإرشاد الديني · تاريخ الطباعة: ${dmy(todayISO())} · صفحة " counter(page) " من " counter(pages);font-family:"Sakkal Majalla",serif;font-size:10pt;color:#4A5A6B;direction:rtl;vertical-align:middle;padding-bottom:3mm}}`);
+    printWithPage(`@page:first{margin-top:0}@page{size:A4 landscape;margin:${PZ_TOP_MM}mm 0 13mm 0;@bottom-center{content:"وزارة الأوقاف والشؤون الإسلامية — إدارة الدعوة والإرشاد الديني · تاريخ الطباعة: ${dmy(todayISO())} · صفحة " counter(page) " من " counter(pages);font-family:"Sakkal Majalla",serif;font-size:10pt;color:#4A5A6B;direction:rtl;vertical-align:middle;padding-bottom:3mm}}`);
     return;
   }
   if(!rows.length){toast('لا توجد صفوف في التقرير',true);return}
