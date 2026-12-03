@@ -1938,7 +1938,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v49</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v50</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -4877,18 +4877,28 @@ function tkNext(iso,rep){
   const d=new Date(iso+'T00:00:00'); if(isNaN(d))return iso;
   if(rep==='weekly')d.setDate(d.getDate()+7);
   else if(rep==='biweekly')d.setDate(d.getDate()+14);
-  else{const day=d.getDate(); d.setDate(1);
+  else{const day=d.getDate(), last=day===new Date(d.getFullYear(),d.getMonth()+1,0).getDate(); d.setDate(1);
     d.setMonth(d.getMonth()+({monthly:1,quarterly:3,half:6,yearly:12}[rep]||1));
-    d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()))}
+    const dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+    d.setDate(last?dim:Math.min(day,dim))}   /* آخر يوم في الشهر يبقى آخر يوم في الشهر التالي */
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 /* تُستدعى عند تحوّل المهمة إلى منجزة: تُعيد المهمة التالية أو null */
+/* عنوان المهمة المكرَّرة: اسم الشهر (والسنة بعده) يتقدّم مع التكرار — «طلب فعاليات شهر يناير 2027» ← «… فبراير 2027» */
+function tkAdvTitle(title,rep){
+  const st={monthly:1,quarterly:3,half:6,yearly:12}[rep]; if(!st||!title)return title||'';
+  const M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  const re=new RegExp('('+M.join('|')+'|ابريل|إبريل)(\\s*[/\\-–]?\\s*)?((?:20)\\d{2})?');
+  return title.replace(re,(all,mn,sep,yr)=>{let i=M.indexOf(mn); if(i<0)i=3; let y=yr?+yr:0;
+    i+=st; while(i>11){i-=12; if(y)y++}
+    return M[i]+(yr?(sep||' ')+y:(sep||''))});
+}
 function tkSpawn(t){
   if(!t.repeat)return null;
   const due=tkNext(t.due||t.start||todayISO(),t.repeat);
   const start=t.start&&t.due?tkNext(t.start,t.repeat):todayISO();
   const {remind,mailLog,esc:_e,doneAt,_h,...t0}=t;
-  const n={...t0,id:uid('t'),no:nextTaskNo(),start,due,done:false,updates:[],rep:{},mail:t.mail?{...t.mail,sentAt:'',count:0}:undefined,
+  const n={...t0,title:tkAdvTitle(t.title,t.repeat),id:uid('t'),no:nextTaskNo(),start,due,done:false,updates:[],rep:{},mail:t.mail?{...t.mail,sentAt:'',count:0}:undefined,
     parent:t.id,at:new Date().toISOString()};
   OFF().tasks.push(n); return n;
 }
