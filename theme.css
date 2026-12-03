@@ -599,3 +599,10 @@ html[data-theme] .evrChk input{width:15px;height:15px;accent-color:var(--primary
 html[data-theme] .evrV{display:block;width:100%;margin:3px 0 1px;font:inherit;font-size:12.5px;padding:3px 8px;border:1px solid var(--ds-line,#EADFCB);border-radius:6px;background:#fff;min-height:28px}
 html[data-theme] .evrF:not(.on) .evrV{opacity:.6}
 }
+
+/* ══════════ v58 — أرقام الإجماليات بجوار عناوينها في تقرير المؤسسات ══════════ */
+@media print{
+  html #printArea .pz tr.ptot .tpl.tin{float:none!important;display:inline-block;margin:0 10px 0 0!important}
+  html #printArea .pz tr.ptot td.tnc{text-align:center!important;padding-inline:4pt!important}
+  html #printArea .pz tr.ptot td.tnc .tpl.tin{margin:0!important}
+}

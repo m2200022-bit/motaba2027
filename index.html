@@ -1738,7 +1738,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline-offset:1
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=57">
+<link rel="stylesheet" href="theme.css?v=58">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -1938,7 +1938,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v57</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v58</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -8190,14 +8190,17 @@ function pzPrintBody(){
         ['م','عدد الطلاب',['الصنف','w'],['اسم البرنامج','w'],['تاريخ بداية البرنامج','d'],['عنوان البرنامج','w'],['ملاحظات','w']],
         SC.map((r,i)=>`<tr><td class="n"><span class="rn">${i+1}</span></td><td class="n">${cell(r.students)}</td><td>${cell(r.cat)}</td><td>${cell(r.name)}</td>
           <td class="d">${cell(r.start)}</td><td>${cell(r.title)}</td><td>${cell(r.notes)}</td></tr>`).join('')
-        +`<tr class="ptot"><td colspan="7" class="tl">إجمالي طلاب المنح الدراسية · ${SC.length===1?'برنامج واحد':SC.length===2?'برنامجان':SC.length+' برامج'}<span class="tpl">${SC.reduce((a,x)=>a+(+x.students||0),0)} طالباً</span></td></tr>`);
+        +`<tr class="ptot"><td colspan="7" class="tl">إجمالي طلاب المنح الدراسية<span class="tpl tin">${SC.reduce((a,x)=>a+(+x.students||0),0)} طالباً</span></td></tr>`);
     }else if(!pzIsQuran(sc)){
       const L=pzRows('lesson',sc), P=pzRows('preacher',sc), W=sc===PZ_W_DAWAH, wBen=L.reduce((a,x)=>a+(+impNum(x.ben||'')||0),0);
       if(L.length)sb+=tbl('خواطر ودروس المؤسسات العقابية والإصلاحية',
         ['م',['اليوم','d'],'التاريخ',['النوع','d'],['العنوان','w'],...(W?[['الداعية','w'],'المستفيدين']:[]),['ملاحظات','nt']],
         L.map((r,i)=>`<tr><td class="n"><span class="rn">${i+1}</span></td><td class="d">${cell(r.day)}</td><td class="n">${d(r.date)||'—'}</td>
-          <td class="d">${r.kind?`<span class="kch">${esc(r.kind)}</span>`:'—'}</td><td class="tw">${cell(r.title)}</td>${W?`<td>${cell(r.preacher)}</td><td class="n">${cell(r.ben)}</td>`:''}<td class="nt">${r.notes?(String(r.notes).length<=24?`<span class="npl">${esc(r.notes)}</span>`:esc(r.notes)):'—'}</td></tr>`).join('')
-        +`<tr class="ptot"><td colspan="${W?8:6}" class="tl">إجمالي الخواطر والدروس<span class="tpl">${L.length}</span>${W&&wBen?` · المستفيدين<span class="tpl">${wBen}</span>`:''}</td></tr>`,
+          <td class="d">${r.kind?`<span class="kch">${esc(r.kind)}</span>`:'—'}</td><td class="tw">${cell(r.title)}</td>${W?`<td>${cell(r.preacher)}</td><td class="n">${cell(r.ben)}</td>`:''}<td class="nt">${(()=>{const nt=String(r.notes||'').trim(); if(!nt||/^\d+\s*(?:داعية|داعيه|داعيات|دعاة|واعظ|وعاظ)$/.test(nt))return '—';   /* عدد الدعاة لا يُطبع في الملاحظات */
+          return nt.length<=24?`<span class="npl">${esc(nt)}</span>`:esc(nt)})()}</td></tr>`).join('')
+        /* الإجمالي: العدد تحت عمود «النوع» بجوار العنوان، والمستفيدون تحت عمودهم */
+        +`<tr class="ptot"><td colspan="3" class="tl">إجمالي الخواطر والدروس</td><td class="n tnc"><span class="tpl tin">${L.length}</span></td><td></td>${
+          W?`<td></td><td class="n tnc">${wBen?`<span class="tpl tin">${wBen}</span>`:''}</td>`:''}<td></td></tr>`,
         {keep:L.length<=19,dense:L.length>12});   /* الجدول الطويل يُقسَم بين الصفحات بدل ترك الصفحة الأولى فارغة */
       if(P.length&&!W){   /* النشاط النسائي لشؤون الدعوة: أسماء الداعيات في عمود «الداعية» بجدول الخواطر، فلا يُطبع جدولها المنفصل */
         /* جدول الوعاظ بعمودين متجاورين كما في النموذج المعتمد */
@@ -8208,7 +8211,7 @@ function pzPrintBody(){
         /* أسماء الدعاة صفحة مستقلة: تبدأ بصفحة جديدة وما بعدها يبدأ بصفحة جديدة */
         var pzPre=true;
         sb+='<div class="pOwn">'+tbl((sc===PZ_W_DAWAH?'أسماء الداعيات المنفذات للبرنامج':'أسماء الدعاة المنفذين للبرنامج')+' / قسم '+pzSecName(sc),[['م','k'],['اسم الواعظ','w'],['رقم العنبر','k'],['م','k'],['اسم الواعظ','w'],['رقم العنبر','k']],
-          R.join('')+`<tr class="ptot"><td colspan="6" class="tl">إجمالي عدد الوعاظ<span class="tpl">${
+          R.join('')+`<tr class="ptot"><td colspan="6" class="tl">إجمالي عدد الوعاظ<span class="tpl tin">${
             new Set(P.map(x=>(x.name||'').trim()).filter(Boolean)).size}</span></td></tr>`)+'</div>';
       }
     }else{
@@ -8231,7 +8234,7 @@ function pzPrintBody(){
           A.map((r,i)=>`<tr><td class="n"><span class="rn">${i+1}</span></td><td>${cell(r.name)}</td><td class="d">${r.g}</td><td class="n">${r.teachers}</td>
             <td class="n">${r.ben.toLocaleString('en')}</td><td class="n">${r.workdays}</td><td class="n">${r.circles}</td>
             <td>${cell([...r.days].join('، '))}</td>${hasV?`<td>${r.vis.size?[...r.vis].sort().map(d=>`<span style="white-space:nowrap">${esc(dmy(d))}</span>`).join('، '):'—'}</td>`:''}</tr>`).join('')
-          +`<tr class="ptot"><td colspan="3">الإجمالي</td><td>${A.reduce((a,x)=>a+x.teachers,0)}</td><td>${A.reduce((a,x)=>a+x.ben,0).toLocaleString('en')}</td><td>${A.reduce((a,x)=>a+x.workdays,0)}</td><td>${A.reduce((a,x)=>a+x.circles,0)}</td><td>—</td>${hasV?`<td>${A.reduce((a,x)=>a+x.vis.size,0)} زيارة</td>`:''}</tr>`);
+          +`<tr class="ptot"><td colspan="3">الإجمالي</td><td>${A.reduce((a,x)=>a+x.teachers,0)}</td><td>${A.reduce((a,x)=>a+x.ben,0).toLocaleString('en')}</td><td>${Math.max(0,...A.map(x=>+x.workdays||0))}</td><td>${A.reduce((a,x)=>a+x.circles,0)}</td><td>—</td>${hasV?`<td>${A.reduce((a,x)=>a+x.vis.size,0)} زيارة</td>`:''}</tr>`);
       }
       var secHead=QS.length>1&&hasW?`قسم ${esc(PZ_M_QURAN)} و${esc(PZ_W_QURAN_NAME)}`:'';
     }
