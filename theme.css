@@ -633,3 +633,13 @@ html[data-theme] .evrF:not(.on) .evrV{opacity:.6}
   #printArea .perNote{font-size:9.5pt;color:#6b5a5e;margin:3pt 0}
   #printArea .perT{break-inside:auto}
 }
+
+/* ══════════ v62 — تقرير الفترة: كل قسم على حدة ثم الإجمالي ══════════ */
+.perSec{margin:0 0 14px}
+.perSecH{background:var(--primary,#8A1538);color:#fff;border-radius:8px;padding:7px 12px;font-weight:800;font-size:14px;margin:10px 0 4px}
+.perSecH.perAll{background:var(--primary-dark,#5E0E26);border-bottom:3px solid var(--accent,#B8913A)}
+@media print{
+  #printArea .perSecH{background:#8A1538!important;color:#fff!important;border-radius:6pt;padding:4pt 9pt;font-size:12pt;font-weight:800;margin:8pt 0 3pt;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-after:avoid}
+  #printArea .perSecH.perAll{background:#5E0E26!important;break-before:page}
+  #printArea .perSec{break-inside:auto}
+}
