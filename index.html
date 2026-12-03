@@ -1938,7 +1938,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v51</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v52</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -4893,14 +4893,25 @@ function tkAdvTitle(title,rep){
     i+=st; while(i>11){i-=12; if(y)y++}
     return M[i]+(yr?(sep||' ')+y:(sep||''))});
 }
+/* مهمة «طلب الفعاليات الشهرية»: الطلب يكون عن الشهر بعد التالي لشهر المهمة (تاريخ الاستحقاق)
+   — مهمة نوفمبر ← فعاليات يناير، مهمة ديسمبر ← فعاليات فبراير… يُضبط اسم الشهر والسنة في العنوان تلقائياً */
+const TK_EVREQ_RE=/طلب\s*(?:ال)?فعاليات/;
+function tkEvReqTitle(t){
+  const title=t.title||'', iso=t.due||t.start||''; if(!TK_EVREQ_RE.test(title)||!/^\d{4}-\d{2}/.test(iso))return title;
+  const M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  let y=+iso.slice(0,4), m=+iso.slice(5,7)-1+2; if(m>11){m-=12;y++}
+  const want=M[m]+' '+y;
+  const re=new RegExp('('+M.join('|')+'|ابريل|إبريل)(?:\\s*[/\\-–]?\\s*(20\\d{2}))?');
+  return re.test(title)?title.replace(re,want):title.trim()+' لشهر '+want;
+}
 function tkSpawn(t){
   if(!t.repeat)return null;
   const due=tkNext(t.due||t.start||todayISO(),t.repeat);
   const start=t.start&&t.due?tkNext(t.start,t.repeat):todayISO();
   const {remind,mailLog,esc:_e,doneAt,_h,...t0}=t;
-  const n={...t0,title:tkAdvTitle(t.title,t.repeat),id:uid('t'),no:nextTaskNo(),start,due,done:false,updates:[],rep:{},mail:t.mail?{...t.mail,sentAt:'',count:0}:undefined,
+  const n={...t0,title:TK_EVREQ_RE.test(t.title||'')?t.title:tkAdvTitle(t.title,t.repeat),id:uid('t'),no:nextTaskNo(),start,due,done:false,updates:[],rep:{},mail:t.mail?{...t.mail,sentAt:'',count:0}:undefined,
     parent:t.id,at:new Date().toISOString()};
-  OFF().tasks.push(n); return n;
+  n.title=tkEvReqTitle(n); OFF().tasks.push(n); return n;
 }
 /* إغلاق المهمة القديمة بعد إنشاء التكرار التالي */
 function tkCloseOld(id){
@@ -5413,6 +5424,8 @@ function tkTimeline(t){
 }
 let tView=[];
 function tRender(){
+  /* تصحيح شهر «طلب الفعاليات الشهرية» في المهام المفتوحة بحسب شهر استحقاقها */
+  if(isManager()){let ch=0; (OFF().tasks||[]).forEach(t=>{if(t.done||t.led)return; const nt=tkEvReqTitle(t); if(nt!==t.title){t.title=nt; ch++}}); if(ch)save()}
   $('#t_fDeptWrap').hidden=!isManager();
   offSelect($('#t_fKind'),OFF_KINDS,'كل الأنواع',$('#t_fKind').value);
   offSelect($('#t_fDept'),memoSecs(),'كل الجهات',$('#t_fDept').value);
