@@ -1738,7 +1738,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline-offset:1
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=39">
+<link rel="stylesheet" href="theme.css?v=51">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -1938,7 +1938,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v50</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v51</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -5543,7 +5543,7 @@ function tTable(){
     const GN={}; tView.forEach(t=>{const g=tkGrp(t); GN[g]=(GN[g]||0)+1}); let gPrev=-1;
     $('#t_cards').innerHTML=PV.length?PV.map(t=>{
       const s2=taskStatus(t), can=offCanEdit('tasks',t);
-      const g=tkGrp(t), gHd=g!==gPrev&&Object.keys(GN).length>1?`<div class="tkGrpH g${g}">${esc(TK_GRP[g])} <span class="tnum">${GN[g]}</span></div>`:''; gPrev=g;
+      const g=tkGrp(t), gHd=''&&g!==gPrev&&Object.keys(GN).length>1?`<div class="tkGrpH g${g}">${esc(TK_GRP[g])} <span class="tnum">${GN[g]}</span></div>`:''; gPrev=g;
       const asst=tkAsstOnly(t), secs=tkReq(t), pend=tkPendReq(t), dn=secs.length-pend.length, pct=secs.length?Math.round(dn*100/secs.length):0;
       const pk=s2.k==='done'?'done':s2.k==='late'?'late':(s2.k==='near'||s2.k==='soon')?'soon':'prog';
       const pl={done:['مكتملة','check'],late:['متأخرة',null],soon:[s2.k==='near'?(s2.t):'قاربت الاستحقاق','alert'],prog:['قيد التنفيذ',null]}[pk];
@@ -5551,7 +5551,7 @@ function tTable(){
       const sync='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 0 0-14.9-3M4 13a8 8 0 0 0 14.9 3"/><path d="M5 3v5h5M19 21v-5h-5"/></svg>';
       const pIc=pk==='late'?clock:pk==='prog'?sync:icon(pl[1]);
       const team=t.secs.length?t.secs.join(' · '):(t.entity||'—');
-      return gHd+`<article class="tkC s-${s2.k}${asst?' tkAsst':''}">
+      return gHd+`<article class="tkC s-${s2.k}${asst?' tkAsst':''} tg${g}">
         <div class="task-ring-row">${progressRing(pct,dn,secs.length)}<div class="task-ring-body">
         <div class="hd"><span><span class="no tnum">${esc(t.no||'')}</span><span class="kd">· ${esc(t.kind||'')}${t.prio&&t.prio!=='عادية'?' · '+esc(t.prio):''}</span></span>
           <span class="tkPill p-${pk}" title="${esc(s2.t)}">${pIc}${esc(pl[0])}</span></div>

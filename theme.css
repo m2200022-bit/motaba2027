@@ -570,3 +570,9 @@ html[data-theme] .repFile{display:inline-grid;place-items:center;width:22px;heig
 html[data-theme] .repFile .ic{width:14px;height:14px}
 }
 @media print{.verChip{display:none!important}}
+
+/* ══════════ v51 — بطاقات المهام متصلة بلا فواصل بين المجموعات (الترتيب: المتأخرة ثم مكتب المساعد ثم البقية) ══════════ */
+@media screen{
+html[data-theme] #vTasks .tkGrpH{display:none!important}
+html[data-theme] #vTasks .tkC.tg1{border-top:3px solid #E0B43A!important}
+}
