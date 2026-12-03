@@ -1738,7 +1738,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline-offset:1
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=62">
+<link rel="stylesheet" href="theme.css?v=63">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -1863,6 +1863,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
 <symbol id="i-close" viewBox="0 0 24 24"><path d="M17 7 7 17"/><path d="m7 7 10 10"/></symbol>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect class="d" x="4" y="10.5" width="16" height="10.5" rx="2.5"/><rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.8v2.4"/></symbol>
 <symbol id="i-unlock" viewBox="0 0 24 24"><rect class="d" x="4" y="10.5" width="16" height="10.5" rx="2.5"/><rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 7.8-1.3"/><path d="M12 14.8v2.4"/></symbol>
+<symbol id="i-access" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2"/><path d="M5 8.5l7 1 7-1M12 9.5v5M12 14.5l-3.5 6M12 14.5l3.5 6"/></symbol>
 <symbol id="i-user" viewBox="0 0 24 24"><circle class="d" cx="12" cy="8" r="4"/><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-3.5 3.8-5.5 7.5-5.5s6.7 2 7.5 5.5"/></symbol>
 <symbol id="i-out" viewBox="0 0 24 24"><path class="d" d="M4 5.5A2.5 2.5 0 0 1 6.5 3H10v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M10 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21H10"/><path d="m15.5 8 4 4-4 4"/><path d="M19.5 12H9.5"/></symbol>
 <symbol id="i-dl" viewBox="0 0 24 24"><path class="d" d="M4 15h16v2.5a3.5 3.5 0 0 1-3.5 3.5h-9A3.5 3.5 0 0 1 4 17.5z"/><path d="M4 15v2.5A3.5 3.5 0 0 0 7.5 21h9a3.5 3.5 0 0 0 3.5-3.5V15"/><path d="M12 3.5V14"/><path d="M7.5 9.8 12 14.3l4.5-4.5"/></symbol>
@@ -1938,7 +1939,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v62</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v63</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -1960,6 +1961,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <button class="tab" data-view="events"><span class="tabIc"><svg class="ic"><use href="#i-sparkle"/></svg></span>الفعاليات</button>
       <button class="tab" data-view="schools"><span class="tabIc"><svg class="ic"><use href="#i-school"/></svg></span>فعاليات المدارس</button>
       <button class="tab" data-view="prisons"><span class="tabIc"><svg class="ic"><use href="#i-building"/></svg></span>المؤسسات الإصلاحية</button>
+      <button class="tab" data-view="disab"><span class="tabIc"><svg class="ic"><use href="#i-access"/></svg></span>ذوي الإعاقة</button>
     </div>
     <div class="navGroup" data-grp-office><h5><svg class="ic"><use href="#i-archive"/></svg>مكتب الإدارة</h5>
       <button class="tab" data-view="tasks"><span class="tabIc"><svg class="ic"><use href="#i-tasks"/></svg></span>المهام والمتابعات<span class="navBadge" id="nb_tasks" hidden></span></button>
@@ -2345,6 +2347,21 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
     <button class="btn btn-p" id="dsh_show" title="ملء الشاشة بخط كبير لاجتماع الإدارة"><svg class="ic"><use href="#i-target"/></svg>وضع العرض</button>
   </section>
   <div id="dsh_body"></div>
+</main>
+<main class="wrap view" id="vDisab" hidden>
+  <div class="crumb" id="crumb_disab"></div>
+  <h1 class="pageHead" id="head_disab"></h1>
+  <section class="card filters dsBar">
+    <div class="f" style="max-width:110px"><label for="ds_year">السنة</label><select id="ds_year"></select></div>
+    <div class="monthBar" id="ds_qs" role="tablist"></div>
+    <span class="dsPer" id="ds_per"></span><span style="flex:1"></span>
+    <button class="btn" id="ds_edit"></button>
+    <button class="btn" id="ds_copyAll" title="نسخ التقرير كاملاً إلى الربع التالي">⧉ نسخ للربع التالي</button>
+    <button class="btn" id="ds_folder" title="مجلد الصور على هذا الجهاز">مجلد الصور</button>
+    <button class="btn btn-p" id="ds_print"><svg class="ic"><use href="#i-print"/></svg>طباعة التقرير</button>
+  </section>
+  <div id="ds_photoBar"></div><div class="hint" id="ds_upd" style="margin:0 0 6px"></div>
+  <div id="ds_body"></div>
 </main>
 <main class="wrap view" id="vPrisons" hidden>
   <div class="crumb" id="crumb_prisons"></div>
@@ -4286,7 +4303,7 @@ const qLocked=q=>!!YR().locks[q??Q()];
 const PAGES=[['exec','الخطة التنفيذية'],['strat','الخطة الاستراتيجية'],
   ['monthly','المتابعة الشهرية'],['events','الفعاليات'],
   ['tasks','المهام والمتابعات'],['arch','الأرشيف والمذكرات'],
-  ['schools','فعاليات المدارس'],['prisons','المؤسسات الإصلاحية والعقابية'],
+  ['schools','فعاليات المدارس'],['prisons','المؤسسات الإصلاحية والعقابية'],['disab','ذوي الإعاقة'],
   ['dir','الدليل والمراسلات']];
 /* الصفحات المتاحة للدور افتراضياً — تُستعمل عند إنشاء الحساب فقط */
 function defaultPages(role){
@@ -7708,6 +7725,253 @@ function repCardsPrint(kind,id){
     addEventListener('focus',chk); addEventListener('online',chk);
   }
 })();
+/* ══════════════════════════════════════════════════════════════════
+   صفحة «ذوي الإعاقة» — تقرير برامج ذوي الإعاقة لكل ربع
+   كل ربع سجل واحد (مخزَّن مع سجلات النظام في المهام بعلامة led:'disab' فلا يظهر في المهام):
+   الملخص التنفيذي + أقسام، لكل قسم كتل: نص · جدول · مؤشرات · نقاط · صور
+   الصور تبقى ملفات في مجلد على الجهاز؛ النظام يحفظ أسماءها فقط ويعرض نسخاً مصغّرة منها.
+   ══════════════════════════════════════════════════════════════════ */
+const DIS_BT={text:'فقرة نصية',table:'جدول',metrics:'مؤشرات (أرقام)',bullets:'نقاط',photos:'صور'};
+let disY=null, disQ=null, disEdit=false;
+const disId=(y,q)=>`disab-${y}-${q}`;
+const disAll=()=>(OFF().tasks||[]).filter(r=>r&&r.led==='disab');
+const disRec=(y,q)=>disAll().find(r=>r.id===disId(y,q));
+const disUid=()=>'b'+Math.random().toString(36).slice(2,9);
+const disQR=(y,q)=>{const p=n=>String(n).padStart(2,'0'), e=new Date(y,q*3,0).getDate(); return [`01/${p(q*3-2)}/${y}`,`${e}/${p(q*3)}/${y}`]};
+const disCan=()=>isManager()||canSeePlan('disab');
+function disNew(y,q){const r={id:disId(y,q),led:'disab',y:+y,q:+q,summary:[],secs:[],created:new Date().toISOString()}; OFF().tasks.push(r); return r}
+function disTouch(r){r.upd={at:new Date().toISOString(),by:me.name||me.u}; save(true)}
+
+/* ── البيانات المعتمدة: تقريرا الربع الأول والثالث 2026 (تُدرج مرة واحدة إن لم يوجدا) ── */
+function disSeed(){
+  if(!isManager())return;
+  let ch=0;
+  if(!disRec(2026,1)){ch++; const r=disNew(2026,1); Object.assign(r,{seed:1,summary:[{n:'2',l:'محاضرتان بمركز قطر الثقافي للصم'},{n:'11',l:'عضواً في برنامج الضياء'},{n:'32',l:'طالباً في مراكز تحفيظ القرآن'},{n:'30',l:'حضور نادي القراءة'},{n:'2',l:'محاضرتان بمجمع التربية السمعية'},{n:'11',l:'طفلاً في فعالية القسم النسائي'}],
+    secs:[
+     {id:disUid(),name:'إنجازات قسم الإرشاد الديني',blocks:[
+       {id:disUid(),type:'text',title:'أولاً: تقديم محاضرة للملتقى السنوي لفئة ذوي الإعاقة بالدفاع المدني',text:'تم ترشيح محاضرين للملتقى السنوي للموظفين من فئة ذوي الإعاقة، وتضمن محاضرة لفئة الرجال بعنوان (الهمة في العمل)، وذلك يوم الاثنين الموافق: 19/01/2026م بمقر نادي الضباط بالإدارة العامة للدفاع المدني، من الساعة 8:00 حتى الساعة 9:15 صباحاً، وألقاها الدكتور / أحمد عبد القادر الفرجابي.'},
+       {id:disUid(),type:'table',title:'محاضرات بمركز قطر الثقافي للصم',cols:['اسم الشيخ','رقم الجوال','عنوان المحاضرة','اليوم','التاريخ'],rows:[['عبد الله مثنى الأبارة','55158954','مكانة شهر شعبان','الخميس','25/01/2026م'],['حمد صالح الدعية','77977750','مكانة الشكر','الأربعاء','28/01/2026م']]},
+       {id:disUid(),type:'text',title:'مركز قطر الثقافي والاجتماعي للمكفوفين — البرامج القرآنية (برنامج الضياء)',text:'وهو برنامج يهدف إلى تيسير حفظ القرآن الكريم لفئة (ذوي الإعاقة البصرية)، وانطلقت أولى حلقاته بداية من شهر أكتوبر الماضي وبمشاركة "11" عضواً من أعضاء المركز من الرجال -بناء على التسجيل المسبق من أعضاء المركز- ويشرف على هذه الحلقة الشيخ/ عمرو المليكي، حيث يقوم الشيخ بتعليمهم أحكام التجويد وتدريبهم على فنون الأداء وتحسين الصوت ومراجعة محفوظهم من القرآن الكريم (البرنامج مستمر)، وبخصوص النساء سيتم التنسيق للقاءات اعتباراً من عام 2026 وذلك بناء على طلب إدارة المركز في هذا الصدد.'},
+       {id:disUid(),type:'text',title:'مراكز تحفيظ القرآن الكريم',text:'ينتسب عدد "32" طالباً من ذوي الإعاقة بمراكز تعليم القرآن الكريم المنتشرة بالدولة وتحت إشراف إدارة الدعوة والإرشاد الديني بالوزارة ويلقون كل رعاية واهتمام من مدرسيهم ومدراء المراكز ويتم التعامل معهم بحسب إعاقاتهم (إعاقات متنوعة).'},
+       {id:disUid(),type:'text',title:'ثانياً: البرامج الدعوية — نادي القراءة',text:'تم إقامة برنامج نادي القراءة لعدد "2" لقاءات (وهو برنامج مستمر شهرياً)؛ بواقع مرة واحدة شهرياً حيث يتناول الداعية/ عبدالغني بكوش كتاب بصائر وهو أحد الإصدارات الدعوية لقسم الإرشاد الديني، وتناولت اللقاءات عناوين منوعة منها الحديث عن خصائص الدين الإسلامي وما يتميز به الإسلام بصفات تجعله ديناً شاملاً وصالحاً لكل زمان ومكان، وفي اللقاء الثاني تناول المحاضر الحديث عن الإيمان بالقدر (خيره وشره) وهو الركن السادس من أركان الإيمان مبيناً أهمية هذا الركن في حياة المسلم، أما اللقاء فتناول أعمال القلوب حيث كان اللقاء ثرياً بالمعلومات القيمة التي قدمها الشيخ والحوار الذي دار بينه وبين الحضور من منتسبي المركز، حيث كانت المناقشة مستفيضة حول أهم نقاط هذه الموضوعات، بجانب الاستماع إلى أسئلة الحاضرين والإجابة عليها؛ وذلك بحضور بلغ "30" مشاركاً من أعضاء المركز من فئة المكفوفين.'},
+       {id:disUid(),type:'text',title:'مجمع التربية السمعية',text:'تم تنفيذ عدد "2" محاضرات بمقر المجمع بناء على المذكرتين رقم (733456/20253560976) و(3642/2026) المؤرخة بتاريخ 26 رجب 1447هـ الموافق 15 يناير 2026م، والمتضمنة طلب إقامة محاضرات دينية وتوعوية لطلاب مدرستكم، تم إقامة المحاضرات؛ حسب التفاصيل المذكورة في الجدول أدناه:'},
+       {id:disUid(),type:'table',title:'محاضرات مجمع التربية السمعية',cols:['اسم الشيخ','جوال المحاضر','عنوان المحاضرة','التاريخ'],rows:[['محمد نجاح الشرقاوي','50059590','قوة الشباب في بناء مستقبل التعليم','2026/1/21'],['محمد مهدي البحر','77575033','مراقبة وتقوى الله','2026/2/8']]}]},
+     {id:disUid(),name:'فعاليات القسم النسائي — النشاط النسائي لشؤون الدعوة والعلوم الإسلامية',blocks:[
+       {id:disUid(),type:'text',title:'الفعاليات التي تم إنجازها بخصوص ذوي الإعاقة خلال عام 2026',text:'نظم النشاط النسائي لشؤون الدعوة والعلوم الإسلامية بإدارة الدعوة والإرشاد الديني بالوزارة عدد "1" فعالية على مدار الربع الأول، وقد تم التواصل مع أكثر من جهة تستهدف الفئة المذكورة لعمل شراكة مجتمعية ونشر الوعي الشرعي.'},
+       {id:disUid(),type:'table',title:'المحاضرات التي تم طرحها لفئة ذوي الإعاقة خلال الربع الأول من عام 2026م',cols:['اليوم','التاريخ','الوقت والفترة','اسم الفعالية','المكان','المنفذة','الفئة المستهدفة','العدد الفعلي','الملاحظات'],rows:[['الثلاثاء','06/01/2026','الساعة 10 صباحي','مدينة الأخلاق (النظافة)','مدرسة الهداية لذوي الاحتياجات الخاصة','سهلة بسام','أطفال','11','']]}]}]})}
+  if(!disRec(2026,3)){ch++; const r=disNew(2026,3); Object.assign(r,{seed:1,summary:[{n:'06',l:'فئات قابلة للدمج ضمن المراكز القرآنية'},{n:'9753',l:'مستخدماً نشطاً لموقع الصم'},{n:'12',l:'خطبة جمعة مترجمة'},{n:'32',l:'طالباً في مراكز تعليم القرآن'},{n:'40',l:'حضور ندوة مركز المكفوفين'},{n:'38',l:'حضور فعالية التربية السمعية'}],
+    secs:[
+     {id:disUid(),name:'إنجازات قسم الإرشاد الديني',blocks:[
+       {id:disUid(),type:'table',title:'مركز قطر الاجتماعي والثقافي للمكفوفين · مدرسة التربية السمعية للبنين',cols:['المكان','عنوان الندوة','المحاضر','فئة الحضور','الشهر','التاريخ','عدد الحضور'],
+        rows:[['مركز قطر الاجتماعي والثقافي للمكفوفين','أثر الإعلام على حياة الكفيف','الشيخ عبد الله محمد البوعينين','المنتسبون للمركز الثقافي للمكفوفين','سبتمبر','23/09/2026','40'],['مدرسة التربية السمعية للبنين','المسؤولية','بلال السراري','طلاب المدرسة','سبتمبر','16/09/2026','38']]}]},
+     {id:disUid(),name:'إنجازات الشبكة الإسلامية — موقع الصم',blocks:[
+       {id:disUid(),type:'text',title:'بوابة الصم',text:'هي موسوعة إسلامية شاملة ومتكاملة بلغة الإشارة، أُطلقت ضمن مبادرات الشبكة الإسلامية موسوعة دعوية وتعليمية متخصصة تُعنى بخدمة الصم وضعاف السمع من خلال تقديم المحتوى الشرعي والديني بلغة الإشارة. وتُعد من المشاريع الرائدة في العالم الإسلامي، حيث توفر مواد مرئية متنوعة في العقيدة والفقه والتفسير والسيرة النبوية والأخلاق الإسلامية، بهدف تعزيز الوعي الديني وتمكين المستفيدين من تعلم أمور دينهم بأسلوب ميسر، إضافة إلى تقديم خدمات وأدوات تفاعلية تلبي احتياجات هذه الفئة.'},
+       {id:disUid(),type:'metrics',title:'',items:[{n:'19571',l:'مشاهداً للصفحة'},{n:'9753',l:'مستخدماً نشطاً للموقع'},{n:'12',l:'خطب جمعة تمت ترجمتها'}]}]},
+     {id:disUid(),name:'إنجازات القسم النسائي لشؤون القرآن الكريم وعلومه',blocks:[
+       {id:disUid(),type:'metrics',title:'',items:[{n:'5',l:'أساليب تعليمية وتقويمية رئيسية'},{n:'2',l:'كوادر تعليمية ضمن المبادرة'},{n:'1',l:'دليل مطور لذوي الاحتياجات الخاصة ضمن دليل المناهج القرآنية'},{n:'6',l:'فئات قابلة للدمج ضمن المراكز القرآنية'}]},
+       {id:disUid(),type:'bullets',title:'',items:['إدراج ذوي الاحتياجات الخاصة ضمن دليل المناهج القرآنية المطور لعام 2026م، وتخصيص ضوابط وآلية واضحة لقبول الحالات القابلة للدمج، بما يشمل ضعف البصر، والإعاقة الحركية، واضطراب طيف التوحد الخفيف إلى المتوسط، ومتلازمة داون، والإعاقة الذهنية البسيطة، وصعوبات التعلم وتشتت الانتباه.',
+         'إتاحة نظام التقييم المرن لذوات الاحتياجات الخاصة في التقييم والاختبارات القابلات للدمج، إلى جانب عدد من التسهيلات في الاختبارات بما يتناسب مع احتياجاتهن وقدراتهن.',
+         'منح ذوي الاحتياجات الخاصة أولوية في التسجيل بالمراكز ضمن الضوابط والنطاق الجغرافي المعتمد.',
+         'دعم الدمج والتمكين الوظيفي، تم توظيف المحفظة / شيخة سعد بخيت النعيمي من ذوي الإعاقة (كفيفة) كمحفظة بمركز فاطمة الباكر، كما تم تعيين السيدة/ عائشة الشعيبي كمساعدة لها، بما يعكس الاهتمام بتمكين ذوي الاحتياجات الخاصة والاستفادة من كفاءاتهم وقدراتهم في مجال تعليم كتاب الله.']}]},
+     {id:disUid(),name:'صور من الفعاليات',blocks:[
+       {id:disUid(),type:'photos',title:'',items:[{f:'ذوي-الإعاقة-2026-ر3-1.png',cap:'ندوة مركز قطر الاجتماعي والثقافي للمكفوفين'},{f:'ذوي-الإعاقة-2026-ر3-2.png',cap:'فعالية مركز المكفوفين'},{f:'ذوي-الإعاقة-2026-ر3-3.png',cap:'تكريم المحاضر'},{f:'ذوي-الإعاقة-2026-ر3-4.png',cap:'تكريم المحاضر'}]}]}]})}
+  if(ch)save(true);
+}
+
+/* ── مجلد الصور على الجهاز ── */
+const DP={sup:typeof window.showDirectoryPicker==='function', dir:null, perm:'', cache:new Map()};
+function dpIdb(){return new Promise((res,rej)=>{const r=indexedDB.open('motaba-disab',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function dpGetH(){try{const db=await dpIdb();return await new Promise(res=>{const q=db.transaction('h').objectStore('h').get('dir');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
+async function dpSetH(d){try{const db=await dpIdb();await new Promise(res=>{const t=db.transaction('h','readwrite');t.objectStore('h').put(d,'dir');t.oncomplete=res;t.onerror=res})}catch(e){}}
+async function dpLoad(){ if(!DP.sup)return null; if(!DP.dir)DP.dir=await dpGetH(); if(!DP.dir)return null;
+  try{DP.perm=await DP.dir.queryPermission({mode:'readwrite'})}catch(e){DP.perm='denied'} return DP.perm==='granted'?DP.dir:null}
+async function dpChoose(){ if(!DP.sup){toast('اختيار مجلد الصور يعمل في متصفح Chrome أو Edge على الكمبيوتر',true);return null}
+  try{const d=await window.showDirectoryPicker({id:'motaba-disab-photos',mode:'readwrite',startIn:'pictures'}); await dpSetH(d); DP.dir=d; DP.perm='granted'; DP.cache.clear(); toast('تم اختيار مجلد الصور: '+d.name); return d}catch(e){return null}}
+async function dpGrant(){ if(!DP.dir)DP.dir=await dpGetH(); if(!DP.dir)return dpChoose();
+  try{DP.perm=await DP.dir.requestPermission({mode:'readwrite'})}catch(e){DP.perm='denied'} return DP.perm==='granted'?DP.dir:null}
+/* نسخة مصغّرة للعرض فقط — لا تُحمَّل الصورة الأصلية كاملة في الصفحة */
+async function dpThumb(name,w){
+  const k=name+'|'+w; if(DP.cache.has(k))return DP.cache.get(k);
+  const d=await dpLoad(); if(!d)return null;
+  try{const fh=await d.getFileHandle(name); const f=await fh.getFile();
+    let url;
+    try{const bm=await createImageBitmap(f); const sc=Math.min(1,w/bm.width); const c=document.createElement('canvas');
+      c.width=Math.round(bm.width*sc); c.height=Math.round(bm.height*sc); c.getContext('2d').drawImage(bm,0,0,c.width,c.height); bm.close&&bm.close();
+      url=URL.createObjectURL(await new Promise(r=>c.toBlob(r,'image/jpeg',.82)))}catch(e){url=URL.createObjectURL(f)}
+    DP.cache.set(k,url); return url}catch(e){return null}
+}
+/* حفظ صورة في المجلد (نسخة مضغوطة حدها 1600px) وإرجاع اسمها */
+async function dpSave(file,name){
+  const d=(await dpLoad())||(await dpGrant()); if(!d)return null;
+  let blob=file;
+  try{const bm=await createImageBitmap(file); const sc=Math.min(1,1600/Math.max(bm.width,bm.height));
+    if(sc<1||file.size>900000){const c=document.createElement('canvas'); c.width=Math.round(bm.width*sc); c.height=Math.round(bm.height*sc);
+      c.getContext('2d').drawImage(bm,0,0,c.width,c.height); blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85)); if(!/\.jpe?g$/i.test(name))name=name.replace(/\.[^.]+$/,'')+'.jpg'}
+    bm.close&&bm.close()}catch(e){}
+  const fh=await d.getFileHandle(name,{create:true}); const w=await fh.createWritable(); await w.write(blob); await w.close();
+  [...DP.cache.keys()].filter(k=>k.startsWith(name+'|')).forEach(k=>DP.cache.delete(k)); return name;
+}
+async function dpPaint(root,w){
+  const imgs=[...(root||document).querySelectorAll('img[data-dp]')]; if(!imgs.length)return;
+  const ok=await dpLoad();
+  imgs.forEach(async im=>{const fig=im.closest('figure');
+    if(!ok){fig&&fig.classList.add('dpNo'); return}
+    const u=await dpThumb(im.dataset.dp,w||520); if(u){im.src=u; fig&&fig.classList.remove('dpNo','dpMiss')} else fig&&fig.classList.add('dpMiss')});
+}
+
+/* ── عرض التقرير (الشاشة والطباعة) ── */
+function disHTML(r){
+  const [a,b]=disQR(r.y,r.q), num=v=>{const n=+String(v||'').replace(/[^\d.]/g,''); return n&&String(v).trim()===String(n)?n.toLocaleString('en'):esc(String(v||''))};
+  const blk=x=>{
+    const T=x.title?`<div class="dsBT">${esc(x.title)}</div>`:'';
+    if(x.type==='text')return T+`<p class="dsP">${esc(x.text||'').replace(/\n/g,'<br>')}</p>`;
+    if(x.type==='table')return T+((x.rows||[]).length?`<table class="perT dsT"><thead><tr>${(x.cols||[]).map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${
+      (x.rows||[]).map(rw=>`<tr>${(x.cols||[]).map((c,i)=>`<td${i===0?' class="rt"':''}>${esc(rw[i]||'—')}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'');
+    if(x.type==='metrics')return T+`<div class="dsM">${(x.items||[]).filter(i=>i.n||i.l).map(i=>`<div><b class="tnum">${num(i.n)}</b><span>${esc(i.l||'')}</span></div>`).join('')}</div>`;
+    if(x.type==='bullets')return T+`<ul class="dsU">${(x.items||[]).filter(Boolean).map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`;
+    if(x.type==='photos')return T+`<div class="dsPh">${(x.items||[]).map(p=>`<figure class="dpNo"><img data-dp="${esc(p.f)}" alt=""><span class="dpPh">${esc(p.f)}</span><figcaption>${esc(p.cap||'')}</figcaption></figure>`).join('')}</div>`;
+    return '';
+  };
+  return `<div class="dsW"><div class="dsTop"><b>تقرير الإنجازات المنفذة لذوي الإعاقة</b><span>الربع ${QN[r.q]} لعام ${r.y}م · الفترة من ${a}م إلى ${b}م</span></div>
+    ${(r.summary||[]).length?`<div class="perSecH">الملخص التنفيذي</div><div class="perK dsK">${r.summary.map(i=>`<div><b class="tnum">${num(i.n)}</b><span>${esc(i.l||'')}</span></div>`).join('')}</div>`:''}
+    ${(r.secs||[]).map(s=>`<div class="dsSec"><div class="perSecH">${esc(s.name||'')}</div>${(s.blocks||[]).map(blk).join('')}</div>`).join('')}
+    ${!(r.summary||[]).length&&!(r.secs||[]).length?'<p class="hint">لا توجد بيانات لهذا الربع بعد.</p>':''}</div>`;
+}
+
+/* ── محرّر الإدخال ── */
+function disEditHTML(r){
+  const inp=(p,v,ph,cls)=>`<input class="dsIn ${cls||''}" data-p="${p}" value="${esc(v??'')}" placeholder="${esc(ph||'')}">`;
+  const bar=(si,bi)=>`<span class="dsTools"><button class="rowbtn" data-a="up" data-s="${si}" data-b="${bi}" title="أعلى">▲</button><button class="rowbtn" data-a="dn" data-s="${si}" data-b="${bi}" title="أسفل">▼</button>
+    <button class="rowbtn" data-a="cp" data-s="${si}" data-b="${bi}" title="نسخ إلى الربع التالي">⧉ للربع التالي</button><button class="rowbtn delRow" data-a="del" data-s="${si}" data-b="${bi}" title="حذف">🗑</button></span>`;
+  const blk=(x,si,bi)=>{const P=`s.${si}.b.${bi}`; let h='';
+    if(x.type==='text')h=`<textarea class="dsIn" data-p="${P}.text" rows="4" placeholder="النص">${esc(x.text||'')}</textarea>`;
+    if(x.type==='bullets')h=`<textarea class="dsIn" data-p="${P}.bul" rows="5" placeholder="كل سطر نقطة">${esc((x.items||[]).join('\n'))}</textarea>`;
+    if(x.type==='metrics')h=`<div class="dsMI">${(x.items||[]).map((i,k)=>`<div>${inp(`${P}.i.${k}.n`,i.n,'الرقم','n')}${inp(`${P}.i.${k}.l`,i.l,'الوصف')}<button class="rowbtn delRow" data-a="mdel" data-s="${si}" data-b="${bi}" data-k="${k}">✕</button></div>`).join('')}
+      <button class="btn" data-a="madd" data-s="${si}" data-b="${bi}">＋ مؤشر</button></div>`;
+    if(x.type==='table')h=`<div class="dsTW"><table class="dsTE"><thead><tr>${(x.cols||[]).map((c,k)=>`<th>${inp(`${P}.c.${k}`,c,'عنوان العمود')}<button class="rowbtn delRow" data-a="cdel" data-s="${si}" data-b="${bi}" data-k="${k}" title="حذف العمود">✕</button></th>`).join('')}<th style="width:34px"></th></tr></thead>
+      <tbody>${(x.rows||[]).map((rw,ri)=>`<tr>${(x.cols||[]).map((c,k)=>`<td>${inp(`${P}.r.${ri}.${k}`,rw[k],'')}</td>`).join('')}<td><button class="rowbtn delRow" data-a="rdel" data-s="${si}" data-b="${bi}" data-k="${ri}">✕</button></td></tr>`).join('')}</tbody></table></div>
+      <button class="btn" data-a="radd" data-s="${si}" data-b="${bi}">＋ صف</button> <button class="btn" data-a="cadd" data-s="${si}" data-b="${bi}">＋ عمود</button>`;
+    if(x.type==='photos')h=`<div class="dsPh dsPhE">${(x.items||[]).map((p,k)=>`<figure class="dpNo"><img data-dp="${esc(p.f)}" alt=""><span class="dpPh">${esc(p.f)}</span>
+        ${inp(`${P}.p.${k}.cap`,p.cap,'وصف الصورة','cap')}<div class="dsPhB"><button class="rowbtn" data-a="plink" data-s="${si}" data-b="${bi}" data-k="${k}" title="اختيار ملف لهذه الصورة">↺ ربط</button><button class="rowbtn delRow" data-a="pdel" data-s="${si}" data-b="${bi}" data-k="${k}">✕</button></div></figure>`).join('')}</div>
+      <button class="btn" data-a="padd" data-s="${si}" data-b="${bi}">＋ إضافة صور من الجهاز</button>`;
+    return `<div class="dsBE"><div class="dsBH"><span class="tkPill">${DIS_BT[x.type]}</span>${inp(`${P}.title`,x.title,'عنوان الكتلة (اختياري)','t')}${bar(si,bi)}</div>${h}</div>`};
+  return `<div class="dsEd">
+    <div class="card dsSecE"><div class="dsSH"><b>الملخص التنفيذي</b><span class="hint" style="margin:0">أرقام البطاقات أعلى التقرير</span></div>
+      <div class="dsMI">${(r.summary||[]).map((i,k)=>`<div>${inp(`sum.${k}.n`,i.n,'الرقم','n')}${inp(`sum.${k}.l`,i.l,'الوصف')}<button class="rowbtn delRow" data-a="sdel" data-k="${k}">✕</button></div>`).join('')}
+      <button class="btn" data-a="sadd">＋ بطاقة</button> <button class="btn" data-a="scp" title="نسخ بطاقات الملخص إلى الربع التالي">⧉ للربع التالي</button></div></div>
+    ${(r.secs||[]).map((s,si)=>`<div class="card dsSecE"><div class="dsSH">${inp(`s.${si}.name`,s.name,'اسم القسم / الجهة','sn')}
+      <span class="dsTools"><button class="rowbtn" data-a="sup" data-s="${si}">▲</button><button class="rowbtn" data-a="sdn" data-s="${si}">▼</button>
+      <button class="rowbtn" data-a="seccp" data-s="${si}" title="نسخ القسم كاملاً إلى الربع التالي">⧉ القسم للربع التالي</button><button class="rowbtn delRow" data-a="secdel" data-s="${si}">🗑</button></span></div>
+      ${(s.blocks||[]).map((x,bi)=>blk(x,si,bi)).join('')}
+      <div class="dsAdd">إضافة: ${Object.entries(DIS_BT).map(([k,l])=>`<button class="btn" data-a="badd" data-s="${si}" data-t="${k}">＋ ${l}</button>`).join('')}</div></div>`).join('')}
+    <button class="btn btn-p" data-a="secadd">＋ قسم / جهة جديدة</button></div>`;
+}
+const disNext=(y,q)=>q<4?[y,q+1]:[y+1,1];
+function disCopyTo(what,payload){
+  const r=disRec(disY,disQ), [ny,nq]=disNext(disY,disQ); const t=disRec(ny,nq)||disNew(ny,nq), cl=o=>JSON.parse(JSON.stringify(o));
+  const fresh=b=>{b=cl(b); b.id=disUid(); return b};
+  if(what==='all'){t.summary=cl(r.summary||[]); (r.secs||[]).forEach(s=>t.secs.push({...cl(s),id:disUid(),blocks:(s.blocks||[]).map(fresh)}))}
+  if(what==='sum')t.summary=cl(r.summary||[]);
+  if(what==='sec')t.secs.push({...cl(payload),id:disUid(),blocks:(payload.blocks||[]).map(fresh)});
+  if(what==='blk'){const [s,b]=payload; let ts=t.secs.find(x=>x.name===s.name); if(!ts){ts={id:disUid(),name:s.name,blocks:[]}; t.secs.push(ts)} ts.blocks.push(fresh(b))}
+  disTouch(t); toast(`نُسخ إلى الربع ${QN[nq]} ${ny}`);
+}
+function disWire(r){
+  const box=$('#ds_body'); if(!box)return;
+  const set=(p,v)=>{const a=p.split('.');
+    if(a[0]==='sum'){r.summary[+a[1]][a[2]]=v; return}
+    const s=r.secs[+a[1]]; if(a[2]==='name'){s.name=v; return}
+    const b=s.blocks[+a[3]], f=a[4];
+    if(f==='title'||f==='text')b[f]=v;
+    else if(f==='bul')b.items=v.split('\n').map(x=>x.trim()).filter(Boolean);
+    else if(f==='i')b.items[+a[5]][a[6]]=v;
+    else if(f==='c')b.cols[+a[5]]=v;
+    else if(f==='r'){const rw=b.rows[+a[5]]; rw[+a[6]]=v}
+    else if(f==='p')b.items[+a[5]][a[6]]=v};
+  box.querySelectorAll('[data-p]').forEach(el=>{el.addEventListener('change',()=>{set(el.dataset.p,el.value); disTouch(r)})});
+  box.querySelectorAll('[data-a]').forEach(btn=>btn.onclick=async()=>{
+    const A=btn.dataset.a, si=+btn.dataset.s, bi=+btn.dataset.b, k=+btn.dataset.k, s=r.secs[si], B=s&&s.blocks[bi];
+    const mv=(arr,i,d)=>{const j=i+d; if(j<0||j>=arr.length)return; [arr[i],arr[j]]=[arr[j],arr[i]]};
+    switch(A){
+      case 'sadd':(r.summary=r.summary||[]).push({n:'',l:''});break;
+      case 'sdel':r.summary.splice(k,1);break;
+      case 'scp':disCopyTo('sum');return;
+      case 'secadd':r.secs.push({id:disUid(),name:'قسم / جهة جديدة',blocks:[]});break;
+      case 'secdel':if(!confirm(`حذف «${s.name}» بكل محتواه من هذا الربع؟`))return; r.secs.splice(si,1);break;
+      case 'sup':mv(r.secs,si,-1);break; case 'sdn':mv(r.secs,si,1);break;
+      case 'seccp':disCopyTo('sec',s);return;
+      case 'badd':{const t=btn.dataset.t; s.blocks.push({id:disUid(),type:t,title:'',text:'',items:t==='metrics'?[{n:'',l:''}]:[],cols:t==='table'?['العمود 1','العمود 2','العمود 3']:undefined,rows:t==='table'?[['','','']]:undefined});break}
+      case 'up':mv(s.blocks,bi,-1);break; case 'dn':mv(s.blocks,bi,1);break;
+      case 'del':if(!confirm('حذف هذه الكتلة؟'))return; s.blocks.splice(bi,1);break;
+      case 'cp':disCopyTo('blk',[s,B]);return;
+      case 'madd':B.items.push({n:'',l:''});break; case 'mdel':B.items.splice(k,1);break;
+      case 'radd':B.rows.push(B.cols.map(()=>''));break; case 'rdel':B.rows.splice(k,1);break;
+      case 'cadd':B.cols.push('عمود');B.rows.forEach(x=>x.push(''));break;
+      case 'cdel':if(!confirm(`حذف العمود «${B.cols[k]}»؟`))return; B.cols.splice(k,1);B.rows.forEach(x=>x.splice(k,1));break;
+      case 'pdel':if(!confirm('إزالة الصورة من التقرير؟ (يبقى ملفها في مجلد الجهاز)'))return; B.items.splice(k,1);break;
+      case 'padd':case 'plink':{
+        const fi=document.createElement('input'); fi.type='file'; fi.accept='image/*'; fi.multiple=A==='padd';
+        fi.onchange=async()=>{const fs=[...fi.files]; if(!fs.length)return;
+          if(!(await dpLoad())&&!(await dpGrant()))return toast('اختر مجلد الصور أولاً',true);
+          for(let i=0;i<fs.length;i++){const ext=(fs[i].name.match(/\.[a-z0-9]+$/i)||['.jpg'])[0];
+            const nm=A==='plink'?B.items[k].f:`ذوي-الإعاقة-${r.y}-ر${r.q}-${Date.now().toString(36)}${i}${ext}`;
+            const saved=await dpSave(fs[i],nm); if(!saved)continue;
+            if(A==='plink')B.items[k].f=saved; else B.items.push({f:saved,cap:''})}
+          disTouch(r); disPaint()};
+        fi.click(); return}
+    }
+    disTouch(r); disPaint();
+  });
+}
+/* ── الصفحة ── */
+function disRender(){
+  disSeed();
+  const t=todayISO(); if(disY==null){disY=+t.slice(0,4); disQ=Math.ceil(+t.slice(5,7)/3); if(!disRec(disY,disQ)&&disRec(2026,3)){disY=2026;disQ=3}}
+  const ys=[...new Set([...disAll().map(r=>+r.y),+t.slice(0,4),disY])].sort();
+  $('#ds_year').innerHTML=ys.map(y=>`<option${y===disY?' selected':''}>${y}</option>`).join('');
+  $('#ds_qs').innerHTML=[1,2,3,4].map(q=>`<button class="mBtn${q===disQ?' on':''}" data-dq="${q}" role="tab">الربع ${QN[q]}${disRec(disY,q)?'<span class="dot"></span>':''}</button>`).join('');
+  $('#ds_qs').querySelectorAll('[data-dq]').forEach(b=>b.onclick=()=>{disQ=+b.dataset.dq; disRender()});
+  $('#ds_year').onchange=()=>{disY=+$('#ds_year').value; disRender()};
+  $('#ds_edit').hidden=!disCan(); $('#ds_edit').innerHTML=disEdit?`${icon('check')}إنهاء التعديل`:`${icon('edit')}تعديل المدخلات`;
+  $('#ds_edit').classList.toggle('btn-p',disEdit);
+  disPaint();
+}
+function disPaint(){
+  const r=disRec(disY,disQ), [a,b]=disQR(disY,disQ);
+  $('#ds_per').textContent=`الربع ${QN[disQ]} ${disY} · من ${a} إلى ${b}`;
+  $('#ds_upd').textContent=r&&r.upd?`آخر تعديل ${dmy(r.upd.at.slice(0,10))} — ${r.upd.by}`:'';
+  $('#ds_copyAll').hidden=!r||!disCan();
+  const body=$('#ds_body');
+  if(!r){body.innerHTML=`<div class="card" style="padding:24px;text-align:center"><p class="hint">لا يوجد تقرير للربع ${QN[disQ]} ${disY} بعد.</p>
+    ${disCan()?`<button class="btn btn-p" id="ds_new">${icon('plus')}إنشاء تقرير هذا الربع</button> ${disRec(...(disQ>1?[disY,disQ-1]:[disY-1,4]))?`<button class="btn" id="ds_fromPrev">⧉ إنشاؤه بنسخ الربع السابق</button>`:''}`:''}</div>`;
+    if($('#ds_new'))$('#ds_new').onclick=()=>{disNew(disY,disQ); disEdit=true; save(true); disRender()};
+    if($('#ds_fromPrev'))$('#ds_fromPrev').onclick=()=>{const [py,pq]=disQ>1?[disY,disQ-1]:[disY-1,4]; const p=disRec(py,pq), cl=o=>JSON.parse(JSON.stringify(o));
+      const n=disNew(disY,disQ); n.summary=cl(p.summary||[]); n.secs=(p.secs||[]).map(s=>({...cl(s),id:disUid(),blocks:(s.blocks||[]).map(x=>({...cl(x),id:disUid()}))})); disEdit=true; disTouch(n); disRender()};
+    return}
+  body.innerHTML=disEdit?disEditHTML(r):`<div class="card dsView">${disHTML(r)}</div>`;
+  if(disEdit)disWire(r);
+  dpPaint(body,520).then(()=>disPhotoBar());
+}
+async function disPhotoBar(){
+  const el=$('#ds_photoBar'); if(!el)return; const r=disRec(disY,disQ);
+  const has=r&&(r.secs||[]).some(s=>(s.blocks||[]).some(b=>b.type==='photos'&&(b.items||[]).length));
+  if(!DP.sup){el.innerHTML=has?`<div class="lockBanner">${icon('alert')}<span>الصور محفوظة في مجلد على جهاز الكمبيوتر، وتُعرض في متصفح Chrome أو Edge على ذلك الجهاز.</span></div>`:''; return}
+  const d=await dpLoad();
+  el.innerHTML=d?`<span class="dsPhOk">${icon('check')}مجلد الصور: <b>${esc(d.name)}</b></span>`
+    :has?`<div class="lockBanner">${icon('alert')}<span>${DP.dir?'اضغط «عرض الصور» للسماح للنظام بقراءة مجلد الصور على هذا الجهاز.':'اختر مجلد الصور على هذا الجهاز مرة واحدة، والنظام يعرض الصور منه دون رفعها.'}</span>
+      <button class="btn" id="ds_grant">${DP.dir?'عرض الصور':'اختيار مجلد الصور'}</button></div>`:'';
+  if($('#ds_grant'))$('#ds_grant').onclick=async()=>{await dpGrant(); disPaint()};
+}
+async function disPrint(){
+  const r=disRec(disY,disQ); if(!r){toast('لا يوجد تقرير لهذا الربع',true);return}
+  const [a,b]=disQR(r.y,r.q);
+  const tmp=document.createElement('div'); tmp.innerHTML=disHTML(r);
+  const ok=await dpLoad();
+  for(const im of tmp.querySelectorAll('img[data-dp]')){const u=ok&&await dpThumb(im.dataset.dp,1000); const fig=im.closest('figure');
+    if(u){im.src=u; fig.classList.remove('dpNo')} else fig.remove()}
+  repPrint('تقرير برامج ذوي الإعاقة',`الربع ${QN[r.q]} لعام ${r.y}م · الفترة من ${a}م إلى ${b}م`,tmp.innerHTML);
+}
+
 const openMemoReplies=id=>openReplies('memos',id);
 const openTaskReplies=id=>openReplies('tasks',id);
 /* مسار الردود والإنجاز للمذكرة: مربعات الجهات ثم مربع إدارة الدعوة (الإنجاز النهائي) */
@@ -8683,6 +8947,10 @@ function offWire(){
   on('#z_report','click',()=>offReport('prisons'));
   on('#z_repDate','click',()=>offReport('prisons','dates'));
   on('#z_perRep','click',()=>perRepOpen('prisons'));
+  on('#ds_edit','click',()=>{disEdit=!disEdit; disRender()});
+  on('#ds_print','click',()=>disPrint());
+  on('#ds_folder','click',async()=>{await dpChoose(); disPaint()});
+  on('#ds_copyAll','click',()=>{const [ny,nq]=disNext(disY,disQ); if(disRec(ny,nq)&&!confirm(`يوجد تقرير للربع ${QN[nq]} ${ny}. إضافة محتوى هذا الربع إليه؟`))return; disCopyTo('all')});
   on('#h_perRep','click',()=>perRepOpen('schools'));
   on('#z_ig','click',()=>igOpen('prisons'));
   on('#z_clone','click',()=>{const ids=new Set(zPicked()); const L=(OFF().prisons||[]).filter(r=>ids.has(r.id));
@@ -12667,13 +12935,14 @@ const VIEW_META={
   prisons:{crumb:['مكتب الإدارة','المؤسسات الإصلاحية والعقابية'],
     title:()=>`الإحصائية الشهرية للمؤسسات الإصلاحية والعقابية — ${pzPeriod()}`},
   dir:{crumb:['مكتب الإدارة','الدليل والمراسلات'],title:()=>'دليل الأرقام والمراسلات'},
+  disab:{crumb:['الفعاليات والمتابعة الدورية','ذوي الإعاقة'],title:()=>`تقرير برامج ذوي الإعاقة — الربع ${QN[disQ||1]} ${disY||state.year}`},
   dash:{crumb:['القيادة','لوحة القيادة'],title:()=>`لوحة القيادة — الإنجاز الحي للإدارة ${state.year}`}};
 function paintHead(){
   const m=VIEW_META[view]; if(!m)return;
   const c=$('#crumb_'+view), h=$('#head_'+view);
   if(c)c.innerHTML=`<span>النظام</span><span class="sep">›</span><span>${esc(m.crumb[0])}</span>
     <span class="sep">›</span><b>${esc(m.crumb[1])}</b>`;
-  const HI={dash:'chart',exec:'flag',strat:'target',monthly:'cal',events:'sparkle',schools:'school',prisons:'building',tasks:'tasks',arch:'archive',dir:'phone'};
+  const HI={dash:'chart',exec:'flag',strat:'target',monthly:'cal',events:'sparkle',schools:'school',prisons:'building',disab:'access',tasks:'tasks',arch:'archive',dir:'phone'};
   if(h)h.innerHTML=`<span class="headIc"><svg class="ic"><use href="#i-${HI[view]||'cal'}"/></svg></span><span${view==='prisons'?' style="font-size:16px"':''}>${esc(m.title())}</span>
     <small>${esc(isManager()?'كل الأقسام':(me.dept||me.name))}</small>`;
 }
@@ -12691,11 +12960,11 @@ function setView(v){
   $('#vMonthly').hidden=v!=='monthly';$('#vEvents').hidden=v!=='events';
   $('#vTasks').hidden=v!=='tasks';$('#vArch').hidden=v!=='arch';
   $('#vSchools').hidden=v!=='schools';$('#vDir').hidden=v!=='dir';
-  $('#vPrisons').hidden=v!=='prisons'; $('#vDash').hidden=v!=='dash';
+  $('#vPrisons').hidden=v!=='prisons'; $('#vDash').hidden=v!=='dash'; $('#vDisab').hidden=v!=='disab';
   if(v==='dash')dshRender();
   if(v==='monthly')mRender(); if(v==='events')vRender();
   if(v==='tasks')tRender(); if(v==='arch')aRender();
-  if(v==='schools')hRender(); if(v==='dir')dRender(); if(v==='prisons')zRender();
+  if(v==='schools')hRender(); if(v==='dir')dRender(); if(v==='prisons')zRender(); if(v==='disab')disRender();
   paintHead(); $('#sidebar').classList.remove('open');
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.view===v));
   $('#hSub').textContent=subTitle();
