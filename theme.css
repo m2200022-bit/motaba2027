@@ -583,3 +583,9 @@ html[data-theme] .tkGoHint{display:inline-flex;align-items:center;gap:3px;font-s
 html[data-theme] .tkGoHint .ic{width:11px;height:11px}
 html[data-theme] tr.tkGoR:hover .tkGoHint,html[data-theme] tr.tkGoR:focus-within .tkGoHint{opacity:1}
 }
+
+/* ══════════ v56 — إثبات مطابقة ملف القسم ══════════ */
+@media screen{
+html[data-theme] .evProof{display:inline-flex;align-items:center;gap:4px;background:#E8F5EE;color:#1E7A46;border:1px solid #BFE3CD;border-radius:999px;padding:1px 9px;font-weight:800;font-size:11.5px}
+html[data-theme] .evProof .ic{width:12px;height:12px}
+}
