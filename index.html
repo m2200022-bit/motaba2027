@@ -1738,7 +1738,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline-offset:1
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=54">
+<link rel="stylesheet" href="theme.css?v=55">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -1938,7 +1938,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v54</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v55</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -4895,7 +4895,7 @@ function tkAdvTitle(title,rep){
 }
 /* مهمة «طلب الفعاليات الشهرية»: الطلب يكون عن الشهر بعد التالي لشهر المهمة (تاريخ الاستحقاق)
    — مهمة نوفمبر ← فعاليات يناير، مهمة ديسمبر ← فعاليات فبراير… يُضبط اسم الشهر والسنة في العنوان تلقائياً */
-const TK_EVREQ_RE=/طلب\s*(?:ال)?فعاليات/;
+const TK_EVREQ_RE=/طلب(?:ات)?\s*(?:ال)?فعاليات/;
 function tkEvReqTitle(t){
   const title=t.title||'', iso=t.due||t.start||''; if(!TK_EVREQ_RE.test(title)||!/^\d{4}-\d{2}/.test(iso))return title;
   const M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
@@ -5425,7 +5425,7 @@ function tkTimeline(t){
 let tView=[];
 function tRender(){
   /* تصحيح شهر «طلب الفعاليات الشهرية» في المهام المفتوحة بحسب شهر استحقاقها */
-  if(isManager()){let ch=0; (OFF().tasks||[]).forEach(t=>{if(t.done||t.led||t.fromCal)return; const nt=tkEvReqTitle(t); if(nt!==t.title){t.title=nt; ch++}}); if(ch)save()}
+  if(isManager()){let ch=0; (OFF().tasks||[]).forEach(t=>{if(t.done||t.led||t.fromCal||t.cal)return; const nt=tkEvReqTitle(t); if(nt!==t.title){t.title=nt; ch++}}); if(ch)save()}
   $('#t_fDeptWrap').hidden=!isManager();
   offSelect($('#t_fKind'),OFF_KINDS,'كل الأنواع',$('#t_fKind').value);
   offSelect($('#t_fDept'),memoSecs(),'كل الجهات',$('#t_fDept').value);
@@ -5798,6 +5798,9 @@ function calAutoSpawn(silent){
   if(!me||!state.office)return 0;
   let n=0, ren=0;
   calAll().forEach(c=>{
+    /* بند «طلب الفعاليات» عنوانه عام: يُزال أي «لشهر … سنة» من آخره (الرزنامة تضيف الشهر المطلوب تلقائياً) */
+    if(TK_EVREQ_RE.test(c.title||'')){const g=String(c.title).replace(/\s*(?:لشهر|شهر)\s*(?:يناير|فبراير|مارس|أبريل|ابريل|إبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر)\s*[/\-–]?\s*(?:20\d{2})?\s*$/,'').trim();
+      if(g&&g!==c.title){c.title=g; ren++}}
     calPending(c).forEach(p=>{calSpawn(c,p);n++});
     /* تحديث عناوين المهام المحوَّلة سابقاً إلى صيغة الأسبوع/الشهر/الربع */
     Object.entries(c.spawned||{}).forEach(([key,tid])=>{const t=OFF().tasks.find(x=>x.id===tid); if(!t||t.done)return;
