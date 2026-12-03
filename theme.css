@@ -576,3 +576,10 @@ html[data-theme] .repFile .ic{width:14px;height:14px}
 html[data-theme] #vTasks .tkGrpH{display:none!important}
 html[data-theme] #vTasks .tkC.tg1{border-top:3px solid #E0B43A!important}
 }
+
+/* ══════════ v53 — صفوف تذكير الأقسام بالمتأخر تفتح ردّ القسم ══════════ */
+@media screen{
+html[data-theme] .tkGoHint{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--primary,#8A1538);background:var(--soft,#F1E6D3);border-radius:999px;padding:1px 8px;margin-inline-start:6px;opacity:0;transition:opacity .15s;white-space:nowrap}
+html[data-theme] .tkGoHint .ic{width:11px;height:11px}
+html[data-theme] tr.tkGoR:hover .tkGoHint,html[data-theme] tr.tkGoR:focus-within .tkGoHint{opacity:1}
+}
