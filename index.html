@@ -1738,7 +1738,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline-offset:1
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=60">
+<link rel="stylesheet" href="theme.css?v=61">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -1938,7 +1938,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v60</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v61</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -2302,6 +2302,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <button class="btn" id="h_imp"><svg class="ic"><use href="#i-up"/></svg>استيراد من ملف</button>
       <button class="btn" id="h_paste"><svg class="ic"><use href="#i-edit"/></svg>نسخ ولصق</button>
       <button class="btn" id="h_undoImp" hidden><svg class="ic"><use href="#i-trash"/></svg>تراجع عن استيراد اليوم</button>
+      <button class="btn icoRep perBtn" id="h_perRep" title="تقرير فترة (من — إلى) بالإجماليات" aria-label="تقرير فترة بالإجماليات"><svg class="ic"><use href="#i-bars"/></svg> تقرير فترة</button>
       <button class="btn icoRep" id="h_repDate" title="طباعة تقرير حسب فترة أو تاريخ معيّن" aria-label="طباعة تقرير حسب فترة أو تاريخ معيّن"><svg class="ic"><use href="#i-print"/></svg><svg class="ic"><use href="#i-cal"/></svg> تقرير بفترة</button>
       <button class="btn" id="h_lvls" title="إضافة مرحلة دراسية أو تعديلها"><svg class="ic"><use href="#i-cog"/></svg>المراحل</button>
       <button class="btn btn-d" id="h_del"><svg class="ic"><use href="#i-trash"/></svg>حذف المعروض</button>
@@ -2367,7 +2368,8 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
     <button class="btn" id="z_xlsx"><svg class="ic"><use href="#i-dl"/></svg>تصدير إكسل</button>
     <button class="btn btn-p" id="z_report"><svg class="ic"><use href="#i-print"/></svg>تقرير المؤسسات العقابية</button>
     <button class="btn" id="z_ig" title="إنفوجرافيك شامل لكل المدخلات حسب الفترة التي تختارها — للعرض والطباعة PDF"><svg class="ic"><use href="#i-chart"/></svg>إنفوجرافيك</button>
-    <button class="btn icoRep" id="z_repDate" title="طباعة تقرير حسب فترة أو تاريخ معيّن" aria-label="طباعة تقرير حسب فترة أو تاريخ معيّن"><svg class="ic"><use href="#i-print"/></svg><svg class="ic"><use href="#i-cal"/></svg></button>
+    <button class="btn icoRep perBtn" id="z_perRep" title="تقرير فترة (من — إلى) بالإجماليات" aria-label="تقرير فترة بالإجماليات"><svg class="ic"><use href="#i-bars"/></svg> تقرير فترة</button>
+      <button class="btn icoRep" id="z_repDate" title="طباعة تقرير حسب فترة أو تاريخ معيّن" aria-label="طباعة تقرير حسب فترة أو تاريخ معيّن"><svg class="ic"><use href="#i-print"/></svg><svg class="ic"><use href="#i-cal"/></svg></button>
     <button class="btn" id="z_clone" disabled title="استنساخ البرامج المحدَّدة إلى شهر تختاره"><svg class="ic"><use href="#i-plus"/></svg>استنساخ المحدد</button>
     <button class="btn btn-p" id="z_add"><svg class="ic"><use href="#i-plus"/></svg>إضافة سجل</button>
     <button class="btn btn-d" id="z_del" disabled><svg class="ic"><use href="#i-trash"/></svg>حذف المحدد</button>
@@ -7768,6 +7770,107 @@ function offRangeRead(page){
     return {y,months:ms,label:a===b?`${MN[a]} ${y}`:`الفترة من ${MN[a]} إلى ${MN[b]} ${y}`}}
   return null;
 }
+/* ══════════ تقرير فترة (من — إلى) بالإجماليات: المؤسسات الإصلاحية وفعاليات المدارس — قراءة فقط ══════════ */
+function perRepOpen(page){
+  const t=todayISO(), y=+t.slice(0,4), m=+t.slice(5,7), pad=n=>String(n).padStart(2,'0'), last=(yy,mm)=>new Date(yy,mm,0).getDate();
+  const q=Math.ceil(m/3);
+  const P={month:[`${y}-${pad(m)}-01`,`${y}-${pad(m)}-${last(y,m)}`],
+    quarter:[`${y}-${pad(q*3-2)}-01`,`${y}-${pad(q*3)}-${last(y,q*3)}`],
+    half:m<=6?[`${y}-01-01`,`${y}-06-30`]:[`${y}-07-01`,`${y}-12-31`],
+    year:[`${y}-01-01`,`${y}-12-31`]};
+  const T=page==='prisons'?'تقرير فترة — المؤسسات الإصلاحية':'تقرير فترة — فعاليات المدارس';
+  offDrawer(T,'إجماليات الفترة من — إلى · قراءة فقط',`
+    <div class="sec"><h3>${icon('cal')}الفترة</h3><div class="in">
+      <div class="perPre">${[['month','هذا الشهر'],['quarter','الربع الحالي'],['half','النصف الحالي'],['year','السنة كاملة']].map(([k,l])=>`<button type="button" class="btn" data-pp="${k}">${l}</button>`).join('')}</div>
+      <div class="g2"><div class="fg"><label>من تاريخ</label><input type="date" id="prFrom" value="${P.month[0]}"></div>
+        <div class="fg"><label>إلى تاريخ</label><input type="date" id="prTo" value="${P.month[1]}"></div></div>
+      ${isManager()?`<div class="fg"><label>القسم</label><select id="prDept"><option value="">كل الأقسام</option>${(page==='prisons'?pzMySecs():deptList()).map(d=>`<option>${esc(d)}</option>`).join('')}</select></div>`:''}
+      <div class="err" id="prErr"></div></div></div>
+    <div id="prOut"></div>`,
+    `<button class="btn btn-p" id="prShow">${icon('bars')}عرض الإجماليات</button><button class="btn" id="prPrint">${icon('print')}طباعة</button><button class="btn" id="prXls">${icon('dl')}إكسل</button><button class="btn" id="dCancel">إغلاق</button>`);
+  $('#drawer').classList.add('wide');
+  $('#dCancel').onclick=closeDrawer;
+  document.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{const v=P[b.dataset.pp]; $('#prFrom').value=v[0]; $('#prTo').value=v[1]; go()});
+  const rd=()=>{let a=$('#prFrom').value, b=$('#prTo').value; if(!a||!b){$('#prErr').textContent='اختر التاريخين';return null} if(a>b)[a,b]=[b,a];
+    $('#prErr').textContent=''; return {from:a,to:b,dept:$('#prDept')?$('#prDept').value:''}};
+  const build=()=>{const F=rd(); if(!F)return null; return page==='prisons'?perRepPz(F):perRepSch(F)};
+  const go=()=>{const D=build(); if(D)$('#prOut').innerHTML=D.html};
+  $('#prShow').onclick=go; $('#prFrom').onchange=go; $('#prTo').onchange=go; if($('#prDept'))$('#prDept').onchange=go;
+  $('#prPrint').onclick=()=>{const D=build(); if(!D)return; repPrint(D.title,D.sub,D.html)};
+  $('#prXls').onclick=()=>{const D=build(); if(!D)return; perRepXls(D)};
+  go();
+}
+const perKpis=K=>`<div class="perK">${K.map(([n,l,s])=>`<div><b class="tnum">${typeof n==='number'?n.toLocaleString('en'):esc(String(n))}</b><span>${esc(l)}</span>${s?`<small>${esc(s)}</small>`:''}</div>`).join('')}</div>`;
+const perTbl=(title,H,rows,tot)=>rows.length?`<h3 class="perH">${esc(title)}</h3><table class="rpT perT"><thead><tr>${H.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${
+  rows.map(r=>`<tr>${r.map((c,i)=>`<td${i===0?' class="rt"':''}>${typeof c==='number'?c.toLocaleString('en'):esc(String(c??'—'))}</td>`).join('')}</tr>`).join('')}${
+  tot?`<tr class="perTot">${tot.map((c,i)=>`<td${i===0?' class="rt"':''}>${typeof c==='number'?c.toLocaleString('en'):esc(String(c??''))}</td>`).join('')}</tr>`:''}</tbody></table>`:'';
+function perYms(F){const out=[]; let y=+F.from.slice(0,4), m=+F.from.slice(5,7); const e=+F.to.slice(0,4)*100+ +F.to.slice(5,7);
+  while(y*100+m<=e){out.push([y,m]); m++; if(m>12){m=1;y++}} return out}
+function perRepPz(F){
+  const secs=F.dept?[F.dept]:pzMySecs(), MS=perYms(F), save0=offRange;
+  const per=`الفترة من ${dmy(F.from)} إلى ${dmy(F.to)}`;
+  const mon=[], bySec={}; let lastSch=null;
+  const lessonNames=new Set();
+  try{ MS.forEach(([y,m])=>{
+    offRange={from:F.from,to:F.to,yms:[`${y}-${m}`],y:String(y),months:[m],label:''};
+    const GR=pzGrandRows(secs);
+    secs.forEach(sc=>{if(!pzIsQuran(sc)&&sc!==PZ_MINAH){pzRows('lesson',sc).forEach(r=>{if(r.preacher)lessonNames.add(String(r.preacher).trim())}); pzRows('preacher',sc).forEach(r=>{if(r.name)lessonNames.add(String(r.name).trim())})}});
+    const D=GR.filter(r=>!r.scholar&&!pzIsQuran(r.sec)), Q=GR.filter(r=>!r.scholar&&pzIsQuran(r.sec)), S=GR.filter(r=>r.scholar);
+    const sum=(A,f)=>A.reduce((a,r)=>a+(+r[f]||0),0);
+    const men=sum(GR.filter(r=>!r.scholar&&pzGender(r.sec)==='رجال'),'ben'), wom=sum(GR.filter(r=>!r.scholar&&pzGender(r.sec)==='نساء'),'ben');
+    if(S.length)lastSch={n:sum(S,'ben'),m,y,names:S.map(r=>r.name)};
+    mon.push({y,m,les:sum(D,'n'),pre:sum(D,'auto'),tea:sum(Q,'auto'),qn:sum(Q,'n'),men,wom,ben:men+wom});
+    GR.filter(r=>!r.scholar).forEach(r=>{const k=r.name; const o=bySec[k]||(bySec[k]={name:r.name,g:pzGender(r.sec),q:pzIsQuran(r.sec),n:0,auto:0,ben:0,months:0});
+      o.n+=+r.n||0; o.auto=Math.max(o.auto,+r.auto||0); o.ben+=+r.ben||0; if(+r.n||+r.ben)o.months++});
+  })}finally{offRange=save0}
+  const T=k=>mon.reduce((a,x)=>a+x[k],0), mx=k=>Math.max(0,...mon.map(x=>x[k]));
+  const K=[[T('les'),'الخواطر والدروس'],[mx('pre'),'الوعاظ والداعيات','أعلى شهر'],[mx('tea'),'المدرسون','أعلى شهر'],[T('qn'),'الحلقات واللقاءات'],
+    [T('ben'),'إجمالي المستفيدين',`رجال ${T('men').toLocaleString('en')} · نساء ${T('wom').toLocaleString('en')}`]];
+  if(lastSch)K.push([lastSch.n,'طلاب المنح الدراسية',`آخر عدد — ${MN[lastSch.m]} ${lastSch.y}`]);
+  const html=`<div class="perW"><div class="perSub">${esc(per)}${F.dept?' · '+esc(F.dept):''} · ${MS.length} ${MS.length===1?'شهر':MS.length===2?'شهران':'أشهر'}</div>${perKpis(K)}
+    ${perTbl('حسب الشهر',['الشهر','الخواطر والدروس','الوعاظ والداعيات','المدرسون','الحلقات واللقاءات','المستفيدون رجال','المستفيدون نساء','إجمالي المستفيدين'],
+      mon.map(x=>[`${MN[x.m]} ${x.y}`,x.les,x.pre,x.tea,x.qn,x.men,x.wom,x.ben]),['الإجمالي',T('les'),mx('pre'),mx('tea'),T('qn'),T('men'),T('wom'),T('ben')])}
+    ${perTbl('حسب البرنامج / القسم',['اسم البرنامج / الجهة','الفئة','الدروس / الحلقات واللقاءات','الوعاظ / المدرسون (أعلى شهر)','المستفيدون','أشهر النشاط'],
+      Object.values(bySec).map(o=>[o.name,o.g,o.n,o.auto,o.ben,o.months]),
+      ['الإجمالي','',Object.values(bySec).reduce((a,o)=>a+o.n,0),'',Object.values(bySec).reduce((a,o)=>a+o.ben,0),''])}
+    ${lastSch?`<p class="perNote">طلاب المنح الدراسية: ${lastSch.n} طالباً (${esc(lastSch.names.join('، '))}) — يُحسب آخر عدد في الفترة ولا يُجمع بين الأشهر.</p>`:''}
+    ${lessonNames.size?`<p class="perNote">الدعاة والداعيات المشاركون في الفترة بلا تكرار: <b>${lessonNames.size}</b>.</p>`:''}
+    <p class="perNote">الوعاظ والمدرسون يُذكر فيهم أعلى شهر لأن الأسماء تتكرر بين الأشهر، والدروس والمستفيدون يُجمعون.</p></div>`;
+  return {title:'تقرير فترة — المؤسسات العقابية والإصلاحية',sub:per,html,
+    xls:[['الشهر','الخواطر والدروس','الوعاظ والداعيات','المدرسون','الحلقات واللقاءات','المستفيدون رجال','المستفيدون نساء','إجمالي المستفيدين'],...mon.map(x=>[`${MN[x.m]} ${x.y}`,x.les,x.pre,x.tea,x.qn,x.men,x.wom,x.ben]),['الإجمالي',T('les'),mx('pre'),mx('tea'),T('qn'),T('men'),T('wom'),T('ben')]]};
+}
+function perRepSch(F){
+  const per=`الفترة من ${dmy(F.from)} إلى ${dmy(F.to)}`;
+  const all=offAll('schools').filter(s=>s&&s.rep!==true&&s.lvl!==true&&(!F.dept||s.dept===F.dept));
+  const dOf=s=>String(s.date||'').slice(0,10);
+  const A=all.filter(s=>dOf(s)>=F.from&&dOf(s)<=F.to);
+  const ben=s=>parseFloat(String(s.count||'').replace(/[^\d.]/g,''))||0;
+  const sumB=X=>X.reduce((a,s)=>a+ben(s),0), uniq=X=>new Set(X.map(s=>s.school).filter(Boolean)).size;
+  const boys=A.filter(s=>schDomain(s)==='بنين'), girls=A.filter(s=>schDomain(s)==='بنات');
+  const weeks=new Set(A.map(s=>`${schYear(s)}-${schMonth(s)}-${s.week||''}`)).size;
+  const K=[[A.length,'الفعاليات'],[uniq(A),'المدارس المستفيدة','بلا تكرار'],[sumB(A),'المستفيدون'],[weeks,'الأسابيع'],
+    [boys.length,'فعاليات البنين',`${uniq(boys)} مدرسة`],[girls.length,'فعاليات البنات',`${uniq(girls)} مدرسة`]];
+  const by=(X,f)=>{const o={}; X.forEach(s=>{const k=f(s)||'—'; (o[k]=o[k]||[]).push(s)}); return o};
+  const D=by(A,s=>s.dept);
+  const depRows=Object.entries(D).sort((a,b)=>b[1].length-a[1].length).map(([d,X])=>[d,X.length,uniq(X),sumB(X),X.filter(s=>schDomain(s)==='بنين').length,X.filter(s=>schDomain(s)==='بنات').length]);
+  const MS=perYms(F), mRows=MS.map(([y,m])=>{const X=A.filter(s=>+schYear(s)===+y&&+schMonth(s)===+m); return [`${MN[m]} ${y}`,X.length,uniq(X),sumB(X)]}).filter(r=>r[1]);
+  const top=Object.entries(by(A,s=>s.school)).filter(([k])=>k!=='—').sort((a,b)=>b[1].length-a[1].length).slice(0,10)
+    .map(([k,X],i)=>[`${i+1}. ${k}`,X.length,sumB(X),[...new Set(X.map(s=>s.dept))].join('، ')]);
+  /* مدارس زارتها الأقسام في السنة نفسها قبل الفترة ولم تُزر خلالها */
+  const yr=+F.from.slice(0,4), seen=new Set(A.map(s=>s.school));
+  const before=all.filter(s=>+schYear(s)===yr&&dOf(s)<F.from&&s.school&&!seen.has(s.school));
+  const miss=Object.entries(by(before,s=>s.school)).map(([k,X])=>[k,X.map(dOf).sort().slice(-1)[0],[...new Set(X.map(s=>s.dept))].join('، ')])
+    .sort((a,b)=>a[1]<b[1]?-1:1).map(r=>[r[0],dmy(r[1]),r[2]]);
+  const html=`<div class="perW"><div class="perSub">${esc(per)}${F.dept?' · '+esc(F.dept):''}</div>${perKpis(K)}
+    ${perTbl('حسب القسم',['القسم','الفعاليات','المدارس','المستفيدون','بنين','بنات'],depRows,['الإجمالي',A.length,uniq(A),sumB(A),boys.length,girls.length])}
+    ${perTbl('حسب الشهر',['الشهر','الفعاليات','المدارس','المستفيدون'],mRows,mRows.length>1?['الإجمالي',A.length,uniq(A),sumB(A)]:null)}
+    ${perTbl('أكثر المدارس استفادة',['المدرسة','الفعاليات','المستفيدون','الأقسام'],top)}
+    ${miss.length?perTbl(`مدارس زِيرت في ${yr} قبل الفترة ولم تُزر خلالها (${miss.length})`,['المدرسة','آخر زيارة','الأقسام'],miss):''}
+    ${!A.length?'<p class="perNote">لا توجد فعاليات مدارس في هذه الفترة.</p>':''}</div>`;
+  return {title:'تقرير فترة — فعاليات المدارس',sub:per,html,
+    xls:[['القسم','الفعاليات','المدارس','المستفيدون','بنين','بنات'],...depRows,['الإجمالي',A.length,uniq(A),sumB(A),boys.length,girls.length]]};
+}
+function perRepXls(D){ xlsQuick(`${D.title} - ${D.sub}`.replace(/[\\/:*?"<>|]/g,'-'),D.xls[0],D.xls.slice(1)) }
 function offReport(page,kind){
   const T={dir:'تقرير الدليل',tasks:'تقرير المهام',arch:'تقرير الأرشيف',schools:'تقرير فعاليات المدارس',
     prisons:'الإحصائية الشهرية للمؤسسات الإصلاحية والعقابية'}[page];
@@ -8556,6 +8659,8 @@ function offWire(){
   on('#z_xlsx','click',()=>{if(pzBenGuard())offXlsx('prisons')});
   on('#z_report','click',()=>offReport('prisons'));
   on('#z_repDate','click',()=>offReport('prisons','dates'));
+  on('#z_perRep','click',()=>perRepOpen('prisons'));
+  on('#h_perRep','click',()=>perRepOpen('schools'));
   on('#z_ig','click',()=>igOpen('prisons'));
   on('#z_clone','click',()=>{const ids=new Set(zPicked()); const L=(OFF().prisons||[]).filter(r=>ids.has(r.id));
     if(!L.length){toast('حدِّد برامج أولاً',true);return} pzCloneDlg(L,'البرامج المحدَّدة')});

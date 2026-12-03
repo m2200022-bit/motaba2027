@@ -606,3 +606,30 @@ html[data-theme] .evrF:not(.on) .evrV{opacity:.6}
   html #printArea .pz tr.ptot td.tnc{text-align:center!important;padding-inline:4pt!important}
   html #printArea .pz tr.ptot td.tnc .tpl.tin{margin:0!important}
 }
+
+/* ══════════ v61 — تقرير فترة بالإجماليات ══════════ */
+.perW .perSub{font-size:13px;color:var(--muted,#6b5a5e);margin:0 0 8px;font-weight:700}
+.perK{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0 0 12px}
+.perK>div{border:1px solid var(--ds-line,#EADFCB);border-radius:10px;padding:10px;text-align:center;background:var(--surface,#fff);border-top:3px solid var(--primary,#8A1538)}
+.perK b{display:block;font-size:24px;font-weight:800;color:var(--primary,#8A1538);line-height:1.2}
+.perK span{display:block;font-size:12.5px;color:var(--text,#2b1a1f);font-weight:700}
+.perK small{display:block;font-size:11px;color:var(--muted,#6b5a5e)}
+.perH{font-size:14px;color:var(--primary-dark,#5E0E26);margin:12px 0 4px;font-weight:800}
+.perT{width:100%;border-collapse:collapse;font-size:12.5px}
+.perT th{background:var(--primary,#8A1538);color:#fff;padding:6px;border:1px solid #6E1030;font-weight:700}
+.perT td{padding:5px 6px;border:1px solid var(--ds-line,#EADFCB);text-align:center}
+.perT td.rt{text-align:right}
+.perT tr.perTot td{background:#F8EEF1;color:#8A1538;font-weight:800}
+.perNote{font-size:12px;color:var(--muted,#6b5a5e);margin:6px 0 0}
+.perPre{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.perPre .btn{height:30px;min-height:30px;font-size:12.5px}
+@media print{
+  #printArea .perK{display:grid;grid-template-columns:repeat(6,1fr);gap:5pt}
+  #printArea .perK>div{border:1px solid #D9C9A6;border-top:3pt solid #8A1538;border-radius:6pt;padding:5pt;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printArea .perK b{font-size:17pt;color:#8A1538}#printArea .perK span{font-size:10pt;font-weight:700}#printArea .perK small{font-size:8.5pt;color:#6b5a5e}
+  #printArea .perH{font-size:12pt;color:#5E0E26;margin:8pt 0 3pt;break-after:avoid}
+  #printArea .perT tr.perTot td{background:#F8EEF1!important;color:#8A1538;font-weight:800;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printArea .perSub{font-size:10.5pt;color:#6b5a5e;margin:0 0 5pt}
+  #printArea .perNote{font-size:9.5pt;color:#6b5a5e;margin:3pt 0}
+  #printArea .perT{break-inside:auto}
+}
