@@ -7270,7 +7270,7 @@ function openPzImport(){
       const g=pzImp.grand, G=pzGrandRec(y,m), gk=dSec==='الإرشاد الديني'?'r1':'r3';
       G[gk]={...(G[gk]||{}),jeha:g.jeha||PZ_JEHA,fia:g.fia||PZ_FIA,ben:g.ben};
     }
-    sysLog('استيراد التقرير الشهري للمؤسسات',`${added} سجل · ${MN[m]} ${y}`);
+    sysLog('استيراد التقرير الشهري للمؤسسات',`${added} سجل${dup?` · تُخطّي ${dup} مكرراً`:''} · ${MN[m]} ${y}`);
     save(); closeDrawer(); zRender(); paintHead();
     toast(added||pzImp.grand?`أُضيف ${added} سجلاً${dup?` · تُخطّي ${dup} مكرراً`:''}${pzImp.grand?' · ونُقل الإجمالي العام':''}`:'كل الصفوف موجودة مسبقاً',!added&&!pzImp.grand);
   };
@@ -9321,7 +9321,7 @@ function impRun(){
   }
   const miss0=(impState.skip||[]).length; if(miss0)setTimeout(()=>toast(`تم تجاهل ${miss0} سطراً لعدم توفر التاريخ أو العنوان أو المدرسة`,true),2600);
   sysLog('استيراد '+IMP_MAPS[kind].label,
-    `أُضيف ${added}${dup?` · تُخطّي ${dup} مكرراً`:''}${part?` · ${part} صفاً ناقص خانات`:''}`);
+    `أُضيف ${added}${dup?` · تُخطّي ${dup} مكرراً`:''}${part?` · ${part} صفاً ناقص خانات`:''}${skipped?` · رُفض ${skipped}`:''}${miss0?` · رُفض ${miss0} لنقص التاريخ أو العنوان أو المدرسة`:''}`);
   save(); closeDrawer();
   ({contacts:dRender,tasks:tRender,memos:aRender,schools:hRender,events:vRender,
     prisons:zRender}[kind])();
