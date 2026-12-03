@@ -1738,7 +1738,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline-offset:1
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=53">
+<link rel="stylesheet" href="theme.css?v=54">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -1938,7 +1938,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v53</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v54</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -5425,7 +5425,7 @@ function tkTimeline(t){
 let tView=[];
 function tRender(){
   /* تصحيح شهر «طلب الفعاليات الشهرية» في المهام المفتوحة بحسب شهر استحقاقها */
-  if(isManager()){let ch=0; (OFF().tasks||[]).forEach(t=>{if(t.done||t.led)return; const nt=tkEvReqTitle(t); if(nt!==t.title){t.title=nt; ch++}}); if(ch)save()}
+  if(isManager()){let ch=0; (OFF().tasks||[]).forEach(t=>{if(t.done||t.led||t.fromCal)return; const nt=tkEvReqTitle(t); if(nt!==t.title){t.title=nt; ch++}}); if(ch)save()}
   $('#t_fDeptWrap').hidden=!isManager();
   offSelect($('#t_fKind'),OFF_KINDS,'كل الأنواع',$('#t_fKind').value);
   offSelect($('#t_fDept'),memoSecs(),'كل الجهات',$('#t_fDept').value);
@@ -5768,7 +5768,10 @@ function calPeriodLabel(c,p){
   if(!p||p.key==='once')return '';
   const y=+p.start.slice(0,4), m=+p.start.slice(5,7), d=+p.start.slice(8,10);
   if(c.mode==='weekly'){const w=Math.min(4,Math.floor((d-1)/7)+1); return ` — الأسبوع ${WK_NAMES[w]} من ${MN[m]}`}
-  if(c.mode==='monthly')return ` لشهر ${MN[m]} ${y}`;
+  if(c.mode==='monthly'){
+    /* «طلب الفعاليات الشهرية»: يُطلب في شهر البند عن الشهر بعد التالي — تذكير 23 نوفمبر ← فعاليات يناير */
+    if(TK_EVREQ_RE.test(c.title||'')){let mm=m+2, yy=y; if(mm>12){mm-=12;yy++} return ` لشهر ${MN[mm]} ${yy}`}
+    return ` لشهر ${MN[m]} ${y}`}
   if(c.mode==='quarterly')return ` للربع ${QN[Math.ceil(m/3)]} ${y}`;
   if(c.mode==='yearly')return ` لعام ${y}`;
   return '';
@@ -7670,6 +7673,28 @@ function repCardsPrint(kind,id){
     <div class="rpT">${isM?'ردود الجهات':'ردود الأقسام'}</div><div class="rpG">${cards}</div></div>`;
   printWithPage('@page{size:A4 portrait;margin:10mm}');
 }
+/* ══════════ تحديث تلقائي فوري عند نشر إصدار جديد ══════════
+   يفحص رقم الإصدار المنشور كل 45 ثانية وعند العودة للنافذة؛ إن تغيّر يُعيد التحميل
+   تلقائياً بعد التأكد من حفظ التعديلات وعدم وجود نافذة تحرير مفتوحة */
+(()=>{
+  let pend=false, busy=false;
+  const cur=()=>(($('#appVer')||{}).textContent||'').trim();
+  const idle=()=>!$('#drawer')?.classList.contains('on')&&!document.querySelector('dialog[open]')&&
+    !(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&document.activeElement.closest('main,.view'));
+  async function go(){ if(!pend)return; if(!idle()){setTimeout(go,4000);return}
+    try{saveNow(); if(typeof saveAndWait==='function')await saveAndWait(4000)}catch(e){}
+    try{toast('تحديث جديد للنظام — يُعاد التحميل…')}catch(e){}
+    setTimeout(()=>location.reload(),700)}
+  async function chk(){ if(busy||pend||document.hidden||!navigator.onLine)return; busy=true;
+    try{const r=await fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store'}); if(r.ok){
+      const m=(await r.text()).match(/id="appVer"[^>]*>\s*(v\d+)\s*</); if(m&&cur()&&m[1]!==cur()){pend=true; go()}}}catch(e){}
+    busy=false}
+  if(location.protocol.startsWith('http')){
+    setTimeout(chk,8000); setInterval(chk,45000);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
+    addEventListener('focus',chk); addEventListener('online',chk);
+  }
+})();
 const openMemoReplies=id=>openReplies('memos',id);
 const openTaskReplies=id=>openReplies('tasks',id);
 /* مسار الردود والإنجاز للمذكرة: مربعات الجهات ثم مربع إدارة الدعوة (الإنجاز النهائي) */
