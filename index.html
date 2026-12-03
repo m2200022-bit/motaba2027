@@ -1738,7 +1738,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline-offset:1
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=59">
+<link rel="stylesheet" href="theme.css?v=60">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -1938,7 +1938,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v59</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v60</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -6787,7 +6787,7 @@ const PZ_TYPES={
     ['quran','حلقات تعليم القرآن الكريم بالمؤسسات العقابية والإصلاحية',
       [['name','اسم البرنامج','text'],['teachers','عدد المدرسين','number'],
        ['ben','المستفيدين','number'],['workdays','أيام العمل','number'],
-       ['halaqat','عدد الحلقات','number'],['circles','إجمالي الحلقات','number'],['execdays','أيام التنفيذ','text']]]]
+       ['halaqat','عدد الحلقات','number'],['circles','إجمالي اللقاءات','number'],['execdays','أيام التنفيذ','text']]]]
 };
 /* النشاط النسائي لشؤون الدعوة: اسم الواعظة والمستفيدون أعمدة في جدول الخواطر نفسه */
 PZ_TYPES[PZ_W_DAWAH]=[
@@ -6849,7 +6849,7 @@ function pzGrand(){
       jeha:gr.jeha??PZ_JEHA,fia:gr.fia??PZ_FIA,ben:bb.man?bb.v:(lb||''),benA:lb||'',benMan:bb.man,dawah:true,act:L.length+P.length}};
   const quran=(key,sec,name)=>{const Q=pzRows('quran',sec); const gr=g[key]||{};
     const au=pick(key,'preachers',Q.reduce((a,x)=>a+(+x.teachers||0),0));
-    const nn=pick(key,'circles',Q.reduce((a,x)=>a+(+x.circles||0),0));
+    const nn=pick(key,'circles',Q.reduce((a,x)=>a+pzCircles(x),0));
     const bb=pick(key,'ben',Q.reduce((a,x)=>a+(+x.ben||0),0));
     return {key,sec,name,auto:au.v,autoA:au.a,autoMan:au.man,n:nn.v,nA:nn.a,nMan:nn.man,
       jeha:gr.jeha??PZ_JEHA,fia:gr.fia??PZ_FIA,ben:bb.v,benA:bb.a,benMan:bb.man,act:Q.length}};
@@ -6963,7 +6963,7 @@ function pzStatPairs(sec){
             [S.filter(x=>(x.notes||'').trim()).length,'ملاحظة متابعة']]}
   if(pzIsQuran(sec)){
     const Q=pzRows('quran',sec);
-    return [[Q.length,'برنامج قرآني'],[Q.reduce((a,x)=>a+(+x.circles||0),0),'حلقة'],
+    return [[Q.length,'برنامج قرآني'],[Q.reduce((a,x)=>a+pzCircles(x),0),'حلقة'],
             [Q.reduce((a,x)=>a+(+x.teachers||0),0),'مدرّس'],
             [Q.reduce((a,x)=>a+(+x.ben||0),0).toLocaleString('en'),'مستفيد']];
   }
@@ -7023,7 +7023,7 @@ function zTables(){
           return `<tr><td>${rc?`<input type="checkbox" class="zPick" data-id="${esc(r.id)}">`:''}</td>
           <td class="tnum">${i+1}</td>${
           cols.map(([k,,ty])=>k==='_g'?`<td><span class="chip">${esc(pzGender(r.sec))}</span></td>`:ty==='dates'?`<td class="tnum" style="white-space:normal;min-width:110px">${(Array.isArray(r[k])&&r[k].length)?r[k].slice().sort().map(d=>`<span style="white-space:nowrap">${esc(dmy(d))}</span>`).join('، '):'—'}</td>`:`<td${(k==='day'||k==='date')&&dayBad(r.day,r.date)?` class="dayBad${k==='date'?' tnum':''}" title="${esc(dayBadMsg(r.day,r.date))}"`:ty==='number'||ty==='date'?' class="tnum"':''}>${
-            esc(r[k]===undefined||r[k]===''?'—':r[k])}${k==='day'&&dayBad(r.day,r.date)?` <span class="dayFix">${icon('alert')}${esc(dayBad(r.day,r.date))}</span>`:''}</td>`).join('')}
+            esc(k==='circles'&&(r[k]===undefined||r[k]==='')&&pzCircles(r)?pzCircles(r):r[k]===undefined||r[k]===''?'—':r[k])}${k==='day'&&dayBad(r.day,r.date)?` <span class="dayFix">${icon('alert')}${esc(dayBad(r.day,r.date))}</span>`:''}</td>`).join('')}
           <td class="rowAct"><button class="rowbtn" data-off="prisons" data-id="${esc(r.id)}">${icon(rc?'edit':'info')}${rc?'تحرير':'عرض'}</button>${
             rc?` <button class="rowbtn" data-zdup="${esc(r.id)}" title="استنساخ هذا البرنامج في الشهر نفسه ثم تعديله">${icon('plus')}استنساخ</button>`:''}</td></tr>`}).join('')
           :`<tr><td colspan="${cols.length+3}" class="emptyRow">لا توجد سجلات لهذا الشهر</td></tr>`}
@@ -7088,7 +7088,7 @@ const PZ_COLS={
   scholar:{students:['عدد الطلاب','الطلاب'],cat:['الصنف'],name:['اسم البرنامج'],start:['تاريخ بداية البرنامج','بداية البرنامج'],
     title:['عنوان البرنامج'],notes:['ملاحظات','الملاحظات']},
   quran:{name:['اسم البرنامج'],teachers:['عدد المدرسين','المدرسين'],ben:['المستفيدين','عدد المستفيدين'],
-    workdays:['أيام العمل'],halaqat:['عدد الحلقات'],circles:['إجمالي الحلقات','الحلقات'],execdays:['أيام التنفيذ']},
+    workdays:['أيام العمل'],halaqat:['عدد الحلقات'],circles:['إجمالي اللقاءات','إجمالي الحلقات','الحلقات'],execdays:['أيام التنفيذ']},
   grand:{name:['اسم البرنامج'],preachers:['عدد الوعاظ'],lessons:['عدد الدروس المنفذة','عدد الدروس','الدروس'],
     jeha:['جهة المتعاونة','الجهة المتعاونة'],fia:['الفئة المستهدفة','الفئة المستفيدة'],ben:['عدد المستفيدين','المستفيدين']},
 };
@@ -7164,6 +7164,8 @@ function openPzImpChoice(){
   $('#ov').classList.add('on');
 }
 let pzImp=null;
+/* إجمالي اللقاءات = عدد الحلقات × أيام العمل (إن لم يُكتب يدوياً) */
+const pzCircles=r=>{const v=+impNum(r&&r.circles||''); if(v)return v; const h=+(r&&r.halaqat)||0, w=+(r&&r.workdays)||0; return h&&w?h*w:0};
 /* سجل الدرس بحسب القسم: النشاط النسائي لشؤون الدعوة ← عمودا «اسم الواعظة» و«المستفيدين» والنوع «محاضرة» إن لم يرد؛
    غيره ← الداعية والفئة والمستفيدون في الملاحظات */
 function pzLessonRec(sec,r){
@@ -7323,7 +7325,7 @@ function pzDupRow(id){
 const PZ_PASTE=[
   ['lesson','الدورات الشرعية (اليوم · التاريخ · النوع · العنوان · ملاحظات)'],
   ['preacher','أسماء الدعاة (م · اسم الواعظ · رقم العنبر) — ويُقبل الجدول بعمودين متجاورين'],
-  ['quran','حلقات القرآن (م · اسم البرنامج · عدد المدرسين · المستفيدين · أيام العمل · إجمالي الحلقات · أيام التنفيذ)'],
+  ['quran','حلقات القرآن (م · اسم البرنامج · عدد المدرسين · المستفيدين · أيام العمل · إجمالي اللقاءات · أيام التنفيذ)'],
   ['scholar','طلاب المنح الدراسية (م · عدد الطلاب · الصنف · اسم البرنامج · تاريخ بداية البرنامج · عنوان البرنامج · ملاحظات)'],
 ];
 /* مطابقة اليوم مع التاريخ: تُرجع اليوم الصحيح إن لم يطابق المكتوب، وإلا '' */
@@ -7498,6 +7500,12 @@ function openPz(id){
       type=((PZ_TYPES[sec]||[])[0]||[])[0];draw()};
     if($('#zType'))$('#zType').onchange=e=>{type=e.target.value;draw()};
     visWire();
+    /* إجمالي اللقاءات يُحسب تلقائياً من عدد الحلقات × أيام العمل ما لم يُكتب يدوياً */
+    const hI=document.querySelector('#drawer [data-o="halaqat"]'), wI=document.querySelector('#drawer [data-o="workdays"]'), cI=document.querySelector('#drawer [data-o="circles"]');
+    if(hI&&wI&&cI){let man=!!cI.value&&+cI.value!==(+hI.value||0)*(+wI.value||0);
+      cI.placeholder='يُحسب: عدد الحلقات × أيام العمل';
+      const calc=()=>{if(man)return; const h=+hI.value||0, w=+wI.value||0; cI.value=h&&w?h*w:''};
+      hI.addEventListener('input',calc); wI.addEventListener('input',calc); cI.addEventListener('input',()=>{man=!!cI.value}); calc()}
     /* تنبيه فوري: اليوم لا يطابق التاريخ */
     const dIn=document.querySelector('#drawer [data-o="day"]'), tIn=document.querySelector('#drawer [data-o="date"]');
     if(dIn&&tIn){const chk=()=>{const m=dayBadMsg(dIn.value,tIn.value); [dIn,tIn].forEach(x=>x.classList.toggle('dayBadIn',!!m));
@@ -8224,13 +8232,13 @@ function pzPrintBody(){
           if(!m[key])m[key]={name:k,g:w?'نساء':'رجال',teachers:0,ben:0,workdays:0,halaqat:0,circles:0,days:new Set(),vis:new Set()};
           (Array.isArray(r.visits)?r.visits:[]).forEach(d=>m[key].vis.add(d));
           m[key].teachers+=+r.teachers||0; m[key].ben+=+r.ben||0;
-          m[key].workdays+=+r.workdays||0; m[key].halaqat+=+r.halaqat||0; m[key].circles+=+r.circles||0;
+          m[key].workdays+=+r.workdays||0; m[key].halaqat+=+r.halaqat||0; m[key].circles+=pzCircles(r);
           if(r.execdays)m[key].days.add(r.execdays)}));
       const A=Object.values(m).sort((a,b)=>(a.g==='نساء')-(b.g==='نساء'));
       const hasV=A.some(x=>x.vis.size);
       if(A.length){
         sb+=tbl('حلقات تعليم القرآن الكريم بالمؤسسات العقابية والإصلاحية',
-          ['م',['اسم البرنامج','w'],['الفئة','d'],'عدد المدرسين','المستفيدين','أيام العمل','عدد الحلقات','إجمالي الحلقات',['أيام التنفيذ','w'],...(hasV?[['تاريخ الزيارة','w']]:[])],
+          ['م',['اسم البرنامج','w'],['الفئة','d'],'عدد المدرسين','المستفيدين','أيام العمل','عدد الحلقات','إجمالي اللقاءات',['أيام التنفيذ','w'],...(hasV?[['تاريخ الزيارة','w']]:[])],
           A.map((r,i)=>`<tr><td class="n"><span class="rn">${i+1}</span></td><td>${cell(r.name)}</td><td class="d">${r.g}</td><td class="n">${r.teachers}</td>
             <td class="n">${r.ben.toLocaleString('en')}</td><td class="n">${r.workdays}</td><td class="n">${r.halaqat||'—'}</td><td class="n">${r.circles}</td>
             <td>${cell([...r.days].join('، '))}</td>${hasV?`<td>${r.vis.size?[...r.vis].sort().map(d=>`<span style="white-space:nowrap">${esc(dmy(d))}</span>`).join('، '):'—'}</td>`:''}</tr>`).join('')
@@ -9007,7 +9015,7 @@ const IMP_MAPS={
       ['lessons','عدد الدروس المنفذة',['عدد الدروس المنفذة','عدد الدروس','الدروس'],impNum],
       ['teachers','عدد المدرسين',['عدد المدرسين','المدرسون','المدرسين','عدد المعلمين'],impNum],
       ['halaqat','عدد الحلقات',['عدد الحلقات'],impNum],
-      ['circles','إجمالي الحلقات',['إجمالي الحلقات','الحلقات'],impNum],
+      ['circles','إجمالي اللقاءات',['إجمالي اللقاءات','إجمالي الحلقات','الحلقات'],impNum],
       ['workdays','أيام العمل',['أيام العمل','عدد أيام العمل'],impNum],
       ['execdays','أيام التنفيذ',['أيام التنفيذ','أيام التنفيذ الأسبوعية'],impTxt],
       ['ben','عدد المستفيدين',['عدد المستفيدين','المستفيدين','المستفيدون','العدد'],impNum],
@@ -12856,7 +12864,7 @@ function igPrisons(R){
   const days=new Set(L.map(x=>x.date).filter(Boolean)).size;
   const preachers=new Set([...P.map(x=>x.name),...L.map(x=>x.preacher)].map(x=>String(x||'').trim()).filter(Boolean)).size;
   const wards=new Set(P.map(x=>String(x.ward||'').trim()).filter(Boolean)).size;
-  const circles=Q.reduce((a,x)=>a+(+x.circles||0),0), teachers=Q.reduce((a,x)=>a+(+x.teachers||0),0), qBen=Q.reduce((a,x)=>a+(+x.ben||0),0);
+  const circles=Q.reduce((a,x)=>a+pzCircles(x),0), teachers=Q.reduce((a,x)=>a+(+x.teachers||0),0), qBen=Q.reduce((a,x)=>a+(+x.ben||0),0);
   /* الأشهر: بيانات كل شهر على حدة */
   const MS=igMonths(R), save0=offRange, monthly=[];
   try{ MS.forEach(([y,m])=>{ offRange={y:String(y),months:[m],label:''};
@@ -12877,7 +12885,7 @@ function igPrisons(R){
   const insW=miss.map(x=>`<li class="w">لم يُضف عدد المستفيدين في ${esc(MN[x.m])} ${esc(x.y)}: ${esc(x.rows.join('، '))} — الأرقام أقل من الواقع حتى تُضاف.</li>`).join('');
   const kinds=igCount(L,'kind'), wd=IG_DAYS.slice(0,5).concat(['الجمعة','السبت']).map(d=>({l:d,v:L.filter(x=>(x.day||igDayOf(x.date))===d).length})).filter((x,i)=>i<5||x.v);
   const titles=igCount(L,'title').slice(0,8);
-  const qProg=igSum(Q,x=>(pzGender(x.sec)==='نساء'?PZ_W_QURAN_NAME:(x.name||'حلقات تعليم القرآن الكريم')),x=>+x.circles||0)
+  const qProg=igSum(Q,x=>(pzGender(x.sec)==='نساء'?PZ_W_QURAN_NAME:(x.name||'حلقات تعليم القرآن الكريم')),x=>pzCircles(x))
     .map(x=>({...x,c:x.l===PZ_W_QURAN_NAME?IG_W:IG_M}));
   const qBenP=igSum(Q,x=>(pzGender(x.sec)==='نساء'?PZ_W_QURAN_NAME:(x.name||'حلقات تعليم القرآن الكريم')),x=>+x.ben||0)
     .map(x=>({...x,c:x.l===PZ_W_QURAN_NAME?IG_W:IG_M}));
