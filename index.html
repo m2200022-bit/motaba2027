@@ -1743,6 +1743,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline-offset:1
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
  if(localStorage.getItem('dawah_theme_night')==='1'){h.setAttribute('data-theme','night');h.classList.add('dark')}}catch(e){}})();</script>
+<style id="tabler-icons-css">
+/* أيقونات Tabler بدل الرموز التعبيرية */
+.tbi-w{display:inline-flex;vertical-align:-.16em;margin-inline-end:.35em;line-height:1}
+.tbi-w.tbi-solo{margin-inline-end:0}
+.tbi{width:1.15em;height:1.15em;flex:none}
+.tbi-dot{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--c);margin-inline-end:.4em;vertical-align:.06em}
+.tbi-dot.tbi-solo{margin-inline-end:0}
+</style>
 </head>
 <body>
 
@@ -1938,7 +1946,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v64</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v65</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -14652,6 +14660,38 @@ addEventListener('beforeprint',()=>{if(!$('#printArea').innerHTML)buildPrint()})
     if(r&&o.t===await hash(r.pw,r.salt))sOk=r}catch(e){}}
   if(sOk){me=sOk;startApp()}
   else{store.del(SKEY);$('#lu').focus()}
+})();
+</script>
+<script id="tabler-icons">
+/* أيقونات Tabler (MIT) بدل الرموز التعبيرية في الواجهة — العرض فقط، النصوص المخزنة لا تتغير */
+(function(){
+var P={"trash": "<path d=\"M4 7l16 0\"/> <path d=\"M10 11l0 6\"/> <path d=\"M14 11l0 6\"/> <path d=\"M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12\"/> <path d=\"M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3\"/>"},M={"🗑": "trash"},D={};
+var keys=Object.keys(M).concat(Object.keys(D)).sort(function(a,b){return b.length-a.length});
+var RE=new RegExp('^(\\s*)('+keys.map(function(k){return k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}).join('|')+')\\uFE0F?[ \\u00A0]?','u');
+var SKIP='textarea,input,select,option,script,style,noscript,svg,[contenteditable],[contenteditable] *,[data-no-icons],[data-no-icons] *';
+function svg(n){return '<svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+P[n]+'</svg>'}
+function fix(t){
+  var p=t.parentNode; if(!p||p.nodeType!==1||p.closest(SKIP))return;
+  var s=t.data, m=RE.exec(s); if(!m)return;
+  var e=m[2], rest=s.slice(m[0].length), el=document.createElement('span');
+  if(D[e]){el.className='tbi-dot';el.style.setProperty('--c',D[e]);}
+  else{var n=M[e]; if(e==='📲'&&/واتس/.test(rest+(p.textContent||'')))n='brand-whatsapp'; el.className='tbi-w'; el.innerHTML=svg(n);}
+  if(!rest.trim()) el.classList.add('tbi-solo');
+  p.insertBefore(el,t); t.data=(m[1]||'')+rest;
+}
+function walk(root){
+  if(root.nodeType===3){fix(root);return}
+  if(root.nodeType!==1&&root.nodeType!==11)return;
+  var w=document.createTreeWalker(root,4,null),a=[],n; while((n=w.nextNode()))a.push(n); a.forEach(fix);
+}
+var q=[],sched=false;
+function flush(){sched=false;var b=q;q=[];b.forEach(walk)}
+function run(){
+  walk(document.body);
+  new MutationObserver(function(ms){ms.forEach(function(m){ if(m.type==='characterData')q.push(m.target); else m.addedNodes.forEach(function(x){q.push(x)}) }); if(!sched){sched=true;requestAnimationFrame(flush)}})
+   .observe(document.body,{childList:true,subtree:true,characterData:true});
+}
+if(document.body)run(); else document.addEventListener('DOMContentLoaded',run);
 })();
 </script>
 </body>
