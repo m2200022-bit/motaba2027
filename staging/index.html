@@ -4,14 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>نظام متابعة خطط إدارة الدعوة والإرشاد الديني</title>
-<link rel="stylesheet" href="assets/base.css?v=3c7d7609">
+<link rel="stylesheet" href="assets/base.css?v=dc902f32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=65">
+<link rel="stylesheet" href="theme.css?v=67">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
  if(localStorage.getItem('dawah_theme_night')==='1'){h.setAttribute('data-theme','night');h.classList.add('dark')}}catch(e){}})();</script>
+<style id="tabler-icons-css">
+/* أيقونات Tabler بدل الرموز التعبيرية */
+.tbi-w{display:inline-flex;vertical-align:-.16em;margin-inline-end:.35em;line-height:1}
+.tbi-w.tbi-solo{margin-inline-end:0}
+.tbi{width:1.15em;height:1.15em;flex:none}
+.tbi-dot{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--c);margin-inline-end:.4em;vertical-align:.06em}
+.tbi-dot.tbi-solo{margin-inline-end:0}
+</style>
 </head>
 <body>
 
@@ -206,7 +214,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v65</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v67</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -466,6 +474,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <button class="btn" id="t_clear"><svg class="ic"><use href="#i-close"/></svg>إعادة ضبط</button>
       <button class="btn tkIco" data-ttab="cal" title="رزنامة المكتب"><svg class="ic"><use href="#i-cal"/></svg></button>
       <button class="btn tkIco" id="t_report" title="تقرير المهام (طباعة / PDF)"><svg class="ic"><use href="#i-print"/></svg></button>
+      <button class="btn tkIco" id="t_deptRep" title="طباعة مهام الأقسام — كل قسم على حدة: المهمة والتاريخ والتأخر"><svg class="ic"><use href="#i-building"/></svg></button>
       <div class="tkSeg" role="group" aria-label="طريقة العرض">
         <button class="btn tkIco" id="t_vGrid" title="بطاقات"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="currentColor" stroke="none"/></svg></button>
         <button class="btn tkIco" id="t_vList" title="جدول"><svg class="ic"><use href="#i-bars"/></svg></button>
@@ -5360,6 +5369,7 @@ function offWire(){
   on('#cal_run','click',()=>{calAutoSpawn(false); calRender(); tStats(); tTable()});
   on('#cal_q','input',calRender); on('#cal_mode','change',calRender);
   on('#t_report','click',()=>offReport('tasks'));
+  on('#t_deptRep','click',()=>tkDeptPrint());
   on('#t_morning','click',tkMorning);
   on('#t_remind','click',tkRemindDlg);
   on('#t_remLog','click',tkRemLog);
@@ -6526,6 +6536,19 @@ async function impAutoUndo1129(){
     setTimeout(()=>alert(`تم التراجع عن كل ما استُورد اليوم 29/11/2026: حُذف ${R.length} سجلاً من ${S.logs.length} عملية استيراد.
 المحذوف موجود في «سلة المحذوفات» ويمكن استرجاعه خلال 30 يوماً.`),300)}
   else save();
+}
+/* مرة واحدة: التراجع عن الفعاليات المستوردة يوم 9/12/2026 حتى 12:22 (بطلب المستخدم) — الفعاليات فقط، بقية الصفحات لا تُمس */
+async function impAutoUndoEv1209(){
+  if(window.IS_STAGING||window.__iu1209||!me||!isManager())return; if(cloudOn()&&(!cloud.ready||!OFF().cloudSeed))return;
+  const T=OFF().tasks||[]; if(T.some(r=>r&&r.led==='flag'&&r.k==='undoImpEv1209')){window.__iu1209=1;return}
+  window.__iu1209=1;
+  const S=impTodayScan('2026-12-09',await impLogsAll(),Date.parse('2026-12-09T09:22:59Z'));
+  const R=S.logs.flatMap(l=>l.recs).concat(S.other).filter(x=>x.c==='events'), nL=S.logs.filter(l=>l.recs.some(x=>x.c==='events')).length;
+  (OFF().tasks=OFF().tasks||[]).push({id:'zflag-undoimpev1209',led:'flag',k:'undoImpEv1209',at:new Date().toISOString(),n:R.length});
+  if(R.length){impUndoApply(R,`تلقائي (مرة واحدة): حُذفت ${R.length} فعالية استُوردت يوم 9/12/2026 من ${nL} عملية استيراد`);
+    setTimeout(()=>alert(`تم التراجع عن استيراد الفعاليات اليوم 9/12/2026: حُذفت ${R.length} فعالية من ${nL} عملية استيراد.
+المحذوف موجود في «سلة المحذوفات» ويمكن استرجاعه خلال 30 يوماً.`),300)}
+  else{save(); setTimeout(()=>alert('لم يُعثر على فعاليات مستوردة اليوم 9/12/2026 حتى الساعة 12:22 — لم يُحذف شيء.'),300)}
 }
 async function impUndoDlg(){
   if(!isManager()){toast('التراجع عن الاستيراد للمدير فقط',true);return}
@@ -9466,6 +9489,7 @@ function startApp(){
     if(String(state.year)===cy){state.q=Math.ceil(cm/3); state.m=cm; state.vm=cm; state.vmAll=false; state.hm=cm; state.hy=cy; state.zm=cm; state.zy=cy; buildPeriod()}}catch(e){}
   renderAll();setView(store.get(KEY+'_view_'+me.u)||'exec');save(true);
   if(!window.__iuT){let n=0; window.__iuT=setInterval(()=>{n++; if(window.__iu1129||n>60){clearInterval(window.__iuT);return} impAutoUndo1129().catch(()=>{})},3000)}
+  if(!window.__iuE){let n=0; window.__iuE=setInterval(()=>{n++; if(window.__iu1209||n>60){clearInterval(window.__iuE);return} impAutoUndoEv1209().catch(()=>{})},3000)}
   if(me.mustChange&&!isManager())toast('يُنصح بتغيير كلمة المرور — راجع المدير');
   try{$('#gsWrap').hidden=false}catch(e){}
   try{if(!cloudOn())ledBase=fingerprint(state)}catch(e){}
@@ -9626,7 +9650,7 @@ const vtMenuHide=()=>{const M=$('#vtMenu'); if(M)M.hidden=true};
   v.insertBefore(bar,st);                         /* الشريط فوق بطاقات الأرقام */
   bar.insertBefore(tools,bar.firstElementChild);  /* صف السجل أولاً */
   const sp=[...tools.children].find(x=>x.tagName==='SPAN'&&x.style.flex==='1 1 0%'||x.getAttribute('style')==='flex:1');
-  const ico=[bar.querySelector('.tkIco[data-ttab="cal"]'),$('#t_report'),bar.querySelector('.tkSeg')].filter(Boolean);
+  const ico=[bar.querySelector('.tkIco[data-ttab="cal"]'),$('#t_report'),$('#t_deptRep'),bar.querySelector('.tkSeg')].filter(Boolean);
   ico.forEach(el=>tools.insertBefore(el,sp||null));  /* أيقونات الرزنامة والطباعة وطريقة العرض بجانب السجل */
 })();
 
@@ -9960,6 +9984,44 @@ function tkMorning(){
 }
 
 /* ══════════ تذكير الأقسام: رسالة واحدة لكل قسم بكل مهامه المتأخرة ══════════ */
+/* ══════════ طباعة مهام الأقسام: كل قسم على حدة (المهمة · التاريخ · الرد · التأخر) بنفس شكل تقرير المؤسسات ══════════ */
+function tkDeptPrint(){
+  const T=offAll('tasks').filter(t=>t&&!t.done), mine=!isManager()&&mineDept();
+  const G={}; T.forEach(t=>repSecs('tasks',t).forEach(d=>{if(d===TK_ASST||(mine&&d!==mine))return; (G[d]=G[d]||[]).push(t)}));
+  const order=[...deptList(),...Object.keys(G).sort((a,b)=>a.localeCompare(b,'ar'))].filter((d,i,a)=>G[d]&&a.indexOf(d)===i);
+  if(!order.length){toast('لا توجد مهام مفتوحة لطباعتها',true);return}
+  const late=(t,d)=>tkPend(t).includes(d)?tkLateDays(t):0, replied=(t,d)=>!tkPend(t).includes(d);
+  const SUM=[]; let body='';
+  order.forEach((d,di)=>{
+    const L=G[d].slice().sort((a,b)=>late(b,d)-late(a,d)||String(a.due||'9').localeCompare(String(b.due||'9')));
+    const nR=L.filter(t=>replied(t,d)).length, nL=L.filter(t=>late(t,d)>0).length, mx=Math.max(0,...L.map(t=>late(t,d)));
+    SUM.push({d,n:L.length,nR,nL,mx});
+    const rows=L.map((t,i)=>{const lt=late(t,d), rp=replied(t,d), n=daysTo(t.due);
+      const st=rp?'<span class="tdOk">تم الرد</span>':'<span class="tdNo">لم يرد</span>';
+      const dl=rp?'—':lt>0?`<b class="tdLate">${lt} يوم</b>`:(n===null?'بلا موعد':n===0?'اليوم':`باقٍ ${n} يوم`);
+      return `<tr><td class="n">${i+1}</td><td class="n">${esc(t.no||'—')}</td><td class="w rt">${esc(t.title||'')}</td>
+        <td class="n">${esc(dmy(t.start)||'—')}</td><td class="n">${esc(dmy(t.due)||'—')}</td><td class="n">${st}</td><td class="n">${dl}</td></tr>`}).join('');
+    body+=`<div class="pblk${L.length<=12?' pKeep':''}"><h3 class="ptbl">${di+1}. ${esc(d)} — ${L.length} ${L.length===1?'مهمة':L.length===2?'مهمتان':L.length<11?'مهام':'مهمة'}${nL?` · متأخرة: ${nL}`:''}</h3>
+      <table><thead><tr><th class="n">م</th><th class="n">رقم المهمة</th><th class="w">المهمة</th><th class="n">تاريخ الإرسال</th><th class="n">تاريخ الاستحقاق</th><th class="n">الرد</th><th class="n">التأخر</th></tr></thead>
+      <tbody>${rows}<tr class="ptot"><td colspan="5">الإجمالي</td><td class="n">${nR} من ${L.length}</td><td class="n">${nL?`${nL} متأخرة`:'—'}</td></tr></tbody></table></div>`});
+  const tot=k=>SUM.reduce((a,x)=>a+x[k],0);
+  body+=`<div class="pblk pKeep" style="break-before:page;page-break-before:always"><h3 class="ptbl">ملخص الأقسام</h3>
+    <table><thead><tr><th class="n">م</th><th class="w">القسم</th><th class="n">عدد المهام</th><th class="n">تم الرد</th><th class="n">لم يرد</th><th class="n">متأخرة</th><th class="n">أقصى تأخر</th></tr></thead><tbody>${
+      SUM.map((x,i)=>`<tr><td class="n">${i+1}</td><td class="w rt">${esc(x.d)}</td><td class="n">${x.n}</td><td class="n">${x.nR}</td><td class="n">${x.n-x.nR}</td>
+        <td class="n">${x.nL?`<b class="tdLate">${x.nL}</b>`:'0'}</td><td class="n">${x.mx?`${x.mx} يوم`:'—'}</td></tr>`).join('')}
+      <tr class="ptot"><td colspan="2">الإجمالي</td><td class="n">${tot('n')}</td><td class="n">${tot('nR')}</td><td class="n">${tot('n')-tot('nR')}</td><td class="n">${tot('nL')}</td><td class="n">${SUM.length?Math.max(...SUM.map(x=>x.mx))+' يوم':'—'}</td></tr></tbody></table></div>`;
+  $('#printArea').innerHTML=`<style>#printArea .tkD td.n,#printArea .tkD th.n{white-space:nowrap!important}#printArea .tdLate{color:#B42318!important}#printArea .tdNo{color:#B42318!important;font-weight:700}#printArea .tdOk{color:#1E7B4F!important;font-weight:700}#printArea .pz td.rt{text-align:right!important}</style><div class="pz pzX tkD">
+    <div class="pzHead"><img class="wmark wimg" src="${WZ_LOGO}" alt="وزارة الأوقاف والشؤون الإسلامية">
+      <div class="pt"><h1>إدارة الدعوة والإرشاد الديني</h1>
+      <h2>مهام ومتابعات الأقسام</h2>
+      <div class="per">المهام المفتوحة حتى ${dmy(todayISO())} — ${mine?esc(mine):'كل قسم على حدة'}</div></div><div class="wsp"></div></div>
+    ${body}
+    <div class="pzFoot">وزارة الأوقاف والشؤون الإسلامية — إدارة الدعوة والإرشاد الديني · تاريخ الطباعة: ${dmy(todayISO())}</div>
+  </div>`;
+  const t0=document.title; document.title=`مهام ومتابعات الأقسام - ${dmy(todayISO())}`;
+  printWithPage(`@page:first{margin-top:0}@page{size:A4 landscape;margin:${PZ_TOP_MM}mm 0 13mm 0;@bottom-center{content:"وزارة الأوقاف والشؤون الإسلامية — إدارة الدعوة والإرشاد الديني · تاريخ الطباعة: ${dmy(todayISO())} · صفحة " counter(page) " من " counter(pages);font-family:"Sakkal Majalla",serif;font-size:10pt;color:#4A5A6B;direction:rtl;vertical-align:middle;padding-bottom:3mm}}`);
+  setTimeout(()=>{document.title=t0},2000);
+}
 function tkLateByDept(){
   const D={};
   offAll('tasks').filter(t=>!t.done&&taskStatus(t).k==='late').forEach(t=>tkPend(t).forEach(d=>(D[d]=D[d]||[]).push(t)));
@@ -11386,6 +11448,38 @@ addEventListener('beforeprint',()=>{if(!$('#printArea').innerHTML)buildPrint()})
     if(r&&o.t===await hash(r.pw,r.salt))sOk=r}catch(e){}}
   if(sOk){me=sOk;startApp()}
   else{store.del(SKEY);$('#lu').focus()}
+})();
+</script>
+<script id="tabler-icons">
+/* أيقونات Tabler (MIT) بدل الرموز التعبيرية في الواجهة — العرض فقط، النصوص المخزنة لا تتغير */
+(function(){
+var P={"trash": "<path d=\"M4 7l16 0\"/> <path d=\"M10 11l0 6\"/> <path d=\"M14 11l0 6\"/> <path d=\"M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12\"/> <path d=\"M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3\"/>"},M={"🗑": "trash"},D={};
+var keys=Object.keys(M).concat(Object.keys(D)).sort(function(a,b){return b.length-a.length});
+var RE=new RegExp('^(\\s*)('+keys.map(function(k){return k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}).join('|')+')\\uFE0F?[ \\u00A0]?','u');
+var SKIP='textarea,input,select,option,script,style,noscript,svg,[contenteditable],[contenteditable] *,[data-no-icons],[data-no-icons] *';
+function svg(n){return '<svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+P[n]+'</svg>'}
+function fix(t){
+  var p=t.parentNode; if(!p||p.nodeType!==1||p.closest(SKIP))return;
+  var s=t.data, m=RE.exec(s); if(!m)return;
+  var e=m[2], rest=s.slice(m[0].length), el=document.createElement('span');
+  if(D[e]){el.className='tbi-dot';el.style.setProperty('--c',D[e]);}
+  else{var n=M[e]; if(e==='📲'&&/واتس/.test(rest+(p.textContent||'')))n='brand-whatsapp'; el.className='tbi-w'; el.innerHTML=svg(n);}
+  if(!rest.trim()) el.classList.add('tbi-solo');
+  p.insertBefore(el,t); t.data=(m[1]||'')+rest;
+}
+function walk(root){
+  if(root.nodeType===3){fix(root);return}
+  if(root.nodeType!==1&&root.nodeType!==11)return;
+  var w=document.createTreeWalker(root,4,null),a=[],n; while((n=w.nextNode()))a.push(n); a.forEach(fix);
+}
+var q=[],sched=false;
+function flush(){sched=false;var b=q;q=[];b.forEach(walk)}
+function run(){
+  walk(document.body);
+  new MutationObserver(function(ms){ms.forEach(function(m){ if(m.type==='characterData')q.push(m.target); else m.addedNodes.forEach(function(x){q.push(x)}) }); if(!sched){sched=true;requestAnimationFrame(flush)}})
+   .observe(document.body,{childList:true,subtree:true,characterData:true});
+}
+if(document.body)run(); else document.addEventListener('DOMContentLoaded',run);
 })();
 </script>
 </body>
