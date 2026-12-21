@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=dc902f32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=69">
+<link rel="stylesheet" href="theme.css?v=70">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -214,7 +214,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v69</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v70</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -2105,6 +2105,45 @@ function tkAskSent(o,onYes,onNo){
   w.querySelector('#tkAskYes').onclick=()=>{w.remove(); onYes&&onYes()};
   w.querySelector('#tkAskNo').onclick=()=>{w.remove(); onNo&&onNo(); toast('لم يُسجَّل تذكير — الرسالة لم تُرسَل')};
 }
+/* إضافة تذكير يدوياً على قسم (اتصال، واتساب، مقابلة…) — يُسجَّل بتاريخه ووقته وطريقته مثل تذكير البريد */
+const TK_REM_VIA=['اتصال هاتفي','واتساب','بريد إلكتروني','مقابلة','أخرى'];
+function tkRemManual(id,d,after){
+  const t=OFF().tasks.find(x=>x.id===id); if(!t)return;
+  if(!offCanEdit('tasks',t)){toast('لا تملك صلاحية تسجيل تذكير على هذه المهمة',true);return}
+  const secs=repSecs('tasks',t).filter(x=>x!==TK_ASST), pend=tkPend(t);
+  const now=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
+  let w=document.getElementById('tkAsk'); if(w)w.remove();
+  w=document.createElement('div'); w.id='tkAsk';
+  w.style.cssText='position:fixed;inset:0;background:rgba(40,10,20,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
+  const opt=secs.map(x=>`<option${x===d?' selected':''}>${esc(x)}</option>`).join('');
+  w.innerHTML=`<div style="background:#fff;border-radius:16px;max-width:480px;width:100%;padding:20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.25);border-top:5px solid var(--brand,#7A1F3D);direction:rtl">
+    <h3 style="margin:0 0 4px;color:var(--brand,#7A1F3D);font-size:18px">${icon('mail')} إضافة تذكير على قسم</h3>
+    <p class="hint" style="margin:0 0 12px">${esc((t.no?t.no+' — ':'')+(t.title||''))}</p>
+    <div class="fg"><label for="trmD">القسم</label><select id="trmD">${opt}</select></div>
+    <div class="g2"><div class="fg"><label for="trmV">طريقة التذكير</label><select id="trmV">${TK_REM_VIA.map(v=>`<option>${v}</option>`).join('')}</select></div>
+      <div class="fg"><label for="trmT">التاريخ والوقت</label><input id="trmT" type="datetime-local" value="${now}" max="${now}"></div></div>
+    <div class="fg"><label for="trmN">ملاحظة (اختياري)</label><input id="trmN" type="text" placeholder="مثال: كُلِّم رئيس القسم ووعد بالرد غداً"></div>
+    <p class="hint" id="trmInfo" style="margin:4px 0 12px"></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-p" id="trmOk">${icon('check')}تسجيل التذكير</button><button class="btn" id="trmNo">${icon('close')}إلغاء</button></div></div>`;
+  document.body.appendChild(w);
+  const info=()=>{const dd=w.querySelector('#trmD').value, n=tkRem(t,dd).length;
+    w.querySelector('#trmInfo').textContent=`سيُسجَّل التذكير ${tkOrd(n+1)} على «${dd}»${pend.includes(dd)?'':' (القسم ردّ على المهمة)'} — أُرسل إليه قبل ذلك ${n} ${n===1?'مرة':n===2?'مرتان':'مرات'}.`};
+  info(); w.querySelector('#trmD').onchange=info;
+  w.querySelector('#trmNo').onclick=()=>w.remove();
+  w.querySelector('#trmOk').onclick=()=>{
+    const dd=w.querySelector('#trmD').value, v=w.querySelector('#trmV').value, at=w.querySelector('#trmT').value, note=w.querySelector('#trmN').value.trim();
+    const iso=at?new Date(at).toISOString():new Date().toISOString();
+    t.remind=t.remind||{}; const L=(t.remind[dd]=t.remind[dd]||[]);
+    L.push({at:iso,by:me.name||me.u,via:v+' (يدوي)',...(note?{note}:{})}); L.sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+    sysLog('تسجيل تذكير يدوي',`${t.title||''} · ${dd} · ${v}`);
+    w.remove(); save(); try{tRender()}catch(e){}
+    toast(`سُجِّل التذكير ${tkOrd(L.length)} على «${dd}»`);
+    if(after)after(t.id,dd);
+  };
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tkadd]'); if(!b)return; e.stopPropagation(); e.preventDefault();
+  const v=String(b.dataset.tkadd), i=v.indexOf('|'), from=b.dataset.from;
+  tkRemManual(v.slice(0,i),v.slice(i+1),from==='log'?id=>tkTaskRemLog(id):from==='rep'?(id,dd)=>tkGoReps(id,dd):null)},true);
 /* سجل تذكيرات مهمة واحدة: لكل جهة التذكير الأول، الثاني… بالتاريخ والوقت */
 function tkTaskRemLog(id){
   const t=offAll('tasks').find(x=>x.id===id); if(!t)return;
@@ -2112,11 +2151,11 @@ function tkTaskRemLog(id){
   const tot=D.reduce((a,[d,L])=>a+L.length,0);
   offDrawer('سجل التذكيرات',`${t.no?t.no+' — ':''}${t.title||''} · ${tot} تذكير`,
     D.length?D.map(([d,L])=>`<div class="sec"><h3>${icon('user')}${esc(d)} — أُرسل ${L.length} مرة · آخرها ${tkLbl(L.length)}
-      <button type="button" class="btn tkGo" data-tkgo="${esc(t.id)}|${esc(d)}" title="فتح رد ${esc(d)} لتعديل الإنجاز">${icon('edit')}رد القسم — إجراء اللازم</button></h3><div class="in"><div class="remDept" style="margin:0"><table>
+      <button type="button" class="btn tkGo" data-tkgo="${esc(t.id)}|${esc(d)}" title="فتح رد ${esc(d)} لتعديل الإنجاز">${icon('edit')}رد القسم — إجراء اللازم</button>${offCanEdit('tasks',t)?`<button type="button" class="btn" data-tkadd="${esc(t.id)}|${esc(d)}" data-from="log" title="تسجيل تذكير جديد على ${esc(d)}">${icon('plus')}تذكير</button>`:''}</h3><div class="in"><div class="remDept" style="margin:0"><table>
       <thead><tr><th>الإرسال</th><th>التاريخ والوقت</th><th>الطريقة</th><th>بواسطة</th></tr></thead><tbody>${
-      L.map((x,i)=>({x,i})).reverse().map(({x,i})=>`<tr><td><b>${tkLbl(i+1)}</b></td><td>${tkDT(x.at)}</td><td>${esc(x.via||'—')}</td><td>${esc(x.by||'')}</td></tr>`).join('')}</tbody></table></div></div></div>`).join('')
+      L.map((x,i)=>({x,i})).reverse().map(({x,i})=>`<tr><td><b>${/يدوي/.test(x.via||'')?'التذكير '+tkOrd(i+1):tkLbl(i+1)}</b></td><td>${tkDT(x.at)}</td><td>${esc(x.via||'—')}${x.note?`<br><small class="hint">${esc(x.note)}</small>`:''}</td><td>${esc(x.by||'')}</td></tr>`).join('')}</tbody></table></div></div></div>`).join('')
     :`<p class="hint">لم يُرسَل أي تذكير لهذه المهمة بعد. يُسجَّل التذكير تلقائياً عند الإرسال عبر البريد وتأكيد نجاحه.</p>`,
-    `<button class="btn btn-p" data-tkgo="${esc(t.id)}|">${icon('edit')}ردود الأقسام (${repCount(t,'tasks')})</button><button class="btn" id="dCancel">إغلاق</button>`);
+    `${offCanEdit('tasks',t)&&!t.done?`<button class="btn" data-tkadd="${esc(t.id)}|${esc(tkPend(t)[0]||repSecs('tasks',t)[0]||'')}" data-from="log">${icon('plus')}إضافة تذكير</button>`:''}<button class="btn btn-p" data-tkgo="${esc(t.id)}|">${icon('edit')}ردود الأقسام (${repCount(t,'tasks')})</button><button class="btn" id="dCancel">إغلاق</button>`);
   $('#dCancel').onclick=closeDrawer; $('#ov').classList.add('on');
 }
 /* من التذكيرات إلى ردود الأقسام: فتح نافذة الردود للمهمة، وفتح بطاقة القسم المحدد وإبرازها لإجراء اللازم */
@@ -2328,6 +2367,7 @@ function tTable(){
           <details class="tkMore"><summary title="المزيد">•••</summary><div class="mn">
             <button class="rowbtn" data-reps="tasks:${esc(t.id)}">${icon('edit')}ردود الأقسام ${repCount(t,'tasks')}</button>
             ${can?`<button class="rowbtn" data-tkmail="${esc(t.id)}" title="إرسال رسالة بريد للأقسام المكلَّفة">${icon('up')}إرسال بريد${tkMailN(t)?` (${tkMailN(t)})`:''}</button>`:''}
+            ${can&&!t.done?`<button class="rowbtn" data-tkadd="${esc(t.id)}|${esc(tkPend(t)[0]||repSecs('tasks',t)[0]||'')}" title="تسجيل تذكير على قسم (اتصال، واتساب، بريد…)">${icon('plus')}إضافة تذكير</button>`:''}
             ${isManager()&&!t.done?`<button class="rowbtn" data-tkrep="${esc(t.id)}" title="تكرار المهمة بموعد جديد وإغلاق الحالية">${icon('plus')}تكرار المهمة</button>`:''}
             <button class="rowbtn" data-off="tasks" data-id="${esc(t.id)}">${icon(can?'edit':'info')}${can?'تحرير':'عرض'}</button>
           </div></details>
@@ -4291,7 +4331,7 @@ function repCard(k,o,d,open){
   return `<div class="repCard${r.done?' on':''}${open?' open':''}" data-rep="${esc(d)}">
     <div class="repTop">
       <label class="repChk"><input type="checkbox" data-rd="${esc(d)}" ${r.done?'checked':''} ${can?'':'disabled'}>
-        <b>${esc(d)}</b>${k==='tasks'?tkRemProof(o,d):''}${String(r.txt||'').trim()?`<span class="repFile" title="يوجد رد مكتوب — اضغط للاطلاع"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>`:''}</label>
+        <b>${esc(d)}</b>${k==='tasks'?tkRemProof(o,d)+(d!==TK_ASST&&!o.done&&offCanEdit('tasks',o)&&!r.done?`<button type="button" class="repRemAdd" data-tkadd="${esc(o.id)}|${esc(d)}" data-from="rep" title="تسجيل تذكير على ${esc(d)} (اتصال، واتساب، بريد…)" aria-label="إضافة تذكير">${icon('plus')}</button>`:''):''}${String(r.txt||'').trim()?`<span class="repFile" title="يوجد رد مكتوب — اضغط للاطلاع"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>`:''}</label>
       ${repBadge(r.done,r.txt)}
       <span class="repDate"><input type="date" data-rt="${esc(d)}" value="${esc(r.date||'')}" ${can?'':'disabled'} aria-label="تاريخ الرد"></span>
       <button type="button" class="repTg" aria-label="عرض الرد" title="عرض / إخفاء الرد"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button>
