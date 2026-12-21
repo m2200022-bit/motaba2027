@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=dc902f32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=67">
+<link rel="stylesheet" href="theme.css?v=68">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -214,7 +214,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v67</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v68</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -2136,10 +2136,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tkrl]'); i
 function tkRemLine(t){
   const escChip=t.esc&&!t.done?`<span class="chip" style="background:#B42318;color:#fff" title="رُفعت للمدير ${esc(dmy(String(t.esc.at).slice(0,10)))} بعد التذكير ${tkOrd(t.esc.n)} على ${esc(t.esc.dept||'')}">${icon('alert')}مُصعَّدة للمدير</span>`:'';
   const D=Object.entries(t.remind||{}).filter(([d,L])=>L&&L.length&&(repSecs('tasks',t).includes(d)||tkPend(t).includes(d)));
-  if(!D.length)return escChip?`<div class="tkRemBox">${escChip}</div>`:'';
-  return `<div class="tkRemBox">${escChip}${D.map(([d,L])=>`<div class="tkRemD tkGoL" data-tkgo="${esc(t.id)}|${esc(d)}" title="اضغط لفتح رد ${esc(d)} وتعديل الإنجاز"><b>${icon('mail')}${esc(d)} — أُرسل ${L.length} ${L.length===1?'مرة':L.length===2?'مرتان':'مرات'}</b>
-    <div class="tkRem">${L.map((x,i)=>`<span title="${esc((x.via||'')+(x.by?' — '+x.by:''))}">${tkLbl(i+1)}: ${tkDT(x.at)}</span>`).join('')}</div></div>`).join('')}
-    <button class="btn" data-tkrl="${esc(t.id)}" style="padding:1px 10px;font-size:12px;min-height:0;margin-top:4px">${icon('cal')}سجل التذكيرات</button></div>`;
+  if(!D.length)return escChip?`<div class="tkRemBox tkRemMini">${escChip}</div>`:'';
+  /* إثبات الإرسال فقط: عدد التذكيرات المرسلة، والتفاصيل في التلميح وفي «سجل التذكيرات» عند الضغط */
+  const tot=D.reduce((a,[,L])=>a+L.length,0), nD=D.length;
+  const tip=D.map(([d,L])=>`${d}: ${L.length}`).join('\n');
+  return `<div class="tkRemBox tkRemMini">${escChip}<button type="button" class="tkRemChip" data-tkrl="${esc(t.id)}"
+    title="${esc('إثبات إرسال التذكيرات:\n'+tip+'\n\nاضغط لعرض سجل التذكيرات')}">${icon('mail')}<span>أُرسل <b class="tnum">${tot}</b> ${tot===1?'تذكير':tot===2?'تذكيران':tot<11?'تذكيرات':'تذكيراً'} إلى ${nD===1?'قسم واحد':nD===2?'قسمين':nD<11?nD+' أقسام':nD+' قسماً'}</span></button></div>`;
 }
 /* الترتيب: المتجاوزة أولاً ثم القريبة من التسليم (يوم) ثم المقاربة */
 const TK_RANK={late:0,near:1,soon:2,track:3,done:4};
@@ -2320,8 +2322,8 @@ function tTable(){
         ${tkRemLine(t)?`<div class="tkRemL">${tkRemLine(t)}</div>`:''}
         <div class="tkAct">
           <button class="btn tkOpen" data-off="tasks" data-id="${esc(t.id)}">${icon(can?'edit':'info')}فتح التفاصيل</button>
-          ${can&&!t.done?`<button class="btn" data-tkdone="${esc(t.id)}" title="إنجاز وإغلاق المهمة" style="color:#0a5d31">${icon('check')}إنجاز وإغلاق</button>`
-            :t.done&&isManager()?`<button class="btn" data-tkdone="${esc(t.id)}" title="إعادة فتح المهمة">${icon('unlock')}إعادة فتح</button>`
+          ${can&&!t.done?`<button class="btn tkIcoBtn" data-tkdone="${esc(t.id)}" title="إنجاز وإغلاق المهمة مباشرة" aria-label="إنجاز وإغلاق المهمة" style="color:#0a5d31">${icon('check')}</button>`
+            :t.done&&isManager()?`<button class="btn tkIcoBtn" data-tkdone="${esc(t.id)}" title="إعادة فتح المهمة" aria-label="إعادة فتح المهمة">${icon('unlock')}</button>`
             :`<button class="btn" data-reps="tasks:${esc(t.id)}">${icon('edit')}الردود ${repCount(t,'tasks')}</button>`}
           <details class="tkMore"><summary title="المزيد">•••</summary><div class="mn">
             <button class="rowbtn" data-reps="tasks:${esc(t.id)}">${icon('edit')}ردود الأقسام ${repCount(t,'tasks')}</button>
