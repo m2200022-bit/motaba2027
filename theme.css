@@ -472,6 +472,12 @@ html[data-theme] #vTasks .tkRemChip .ic{width:13px;height:13px}
 html[data-theme] #vTasks .tkC .tkAct{grid-template-columns:1fr auto auto!important}
 html[data-theme] #vTasks .tkC .tkAct .tkIcoBtn{width:34px!important;padding:0!important;gap:0!important}
 html[data-theme] #vTasks .tkC .tkAct .tkIcoBtn .ic{width:16px!important;height:16px!important}
+/* (v69) إثبات التذكير على القسم: ظرف + عدد التذكيرات بجانب اسم القسم (البطاقة وردود الأقسام) */
+html[data-theme] .tkRc,html[data-theme] .repRem{display:inline-flex;align-items:center;gap:2px;margin-inline-start:4px;padding:1px 6px;border-radius:999px;
+  background:#FBF6EC;border:1px solid #E6D7B8;color:#6B4E16!important;font-size:11px;font-weight:700;line-height:1.4;vertical-align:middle;cursor:help;white-space:nowrap}
+html[data-theme] .tkRc .ic,html[data-theme] .repRem .ic{width:12px!important;height:12px!important}
+html[data-theme] .repRem{margin-inline:6px}
+html[data-theme] .tkRc,html[data-theme] .repRem,html[data-theme] #vTasks .tkFollow .tkRc{display:inline-flex!important;width:auto!important;flex:none!important;min-width:0!important}
 html[data-theme] #vTasks .tkC .tkRemBox .tkRemD{margin:0!important}
 html[data-theme] #vTasks .tkC .tkRemBox .btn{margin-top:0!important}
 }
