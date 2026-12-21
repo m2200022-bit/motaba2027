@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=dc902f32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=68">
+<link rel="stylesheet" href="theme.css?v=69">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -214,7 +214,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v68</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v69</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -2313,7 +2313,7 @@ function tTable(){
         <div class="ds">${esc(t.det||t.entity||'')}</div></div></div>
         ${secs.length?`<div class="tkRepL"><span>الردود <b class="tnum">${dn} من ${secs.length}</b></span><span class="tkDue">${icon('cal')}<b class="tnum">${esc(t.due||'—')}</b></span></div>
         <div class="tkIdx" title="مؤشر إنجاز ردود الأقسام: ${pct} من 100"><span class="br"><i style="width:${pct}%;background:${pct>=100?'#3B6D11':pct>=50?'var(--primary,#8A1538)':'#C9A227'}"></i></span><b class="tnum">${pct}<small>/100</small></b></div>
-        ${t.done?'':pend.length?`<div class="tkFollow" title="${esc(pend.join(' · '))}">${icon('alert')}<span><b>يجب متابعة ${pend.length===secs.length?'كل الأقسام':pend.length===1?'قسم':pend.length+' أقسام'}:</b> ${esc(pend.join(' · '))}</span></div>`
+        ${t.done?'':pend.length?`<div class="tkFollow" title="${esc(pend.join(' · '))}">${icon('alert')}<span><b>يجب متابعة ${pend.length===secs.length?'كل الأقسام':pend.length===1?'قسم':pend.length+' أقسام'}:</b> ${pend.map(d=>esc(d)+tkRemProof(t,d,'tkRc')).join(' · ')}</span></div>`
           :tkAsstOk(t)?`<div class="tkFollow ok">${icon('check')}<span>ردّت كل الأقسام واعتمد ${TK_ASST}</span></div>`
           :`<div class="tkFollow">${icon('alert')}<span><b>ردّت كل الأقسام</b> — بقي اعتماد ${TK_ASST} (منجز ومعتمد) للإنجاز والإغلاق</span></div>`}`:''}
         ${t.memoId||t.ref?`<div><span class="calChip" ${t.memoId?`data-gomemo="${esc(t.memoId)}" style="cursor:pointer"`:''} title="الرقم المرجعي الموحَّد">${icon('archive')}المرجع: ${esc(t.ref||'')}</span></div>`:''}
@@ -4281,12 +4281,17 @@ const repOf=(o,d)=>((o.rep||{})[d])||{done:false,date:'',txt:'',by:'',apBy:'',ap
 const repCan=(k,o,d)=>isManager()||(mineDept()&&mineDept()===d&&(repSecs(k,o).includes(d)||(k==='tasks'&&d===TK_ASST)));
 /* حالة الجهة: منجز ومعتمد · قيد الانتظار (رد مكتوب لم يُعتمد) · غير منجز */
 const repBadge=(done,txt)=>`<span class="badge b-${done?'done':String(txt||'').trim()?'wait':'none'}"><span class="d"></span>${done?'منجز ومعتمد':String(txt||'').trim()?'قيد الانتظار':'غير منجز'}</span>`;
+/* إثبات التذكير على القسم: عدد التذكيرات المرسلة إليه وتواريخها */
+function tkRemCount(o,d){return ((o&&o.remind||{})[d]||[]).length}
+function tkRemProof(o,d,cls){const L=((o&&o.remind||{})[d]||[]); if(!L.length)return '';
+  const tip=`أُرسل إلى ${d} ${L.length} ${L.length===1?'تذكير':L.length===2?'تذكيران':L.length<11?'تذكيرات':'تذكيراً'}:\n`+L.map((x,i)=>`${tkLbl(i+1)}: ${tkDT(x.at)}`).join('\n');
+  return `<span class="${cls||'repRem'}" title="${esc(tip)}">${icon('mail')}<b class="tnum">${L.length}</b></span>`}
 function repCard(k,o,d,open){
   const r=repOf(o,d), can=repCan(k,o,d);
   return `<div class="repCard${r.done?' on':''}${open?' open':''}" data-rep="${esc(d)}">
     <div class="repTop">
       <label class="repChk"><input type="checkbox" data-rd="${esc(d)}" ${r.done?'checked':''} ${can?'':'disabled'}>
-        <b>${esc(d)}</b>${String(r.txt||'').trim()?`<span class="repFile" title="يوجد رد مكتوب — اضغط للاطلاع"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>`:''}</label>
+        <b>${esc(d)}</b>${k==='tasks'?tkRemProof(o,d):''}${String(r.txt||'').trim()?`<span class="repFile" title="يوجد رد مكتوب — اضغط للاطلاع"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>`:''}</label>
       ${repBadge(r.done,r.txt)}
       <span class="repDate"><input type="date" data-rt="${esc(d)}" value="${esc(r.date||'')}" ${can?'':'disabled'} aria-label="تاريخ الرد"></span>
       <button type="button" class="repTg" aria-label="عرض الرد" title="عرض / إخفاء الرد"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button>
@@ -10002,10 +10007,10 @@ function tkDeptPrint(){
       const st=rp?'<span class="tdOk">تم الرد</span>':'<span class="tdNo">لم يرد</span>';
       const dl=rp?'—':lt>0?`<b class="tdLate">${lt} يوم</b>`:(n===null?'بلا موعد':n===0?'اليوم':`باقٍ ${n} يوم`);
       return `<tr><td class="n">${i+1}</td><td class="n">${esc(t.no||'—')}</td><td class="w rt">${esc(t.title||'')}</td>
-        <td class="n">${esc(dmy(t.start)||'—')}</td><td class="n">${esc(dmy(t.due)||'—')}</td><td class="n">${st}</td><td class="n">${dl}</td></tr>`}).join('');
+        <td class="n">${esc(dmy(t.start)||'—')}</td><td class="n">${esc(dmy(t.due)||'—')}</td><td class="n">${st}</td><td class="n">${tkRemCount(t,d)||'—'}</td><td class="n">${dl}</td></tr>`}).join('');
     body+=`<div class="pblk${L.length<=12?' pKeep':''}"><h3 class="ptbl">${di+1}. ${esc(d)} — ${L.length} ${L.length===1?'مهمة':L.length===2?'مهمتان':L.length<11?'مهام':'مهمة'}${nL?` · متأخرة: ${nL}`:''}</h3>
-      <table><thead><tr><th class="n">م</th><th class="n">رقم المهمة</th><th class="w">المهمة</th><th class="n">تاريخ الإرسال</th><th class="n">تاريخ الاستحقاق</th><th class="n">الرد</th><th class="n">التأخر</th></tr></thead>
-      <tbody>${rows}<tr class="ptot"><td colspan="5">الإجمالي</td><td class="n">${nR} من ${L.length}</td><td class="n">${nL?`${nL} متأخرة`:'—'}</td></tr></tbody></table></div>`});
+      <table><thead><tr><th class="n">م</th><th class="n">رقم المهمة</th><th class="w">المهمة</th><th class="n">تاريخ الإرسال</th><th class="n">تاريخ الاستحقاق</th><th class="n">الرد</th><th class="n">التذكيرات</th><th class="n">التأخر</th></tr></thead>
+      <tbody>${rows}<tr class="ptot"><td colspan="5">الإجمالي</td><td class="n">${nR} من ${L.length}</td><td class="n">${L.reduce((a,t)=>a+tkRemCount(t,d),0)}</td><td class="n">${nL?`${nL} متأخرة`:'—'}</td></tr></tbody></table></div>`});
   const tot=k=>SUM.reduce((a,x)=>a+x[k],0);
   body+=`<div class="pblk pKeep" style="break-before:page;page-break-before:always"><h3 class="ptbl">ملخص الأقسام</h3>
     <table><thead><tr><th class="n">م</th><th class="w">القسم</th><th class="n">عدد المهام</th><th class="n">تم الرد</th><th class="n">لم يرد</th><th class="n">متأخرة</th><th class="n">أقصى تأخر</th></tr></thead><tbody>${
