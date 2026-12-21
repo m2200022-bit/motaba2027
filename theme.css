@@ -6,6 +6,27 @@
    التعديل هنا على المظهر فقط: الألوان والخط والحواف.
    ══════════════════════════════════════════════════════════════════ */
 
+/* ── فهرس الأقسام (الترتيب هنا هو ترتيب الأولوية: القسم الأدنى يتقدّم على ما قبله؛ لذلك لا تُنقل الأقسام) ──
+   الهويات ← الأشكال ← ألوان الحالات ← ربط المتغيرات ← الطباعة ← المكوّنات العامة (بطاقات، تبويبات، جداول، حقول، أزرار)
+   [عام + المهام] — بلا شريط عنوان الصفحة، وصفحة المهام أكثر اختصاراً
+   [المهام والمتابعات] — بطاقات المهام المضغوطة + الردود + رسالة المتابعة؛ مربعات الأيقونات في لوحة القيادة فقط
+   [المهام والمتابعات] — تجميع بطاقات المهام ومؤشر من 100
+   [المؤسسات الإصلاحية] — بطاقة الإجمالي العام أسفل صفحة المؤسسات
+   [الطباعة والتقارير] — شعار الوزارة الرسمي يملأ مساحته في ترويسة التقارير بنسبته الأصلية
+   [عام: الإدخال] — تنبيه عدم تطابق اليوم مع التاريخ
+   [المهام: التذكيرات] — من التذكيرات إلى ردود الأقسام
+   [المهام: ردود الأقسام] — ردود الجهات: ملخص الحالة وصفوف مضغوطة (بألوان الهوية)
+   [عام: الشريط العلوي] — رقم الإصدار بجوار اسم المستخدم + أيقونة الرد المكتوب
+   [المهام والمتابعات] — بطاقات المهام متصلة بلا فواصل بين المجموعات (الترتيب: المتأخرة ثم مكتب المساعد ثم البقية)
+   [المهام: التذكيرات] — صفوف تذكير الأقسام بالمتأخر تفتح ردّ القسم
+   [الفعاليات: المطابقة] — إثبات مطابقة ملف القسم
+   [الفعاليات: المطابقة] — مطابقة ملف القسم: اعتماد حقول بعينها مع إمكانية تعديل القيمة
+   [المؤسسات الإصلاحية] — أرقام الإجماليات بجوار عناوينها في تقرير المؤسسات
+   [تقرير الفترة] — تقرير فترة بالإجماليات
+   [تقرير الفترة] — تقرير الفترة: كل قسم على حدة ثم الإجمالي
+   قاعدة: أي تعديل شكلي جديد يُكتب داخل القسم الخاص بصفحته أعلاه، ولا يُضاف كطبقة جديدة في آخر الملف.
+*/
+
 /* ── الهويات الخمس ── */
 [data-theme="qatari"]  { --primary:#8A1538; --primary-dark:#5E0E26; --accent:#C9A227; --bg:#FAF6F2; --surface:#FFFFFF; --text:#2B1A1F; --muted:#7A6267; --soft:#F3E9EC; --font:'Cairo',sans-serif; }
 [data-theme="emerald"] { --primary:#0F5C4A; --primary-dark:#0A3F33; --accent:#B8913A; --bg:#F4F8F6; --surface:#FFFFFF; --text:#13261F; --muted:#5B6F67; --soft:#E3EFEA; --font:'Tajawal',sans-serif; }
@@ -72,7 +93,7 @@ html[data-theme]{
   html[data-theme] .tab.on .tabIc{background:var(--primary)!important;color:#fff!important}
 
   /* الأزرار */
-  html[data-theme] .btn{border-radius:var(--radius-sm)!important}
+  
   html[data-theme] .btn-p,html[data-theme] .tkAct .tkOpen,html[data-theme] #loginForm button[type=submit]{
     background:var(--primary)!important;border-color:var(--primary)!important;color:#fff!important}
   html[data-theme] .btn-p:hover:not(:disabled),html[data-theme] .tkAct .tkOpen:hover{background:var(--primary-dark)!important;border-color:var(--primary-dark)!important}
@@ -97,20 +118,18 @@ html[data-theme]{
   html[data-theme] .selBar{background:var(--soft)!important;border-color:color-mix(in srgb,var(--primary) 22%,var(--surface))!important;border-radius:var(--radius)!important}
   html[data-theme] .selBar .selN{color:var(--primary-dark)!important}
   html[data-theme] .selBar .selN .ic{background:var(--primary)!important}
-  html[data-theme] .tkProg i{background:var(--primary)}
+  
   html[data-theme] .tkMore summary,html[data-theme] .tkMore .mn{border-radius:var(--radius-sm)!important}
 
   /* الجداول: رأس الجدول بلون الهوية */
-  html[data-theme] .gridT thead th,html[data-theme] .pgTbl .gridT thead th,html[data-theme] .miniTbl thead th,html[data-theme] .miniTbl th{
-    background:var(--primary)!important;color:#fff!important;border-color:color-mix(in srgb,var(--primary-dark) 60%,var(--primary))!important}
+  html[data-theme] .gridT thead th,html[data-theme] .pgTbl .gridT thead th,html[data-theme] .miniTbl thead th,html[data-theme] .miniTbl th{border-color:color-mix(in srgb,var(--primary-dark) 60%,var(--primary))!important}
   html[data-theme] .gridT thead th input[type=checkbox]{accent-color:var(--accent)}
-  html[data-theme] .pgTbl,html[data-theme] .tw{border-radius:var(--radius)!important}
-  html[data-theme] .gridT tbody tr:hover td{background:color-mix(in srgb,var(--soft) 70%,var(--surface))!important}
+  
+  
 
   /* الحقول */
   html[data-theme] input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),html[data-theme] select,html[data-theme] textarea{border-radius:var(--radius-sm)!important}
-  html[data-theme] input:focus,html[data-theme] select:focus,html[data-theme] textarea:focus{border-color:var(--primary)!important;
-    box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 18%,transparent)!important}
+  html[data-theme] input:focus,html[data-theme] select:focus,html[data-theme] textarea:focus{border-color:var(--primary)!important}
   html[data-theme] input[type=checkbox],html[data-theme] input[type=radio]{accent-color:var(--primary)}
 
   /* النوافذ المنبثقة */
@@ -118,7 +137,7 @@ html[data-theme]{
   html[data-theme] .drawer .dhead,html[data-theme] .modal .dhead{border-bottom:3px solid var(--primary)!important}
   html[data-theme] .drawer .dhead h2,html[data-theme] .modal .dhead h2{color:var(--primary-dark)!important}
   html[data-theme] .modal,html[data-theme] .loginCard{border-radius:var(--radius)!important}
-  html[data-theme] .sec>h3{color:var(--primary-dark)}
+  
 
   /* الشارات */
   html[data-theme] .badge,html[data-theme] .chip,html[data-theme] .tkPill,html[data-theme] .wfPill{border-radius:var(--radius-pill)!important}
@@ -135,7 +154,7 @@ html[data-theme]{
   html[data-theme] .igK::before,html[data-theme] .igBr .f,html[data-theme] .igCols .c i,html[data-theme] .igIns li::before{background:var(--primary)!important}
   html[data-theme] .igK .n,html[data-theme] .igMini b,html[data-theme] .igC h3{color:var(--primary-dark)!important}
   html[data-theme] .igC h3::before{background:linear-gradient(var(--primary),var(--accent))!important}
-  html[data-theme] .igTags span{background:var(--soft)!important;border-color:color-mix(in srgb,var(--primary) 20%,var(--surface))!important;color:var(--primary-dark)!important}
+  
   html[data-theme] .btn.icoB.btn-p{background:var(--primary)!important;border-color:var(--primary)!important}
   html[data-theme] .sidebar{border-top-color:var(--accent)!important}
 
@@ -154,7 +173,7 @@ html[data-theme]{
   html[data-theme="night"] .kpi .ki,html[data-theme="night"] .kpi.gold .ki{background:var(--soft)!important;color:var(--accent)!important}
   html[data-theme="night"] .pgEd{color:var(--accent)!important}
   html[data-theme="night"] .pgHero{border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
-  html[data-theme="night"] .gridT thead th,html[data-theme="night"] .miniTbl th{background:var(--soft)!important;color:var(--accent)!important}
+  html[data-theme="night"] .gridT thead th,html[data-theme="night"] .miniTbl th{background:var(--soft)!important}
   html[data-theme="night"] .drawer .dhead h2,html[data-theme="night"] .modal .dhead h2,html[data-theme="night"] .sec>h3,
   html[data-theme="night"] .loginCard h1{color:var(--accent)!important}
   html[data-theme="night"] .chip{color:var(--text)}
@@ -292,7 +311,7 @@ html[data-theme] .annStat .n,html[data-theme] .kpi .n{color:var(--primary-dark)!
 html[data-theme] .annStat .l,html[data-theme] .kpi .l{color:var(--muted)!important}
 html[data-theme="night"] .annStat .n,html[data-theme="night"] .kpi .n{color:var(--text)!important}
 /* عناوين البطاقات داخل الصفحات */
-html[data-theme] .card>h2{color:var(--primary-dark)}
+
 html[data-theme="night"] .card>h2{color:var(--accent)}
 }
 
@@ -376,7 +395,7 @@ html[data-theme="heritage"] .kpi .ki{border-radius:50%!important}
 html[data-theme="heritage"] .chip{border-radius:4px!important}
 }
 
-/* ══════════ v24 — بلا شريط عنوان الصفحة، وصفحة المهام أكثر اختصاراً ══════════ */
+/* ══════════ [عام + المهام] (v24) — بلا شريط عنوان الصفحة، وصفحة المهام أكثر اختصاراً ══════════ */
 @media screen{
 /* حذف شريط عنوان الصفحة من كل الصفحات (يبقى مسار التنقل أعلى الصفحة) */
 html[data-theme] .view>.pageHead[id^="head_"]{display:none!important}
@@ -404,7 +423,7 @@ html[data-theme] #vTasks .tkStats{gap:8px!important;margin-bottom:10px!important
 html[data-theme] #vTasks .tTabs{margin-bottom:8px!important}
 }
 
-/* ══════════ v25 — بطاقات المهام المضغوطة + الردود + رسالة المتابعة؛ مربعات الأيقونات في لوحة القيادة فقط ══════════ */
+/* ══════════ [المهام والمتابعات] (v25) — بطاقات المهام المضغوطة + الردود + رسالة المتابعة؛ مربعات الأيقونات في لوحة القيادة فقط ══════════ */
 @media screen{
 /* مربعات أيقونات بطاقات الأرقام: تبقى في لوحة القيادة فقط */
 html[data-theme] .view:not(#vDash) .kpi .ki,html[data-theme] .view:not(#vDash) .tkStat .ico{display:none!important}
@@ -436,7 +455,7 @@ html[data-theme] #vTasks .tkFollow.ok{background:#E8F5EE;color:#1E7A46;border-co
 html[data-theme] #vTasks .tkC .tkRemBox{padding:4px 8px!important;font-size:11px!important;gap:2px!important}
 html[data-theme] #vTasks .tkC .tkRemBox .tkRem{display:none!important}
 html[data-theme] #vTasks .tkC .tkRemBox .tkRemD b{font-size:11px!important}
-html[data-theme] #vTasks .tkC .tkRemBox .btn{font-size:11px!important;padding:0 8px!important;height:22px!important;min-height:22px!important;margin-top:2px!important}
+html[data-theme] #vTasks .tkC .tkRemBox .btn{font-size:11px!important;padding:0 8px!important;height:22px!important;min-height:22px!important}
 /* أزرار البطاقة */
 html[data-theme] #vTasks .tkC .tkAct .btn{height:30px!important;min-height:30px!important;font-size:12px!important;padding:0 8px!important}
 }
@@ -444,6 +463,15 @@ html[data-theme] #vTasks .tkC .tkAct .btn{height:30px!important;min-height:30px!
 @media screen{
 html[data-theme] #t_cards.taskCards{grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:start}
 html[data-theme] #vTasks .tkC .tkRemBox{display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between;border-style:dashed}
+/* (v68) بطاقة المهمة: إثبات إرسال التذكيرات بعدد فقط (التفاصيل في سجل التذكيرات)، وزر الإنجاز والإغلاق أيقونة */
+html[data-theme] #vTasks .tkC .tkRemBox.tkRemMini{border:0!important;background:none!important;padding:0!important;justify-content:flex-start!important;gap:6px!important}
+html[data-theme] #vTasks .tkRemChip{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:11.5px;line-height:1;padding:4px 10px;border-radius:999px;
+  border:1px solid #E6D7B8;background:#FBF6EC;color:#6B4E16;cursor:pointer}
+html[data-theme] #vTasks .tkRemChip:hover{background:#F5EAD3}
+html[data-theme] #vTasks .tkRemChip .ic{width:13px;height:13px}
+html[data-theme] #vTasks .tkC .tkAct{grid-template-columns:1fr auto auto!important}
+html[data-theme] #vTasks .tkC .tkAct .tkIcoBtn{width:34px!important;padding:0!important;gap:0!important}
+html[data-theme] #vTasks .tkC .tkAct .tkIcoBtn .ic{width:16px!important;height:16px!important}
 html[data-theme] #vTasks .tkC .tkRemBox .tkRemD{margin:0!important}
 html[data-theme] #vTasks .tkC .tkRemBox .btn{margin-top:0!important}
 }
@@ -451,10 +479,9 @@ html[data-theme] #vTasks .tkC .tkRemBox .btn{margin-top:0!important}
 @media screen and (max-width:900px){html[data-theme] #t_cards.taskCards{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media screen and (max-width:600px){html[data-theme] #t_cards.taskCards{grid-template-columns:1fr!important}}
 
-/* ══════════ v26 — تجميع بطاقات المهام ومؤشر من 100 ══════════ */
+/* ══════════ [المهام والمتابعات] (v26) — تجميع بطاقات المهام ومؤشر من 100 ══════════ */
 @media screen{
-html[data-theme] #vTasks .tkGrpH{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-weight:800;font-size:13.5px;color:var(--primary-dark,#5E0E26);
-  padding:6px 2px 2px;border-bottom:2px solid var(--ds-line);margin-top:4px}
+html[data-theme] #vTasks .tkGrpH{grid-column:1/-1;align-items:center;gap:8px;font-weight:800;font-size:13.5px;color:var(--primary-dark,#5E0E26);padding:6px 2px 2px;border-bottom:2px solid var(--ds-line);margin-top:4px}
 html[data-theme] #vTasks .tkGrpH span{background:var(--soft);border-radius:20px;padding:0 9px;font-size:12px}
 html[data-theme] #vTasks .tkGrpH.g0{color:#A32D2D;border-color:#F1C9C9}
 html[data-theme] #vTasks .tkGrpH.g1{color:#8A6A00;border-color:#EBCB5B}
@@ -465,7 +492,7 @@ html[data-theme] #vTasks .tkIdx b{font-size:13px;font-weight:800;color:var(--tex
 html[data-theme] #vTasks .tkIdx small{font-size:10.5px;color:var(--muted);font-weight:600}
 }
 
-/* ══════════ v30 — بطاقة الإجمالي العام أسفل صفحة المؤسسات ══════════ */
+/* ══════════ [المؤسسات الإصلاحية] (v30) — بطاقة الإجمالي العام أسفل صفحة المؤسسات ══════════ */
 @media screen{
 .zSum{background:var(--surface);border:1px solid var(--primary);border-radius:14px;overflow:hidden;margin:var(--s3,14px) 0}
 .zSum>h2{margin:0;padding:14px 22px;background:var(--soft,#F6E9EC);color:var(--primary);font-size:17px;font-weight:800;border:0!important}
@@ -486,24 +513,24 @@ html[data-theme] #vTasks .tkIdx small{font-size:10.5px;color:var(--muted);font-w
 @media screen and (max-width:800px){.zsRow{grid-template-columns:repeat(2,1fr);row-gap:18px}.zsIt:nth-child(3){border-inline-start:0}}
 @media print{
 #vPrisons .zSum{display:none!important}
-.zSumP{display:block!important;background:#fff;border:1px solid #8A1538;border-radius:10px;overflow:hidden;margin:10px 0 0;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid;page-break-inside:avoid}
-.zSumP>h2,.pz .zSumP>h2{margin:0!important;padding:8px 14px!important;background:#F6E9EC!important;color:#8A1538!important;font-size:14px!important;font-weight:800!important;text-align:right!important;border:0!important}
-.zSumP>h2 small{font-size:10.5px;color:#6B5A5E;font-weight:600;margin-inline-start:6px}
-.zSumP .zsRow{display:grid;grid-template-columns:repeat(4,1fr);padding:12px 6px}
-.zSumP .zsIt{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
-.zSumP .zsIt+.zsIt{border-inline-start:1px solid #E7DADD}
-.zSumP .zsIc{width:52px;height:52px;border-radius:50%;background:#F6E9EC!important;color:#8A1538;display:grid;place-items:center}
-.zSumP .zsIc svg{width:26px;height:26px}
-.pz .zSumP .zsIt b,.zSumP .zsIt b{font-size:22px!important;font-weight:800;color:#8A1538;line-height:1.1}
-.pz .zSumP .zsIt>span:last-child,.zSumP .zsIt>span:last-child{font-size:11.5px!important;color:#2B1A1F}
-.zSumP .zsFoot{display:grid;grid-template-columns:1fr 1fr;background:#F6E9EC!important;padding:7px}
-.zSumP .zsFoot span{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;color:#2B1A1F}
-.zSumP .zsFoot span+span{border-inline-start:1px solid #E7DADD}
-.zSumP .zsFoot svg{width:18px;height:18px;color:#8A1538}
-.zSumP .zsFoot b{color:#8A1538;font-weight:800}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
 
-/* ══════════ v36 — شعار الوزارة الرسمي يملأ مساحته في ترويسة التقارير بنسبته الأصلية ══════════ */
+/* ══════════ [الطباعة والتقارير] (v36) — شعار الوزارة الرسمي يملأ مساحته في ترويسة التقارير بنسبته الأصلية ══════════ */
 @media print{
   html #printArea .pzHead .wmark.wimg,html #printArea .pz.pzX .pzHead .wmark.wimg{width:62mm!important;height:auto!important;max-height:none!important;flex:none;object-fit:contain;display:block}
   html #printArea .pzHead .wsp,html #printArea .pz.pzX .pzHead .wsp{width:62mm!important}
@@ -513,7 +540,7 @@ html[data-theme] #vTasks .tkIdx small{font-size:10.5px;color:var(--muted);font-w
 }
 
 
-/* ══════════ v40 — تنبيه عدم تطابق اليوم مع التاريخ ══════════ */
+/* ══════════ [عام: الإدخال] (v40) — تنبيه عدم تطابق اليوم مع التاريخ ══════════ */
 @media screen{
 html[data-theme] td.dayBad,html[data-theme] .dayBad{background:#FDECEC!important;color:#B3261E!important;font-weight:700;box-shadow:inset 0 0 0 1px #F3B5B5}
 html[data-theme] .dayFix{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;color:#B3261E;white-space:nowrap}
@@ -525,7 +552,7 @@ html[data-theme] .dayWarn .ic{width:15px;height:15px;flex:none;margin-top:2px}
 html[data-theme] .dayWarn .btn{height:26px;min-height:26px;font-size:12px;padding:0 10px;margin-inline-start:6px}
 }
 
-/* ══════════ v41 — من التذكيرات إلى ردود الأقسام ══════════ */
+/* ══════════ [المهام: التذكيرات] (v41) — من التذكيرات إلى ردود الأقسام ══════════ */
 @media screen{
 html[data-theme] .tkGo{height:26px!important;min-height:26px!important;font-size:12px!important;padding:0 10px!important;margin-inline-start:auto}
 html[data-theme] .sec>h3:has(.tkGo){display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -535,7 +562,7 @@ html[data-theme] tr.tkGoR:hover td{background:var(--ds-hover,#FBF5EA)!important}
 html[data-theme] .repCard.repFocus{box-shadow:0 0 0 3px var(--accent,#B8913A)!important;transition:box-shadow .3s}
 }
 
-/* ══════════ v42 — ردود الجهات: ملخص الحالة وصفوف مضغوطة (بألوان الهوية) ══════════ */
+/* ══════════ [المهام: ردود الأقسام] (v42) — ردود الجهات: ملخص الحالة وصفوف مضغوطة (بألوان الهوية) ══════════ */
 @media screen{
 html[data-theme] .repSum{border:1px solid var(--ds-line,#EADFCB);border-radius:10px;background:var(--surface);padding:10px 14px;margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 18px}
 html[data-theme] .repSum .rsT{display:flex;flex-direction:column;gap:5px}
@@ -563,7 +590,7 @@ html[data-theme] .repAsst .repCard{border-inline-start-color:var(--primary,#8A15
 }
 @media screen and (max-width:640px){html[data-theme] .repCard .repTop{grid-template-columns:1fr auto;}}
 
-/* ══════════ v43 — رقم الإصدار بجوار اسم المستخدم + أيقونة الرد المكتوب ══════════ */
+/* ══════════ [عام: الشريط العلوي] (v43) — رقم الإصدار بجوار اسم المستخدم + أيقونة الرد المكتوب ══════════ */
 @media screen{
 html[data-theme] .verChip{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;background:var(--soft,#F1E6D3);color:var(--primary-dark,#5E0E26);font-size:11.5px;font-weight:800;border:1px solid var(--ds-line,#EADFCB);white-space:nowrap}
 html[data-theme] .repFile{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--soft,#F1E6D3);color:var(--primary,#8A1538);margin-inline-start:6px}
@@ -571,26 +598,26 @@ html[data-theme] .repFile .ic{width:14px;height:14px}
 }
 @media print{.verChip{display:none!important}}
 
-/* ══════════ v51 — بطاقات المهام متصلة بلا فواصل بين المجموعات (الترتيب: المتأخرة ثم مكتب المساعد ثم البقية) ══════════ */
+/* ══════════ [المهام والمتابعات] (v51) — بطاقات المهام متصلة بلا فواصل بين المجموعات (الترتيب: المتأخرة ثم مكتب المساعد ثم البقية) ══════════ */
 @media screen{
 html[data-theme] #vTasks .tkGrpH{display:none!important}
 html[data-theme] #vTasks .tkC.tg1{border-top:3px solid #E0B43A!important}
 }
 
-/* ══════════ v53 — صفوف تذكير الأقسام بالمتأخر تفتح ردّ القسم ══════════ */
+/* ══════════ [المهام: التذكيرات] (v53) — صفوف تذكير الأقسام بالمتأخر تفتح ردّ القسم ══════════ */
 @media screen{
 html[data-theme] .tkGoHint{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--primary,#8A1538);background:var(--soft,#F1E6D3);border-radius:999px;padding:1px 8px;margin-inline-start:6px;opacity:0;transition:opacity .15s;white-space:nowrap}
 html[data-theme] .tkGoHint .ic{width:11px;height:11px}
 html[data-theme] tr.tkGoR:hover .tkGoHint,html[data-theme] tr.tkGoR:focus-within .tkGoHint{opacity:1}
 }
 
-/* ══════════ v56 — إثبات مطابقة ملف القسم ══════════ */
+/* ══════════ [الفعاليات: المطابقة] (v56) — إثبات مطابقة ملف القسم ══════════ */
 @media screen{
 html[data-theme] .evProof{display:inline-flex;align-items:center;gap:4px;background:#E8F5EE;color:#1E7A46;border:1px solid #BFE3CD;border-radius:999px;padding:1px 9px;font-weight:800;font-size:11.5px}
 html[data-theme] .evProof .ic{width:12px;height:12px}
 }
 
-/* ══════════ v57 — مطابقة ملف القسم: اعتماد حقول بعينها مع إمكانية تعديل القيمة ══════════ */
+/* ══════════ [الفعاليات: المطابقة] (v57) — مطابقة ملف القسم: اعتماد حقول بعينها مع إمكانية تعديل القيمة ══════════ */
 @media screen{
 html[data-theme] .evrF{padding:3px 6px;border-radius:6px;margin:2px 0;line-height:1.7}
 html[data-theme] .evrF.on{background:#E8F5EE}
@@ -600,14 +627,14 @@ html[data-theme] .evrV{display:block;width:100%;margin:3px 0 1px;font:inherit;fo
 html[data-theme] .evrF:not(.on) .evrV{opacity:.6}
 }
 
-/* ══════════ v58 — أرقام الإجماليات بجوار عناوينها في تقرير المؤسسات ══════════ */
+/* ══════════ [المؤسسات الإصلاحية] (v58) — أرقام الإجماليات بجوار عناوينها في تقرير المؤسسات ══════════ */
 @media print{
   html #printArea .pz tr.ptot .tpl.tin{float:none!important;display:inline-block;margin:0 10px 0 0!important}
   html #printArea .pz tr.ptot td.tnc{text-align:center!important;padding-inline:4pt!important}
   html #printArea .pz tr.ptot td.tnc .tpl.tin{margin:0!important}
 }
 
-/* ══════════ v61 — تقرير فترة بالإجماليات ══════════ */
+/* ══════════ [تقرير الفترة] (v61) — تقرير فترة بالإجماليات ══════════ */
 .perW .perSub{font-size:13px;color:var(--muted,#6b5a5e);margin:0 0 8px;font-weight:700}
 .perK{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0 0 12px}
 .perK>div{border:1px solid var(--ds-line,#EADFCB);border-radius:10px;padding:10px;text-align:center;background:var(--surface,#fff);border-top:3px solid var(--primary,#8A1538)}
@@ -634,7 +661,7 @@ html[data-theme] .evrF:not(.on) .evrV{opacity:.6}
   #printArea .perT{break-inside:auto}
 }
 
-/* ══════════ v62 — تقرير الفترة: كل قسم على حدة ثم الإجمالي ══════════ */
+/* ══════════ [تقرير الفترة] (v62) — تقرير الفترة: كل قسم على حدة ثم الإجمالي ══════════ */
 .perSec{margin:0 0 14px}
 .perSecH{background:var(--primary,#8A1538);color:#fff;border-radius:8px;padding:7px 12px;font-weight:800;font-size:14px;margin:10px 0 4px}
 .perSecH.perAll{background:var(--primary-dark,#5E0E26);border-bottom:3px solid var(--accent,#B8913A)}
