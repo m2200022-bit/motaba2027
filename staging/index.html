@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=dc902f32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=71">
+<link rel="stylesheet" href="theme.css?v=72">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -214,7 +214,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v71</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v72</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -10135,19 +10135,18 @@ function mailHtmlFromText(text){let head=true;
     if(x!=='&nbsp;'&&!g)head=false; return `<p dir="rtl" style="margin:0 0 6px;${g?MAIL_G:MAIL_F};font-size:16pt">${x}</p>`}).join('')}</div>`}
 /* فتح الرسالة: على الحاسوب مع Outlook تُفتح مسودةً منسّقة بالخطوط المعتمدة (ملف eml)؛ وإلا برنامج البريد الافتراضي (نص عادي) */
 const MAIL_MODE_K='dawah_mail_open';
-window.mailModeReset=()=>{try{localStorage.removeItem(MAIL_MODE_K)}catch(e){} toast('سيُسأل عن طريقة فتح البريد في الرسالة القادمة')};
+window.mailModeReset=()=>{let m='eml'; try{m=localStorage.getItem(MAIL_MODE_K)==='mailto'?'eml':'mailto'; localStorage.setItem(MAIL_MODE_K,m)}catch(e){} toast(m==='eml'?'البريد: يُفتح في Outlook بالخطوط المعتمدة':'البريد: يُفتح في البرنامج الافتراضي نصاً عادياً')};
 function mailOpen({to,cc,subject,text,html}){
   const mob=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
   let mode=null; try{mode=localStorage.getItem(MAIL_MODE_K)}catch(e){}
-  if(!mode&&!mob){mode=confirm('فتح الرسائل في Outlook منسّقة بالخطوط المعتمدة؟\n(النداء: Expo Arabic SemiBold — المحتوى: Sakkal Majalla)\n\nموافق = Outlook على الحاسوب (منسّقة)\nإلغاء = برنامج البريد الافتراضي (نص عادي)')?'eml':'mailto';
-    try{localStorage.setItem(MAIL_MODE_K,mode)}catch(e){}}
+  if(!mode)mode='eml'; /* افتراضياً: الرسالة منسّقة بالخطوط المعتمدة، دون أي سؤال */
   to=splitMails(Array.isArray(to)?to.join(','):to); cc=splitMails(Array.isArray(cc)?cc.join(','):(cc||''));
   if(mode==='eml'&&!mob){
     const eml=emlDraft({to,cc,subject,text,html:html||mailHtmlFromText(text)});
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([eml],{type:'message/rfc822'}));
     a.download='dawah-mail-'+new Date().toISOString().slice(0,16).replace(/[-:T]/g,'')+'.eml';
     document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove()},4000);
-    toast('نُزِّلت الرسالة منسّقة — افتح الملف فيظهر في Outlook جاهزاً للإرسال (لتغيير الطريقة: أدوات ← طريقة فتح البريد)');
+    toast('افتح الملف المُنزَّل — تظهر الرسالة في Outlook بالخطوط المعتمدة جاهزة للإرسال');
     return 'eml';
   }
   const q=[`subject=${encodeURIComponent(subject||'')}`,`body=${encodeURIComponent(text||'')}`]; if(cc.length)q.push(`cc=${encodeURIComponent(cc.join(','))}`);
@@ -10445,7 +10444,7 @@ function gsRun(){
       +(mgr?it('quarter','print','التقرير الربعي الشامل','بغلاف وفهرس')+it('noreply','alert','تقرير من لم يرد','الأحد'):'')
       +'<hr>'+it('cal','cal','تقويم الإدارة','كل المواعيد')+(mgr?it('ntf','alert','الإشعارات','ردود الأقسام')+it('dq','check','جودة البيانات','السجلات الناقصة'):'')
       +it('dark','target',document.documentElement.classList.contains('dark')?'الوضع النهاري':'الوضع الليلي','')
-      +it('mailmode','mail','طريقة فتح البريد',(()=>{try{return {eml:'Outlook منسّقة',mailto:'البريد الافتراضي'}[localStorage.getItem(MAIL_MODE_K)]||'لم تُحدَّد'}catch(e){return ''}})())
+      +it('mailmode','mail','طريقة فتح البريد',(()=>{try{return {eml:'Outlook منسّقة',mailto:'البريد الافتراضي'}[localStorage.getItem(MAIL_MODE_K)||'eml']}catch(e){return ''}})())
       +(canSeePlan('tasks')?it('commit','chart','التزام الأقسام',''):'')
       +(mgr?'<hr>'+it('trash','trash','سلة المحذوفات','30 يوماً')+it('hist','edit','آخر التغييرات','')+it('impundo','trash','التراجع عن استيرادات اليوم','كل الصفحات')+it('backup','dl','نسخة احتياطية الآن',ledBackupAgo()):'');
     Mn.hidden=!Mn.hidden; R.hidden=true});
