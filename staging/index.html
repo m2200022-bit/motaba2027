@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=dc902f32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=74">
+<link rel="stylesheet" href="theme.css?v=75">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -214,7 +214,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v74</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v75</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -2030,7 +2030,8 @@ function taskStatus(t){
   return{k:'track',t:`ضمن الوقت — ${dLabel(n)}`,b:'track'};
 }
 /* الأقسام التي لم ترد بعد على المهمة */
-const tkPend=t=>repSecs('tasks',t).filter(d=>{if(d==='مكتب المساعد')return false; const r=(t.rep||{})[d]; return !(r&&(r.done||String(r.txt||'').trim()))});   /* مكتب المساعد ليس من الجهات المطلوب منها الرد */
+/* إذا أغلق مكتب المساعد المهمة (منجز ومعتمد) تُعدّ كل الأقسام قد ردّت */
+const tkPend=t=>((t.rep||{})['مكتب المساعد']||{}).done?[]:repSecs('tasks',t).filter(d=>{if(d==='مكتب المساعد')return false; const r=(t.rep||{})[d]; return !(r&&(r.done||String(r.txt||'').trim()))});   /* مكتب المساعد ليس من الجهات المطلوب منها الرد */
 /* لم يبقَ إلا مكتب المساعد */
 const TK_ASST='مكتب المساعد';
 /* مكتب المساعد لا يُحسب ضمن الجهات المطلوب منها الرد؛ اعتماده (منجز ومعتمد) شرط للإنجاز والإغلاق */
@@ -4332,8 +4333,8 @@ function repCard(k,o,d,open){
   return `<div class="repCard${r.done?' on':''}${open?' open':''}" data-rep="${esc(d)}">
     <div class="repTop">
       <label class="repChk"><input type="checkbox" data-rd="${esc(d)}" ${r.done?'checked':''} ${can?'':'disabled'}>
-        <b>${esc(d)}</b>${k==='tasks'?tkRemProof(o,d)+(d!==TK_ASST&&!o.done&&offCanEdit('tasks',o)&&!r.done?`<button type="button" class="repRemAdd" data-tkadd="${esc(o.id)}|${esc(d)}" data-from="rep" title="تسجيل تذكير على ${esc(d)} (اتصال، واتساب، بريد…)" aria-label="إضافة تذكير">${icon('plus')}</button>`:''):''}${String(r.txt||'').trim()?`<span class="repFile" title="يوجد رد مكتوب — اضغط للاطلاع"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>`:''}</label>
-      ${repBadge(r.done,r.txt)}
+        <b>${esc(d)}</b>${k==='tasks'?tkRemProof(o,d)+(d!==TK_ASST&&!o.done&&!tkAsstOk(o)&&offCanEdit('tasks',o)&&!r.done?`<button type="button" class="repRemAdd" data-tkadd="${esc(o.id)}|${esc(d)}" data-from="rep" title="تسجيل تذكير على ${esc(d)} (اتصال، واتساب، بريد…)" aria-label="إضافة تذكير">${icon('plus')}</button>`:''):''}${String(r.txt||'').trim()?`<span class="repFile" title="يوجد رد مكتوب — اضغط للاطلاع"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>`:''}</label>
+      ${k==='tasks'&&d!==TK_ASST&&!r.done&&tkAsstOk(o)?`<span class="badge b-done" title="أغلق ${TK_ASST} المهمة فتُعدّ كل الأقسام قد ردّت"><span class="d"></span>تم — بإغلاق ${TK_ASST}</span>`:repBadge(r.done,r.txt)}
       <span class="repDate"><input type="date" data-rt="${esc(d)}" value="${esc(r.date||'')}" ${can?'':'disabled'} aria-label="تاريخ الرد"></span>
       <button type="button" class="repTg" aria-label="عرض الرد" title="عرض / إخفاء الرد"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button>
     </div>
@@ -4350,8 +4351,9 @@ function openReplies(kind,id){
   /* المهام: مكتب المساعد خارج الجهات المطلوب منها الرد، ويظهر منفصلاً للاعتماد قبل الإغلاق */
   const req=isM?repSecs(kind,o):repSecs(kind,o).filter(d=>d!==TK_ASST);
   const secs=isM?req:[...req,TK_ASST];
-  const summary=(()=>{const dn=req.filter(d=>repOf(o,d).done).length, wt=req.length-dn, due=o.due||o.dueDate||'';
-    return `<div class="repSum"><div class="rsT"><b>ملخص حالة الجهات</b><span class="rsDots">${req.map(d=>`<i class="${repOf(o,d).done?'on':''}" title="${esc(d)}"></i>`).join('')}</span><small>مكتمل ${dn} من ${req.length}</small></div>
+  const AOK=!isM&&tkAsstOk(o), RD=d=>AOK||repOf(o,d).done;
+  const summary=(()=>{const dn=req.filter(d=>RD(d)).length, wt=req.length-dn, due=o.due||o.dueDate||'';
+    return `<div class="repSum"><div class="rsT"><b>ملخص حالة الجهات</b><span class="rsDots">${req.map(d=>`<i class="${RD(d)?'on':''}" title="${esc(d)}"></i>`).join('')}</span><small>مكتمل ${dn} من ${req.length}</small></div>
       <div class="rsN"><span class="ok">● مكتمل: <b class="tnum">${dn}</b></span><span class="wt">● قيد الانتظار: <b class="tnum">${wt}</b></span>${due?`<span class="du">تاريخ التسليم المتوقع: <b class="tnum">${esc(dmy(due))}</b></span>`:''}</div></div>`})();
   offDrawer(isM?`ردود الجهات · مذكرة ${o.no||''}`:`ردود الأقسام · مهمة ${o.no||''}`,
     o.title||'',
@@ -4505,7 +4507,7 @@ function memoPath(m){
       boxes.map(b=>`<span class="rbox${b.on?' on':''}${b.admin?' adm':''}"></span>`).join('')}<small class="tnum">${n} من ${boxes.length}</small></div>`};
 }
 const repCount=(o,k)=>{const S=repSecs(k||'memos',o).filter(x=>k!=='tasks'||x!==TK_ASST), s=S.length,
-  d=S.filter(x=>((o.rep||{})[x]||{}).done).length;
+  d=k==='tasks'&&tkAsstOk(o)?s:S.filter(x=>((o.rep||{})[x]||{}).done).length;
   return s?`${d}/${s}`:(d?String(d):'—')};
 
 /* ══════════ التقارير: مطبوع + إكسل ══════════ */
