@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=dc902f32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=70">
+<link rel="stylesheet" href="theme.css?v=71">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -214,7 +214,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v70</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v71</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -2795,7 +2795,9 @@ function openTaskMail(id){
     return /\{الرابط\}/.test(r.body)?r.body.replace(/\{الرابط\}/g,r.linkTxt?`${r.linkTxt} (${r.link})`:r.link):`${r.body}\n\n${tok}`};
   const htmlBody=r=>{const a=r.link?`<a href="${esc(r.link)}">${esc(r.linkTxt||r.link)}</a>`:'';
     const paras=(/\{الرابط\}/.test(r.body)||!r.link?r.body:`${r.body}\n\n{الرابط}`).split(/\n/).map(l=>esc(l).replace(/\{الرابط\}/g,a)||'&nbsp;');
-    return `<div dir="rtl" style="${MAIL_F};font-size:16pt;direction:rtl;text-align:right">${paras.map(x=>`<p dir="rtl" style="margin:0 0 6px;${MAIL_F};font-size:16pt">${x}</p>`).join('')}</div>`};
+    let head=true; /* النداء في أول الرسالة فقط */
+    return `<div dir="rtl" style="${MAIL_F};font-size:16pt;direction:rtl;text-align:right">${paras.map(x=>{const g=head&&mailIsGreet(x); if(x!=='&nbsp;'&&!g)head=false;
+      return `<p dir="rtl" style="margin:0 0 6px;${g?MAIL_G:MAIL_F};font-size:16pt">${x}</p>`}).join('')}</div>`};
   const copyHtml=async r=>{
     if(!(navigator.clipboard&&window.ClipboardItem))return false;
     try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([htmlBody(r)],{type:'text/html'}),'text/plain':new Blob([plainBody(r)],{type:'text/plain'})})]); return true}
@@ -2836,9 +2838,7 @@ function openTaskMail(id){
     reg();
     const r2={...r}; copyHtml(r2).then(async ok=>{
       await saveAndWait();
-      const q=[`subject=${encodeURIComponent(r.subject)}`,`body=${encodeURIComponent(plainBody(r))}`];
-      if(splitMails(r.cc).length)q.push(`cc=${encodeURIComponent(splitMails(r.cc).join(','))}`);
-      window.location.href=`mailto:${splitMails(r.to).join(',')}?${q.join('&')}`;
+      mailOpen({to:r.to,cc:r.cc,subject:r.subject,text:plainBody(r),html:htmlBody(r)});
       closeDrawer(); tRender();
     })};
 }
@@ -8076,7 +8076,7 @@ function evSubDlg(y0,m0){
   $('#esRem').onclick=()=>{const M=mailReg(); const to=[...new Set(miss.flatMap(d=>splitMails((M[d]||{}).to)))], cc=[...new Set(miss.flatMap(d=>splitMails((M[d]||{}).cc)))];
     const body=`السلام عليكم ورحمة الله وبركاته،\n\nنأمل التكرم بموافاتنا بفعاليات شهر ${MN[m]} ${y} قبل تاريخ ${dmy(dl)}، وفق النموذج المعتمد.\n\nالأقسام التي لم تسلّم بعد:\n${miss.map(d=>'- '+d).join('\n')}\n\nوتقبلوا خالص التحية والتقدير،\nإدارة الدعوة والإرشاد الديني`;
     if(!to.length)toast('لا يوجد بريد مسجَّل لهذه الأقسام — أضفه من «بريد الأقسام» في المهام',true);
-    location.href=`mailto:${to.join(';')}?${cc.length?'cc='+encodeURIComponent(cc.join(';'))+'&':''}subject=${encodeURIComponent('تذكير: تسليم فعاليات شهر '+MN[m]+' '+y)}&body=${encodeURIComponent(body)}`;
+    mailOpen({to,cc,subject:'تذكير: تسليم فعاليات شهر '+MN[m]+' '+y,text:body});
     sysLog('تذكير الأقسام بتسليم الفعاليات',`${MN[m]} ${y}: ${miss.join('، ')}`)};
   $('#esPrint').onclick=()=>repPrint(`استلام فعاليات شهر ${MN[m]} ${y}`,`آخر موعد للتسليم ${dmy(dl)} — سلّم ${nS} من ${D.length}`,
     `<table class="rpT"><thead><tr><th>م</th><th>القسم</th><th>الحالة</th><th>تاريخ التسليم</th><th>الفعاليات المسجَّلة</th><th>المطابقة</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.d)}</td><td>${r.st[0]}</td><td>${r.s.subAt?dmy(r.s.subAt.slice(0,10)):'—'}</td><td>${r.n}</td><td>${r.s.closed?'مغلقة':r.sub?'مفتوحة':'—'}</td></tr>`).join('')}</tbody></table>`);
@@ -10081,6 +10081,12 @@ const tkHistDT=at=>`${dmy(new Date(new Date(at).getTime()-new Date(at).getTimezo
 const tkTimes=n=>n===1?'مرة':n===2?'مرتان':'مرات';
 /* الخط المعتمد لرسائل البريد: Sakkal Majalla بحجم 16 */
 const MAIL_F="font-family:'Sakkal Majalla',Tahoma,Arial,sans-serif;mso-ascii-font-family:'Sakkal Majalla';mso-bidi-font-family:'Sakkal Majalla';mso-hansi-font-family:'Sakkal Majalla'";
+/* خط النداء في رسائل البريد (مثل «الإخوة الكرام»، «السادة/ … المحترمين»): Expo Arabic SemiBold، والمحتوى يبقى Sakkal Majalla */
+const MAIL_G="font-family:'Expo Arabic SemiBold','Expo Arabic','Sakkal Majalla',Tahoma,Arial,sans-serif;font-weight:600;mso-ascii-font-family:'Expo Arabic SemiBold';mso-bidi-font-family:'Expo Arabic SemiBold';mso-hansi-font-family:'Expo Arabic SemiBold'";
+/* هل السطر سطر نداء؟ (في أول الرسالة: الإخوة/السادة/الأخ/سعادة… أو ينتهي بالمحترمين/الكرام/حفظه الله) */
+const mailIsGreet=l=>{const x=String(l||'').replace(/<[^>]+>/g,'').trim(); if(!x||x.length>90)return false;
+  return /^(الإخوة|الاخوة|الأخوة|إخواني|الإخوان|السادة|السيد|السيدة|الأخ|الاخ|الأخت|الأستاذ|الاستاذ|الأستاذة|حضرات|سعادة|فضيلة|المكرم|المكرمين|الزملاء|الزميل|الكرام)/.test(x)
+    ||/(المحترمين|المحترم|المحترمة|الكرام|الكريم|حفظه الله|حفظها الله|حفظهم الله|وفقه الله|وفقكم الله)[\s،,.:]*$/.test(x)};
 function tkRemindText(d,L){
   /* جدول نصي داخل نص الرسالة نفسها (أعمدة كما في النظام): المهمة │ الموعد │ التجاوز │ هذا التذكير */
   const SEP='━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━';
@@ -10104,11 +10110,11 @@ function tkRemindHtml(d,L){
     return `<tr>${td(i+1,'center',bg)}${td(esc(t.no||'—'),'center',bg,'white-space:nowrap')}${td(esc(t.title||''),'right',bg)}${td(esc(dmy(tkSent(t))||'—'),'center',bg,'white-space:nowrap')}${
       td(esc(dmy(t.due)||'—'),'center',bg,'white-space:nowrap')}${td(`<b>${tkLateDays(t)} يوماً</b>`,'center',bg,'color:#B42318;white-space:nowrap')}${(()=>{const Hh=tkHist(t,d);
       return td(`<b style="color:#1E7B45">${Hh.length} ${tkTimes(Hh.length)}</b>`+Hh.map(h=>`<br><span style="font-size:13pt;color:#4A5568;white-space:nowrap">${tkLbl(h.n)}: <span dir="ltr">${tkHistDT(h.at)}</span></span>`).join(''),'right',bg)})()}</tr>`}).join('');
-  const p=x=>`<p dir="rtl" align="right" style="${F};font-size:16pt;margin:0 0 8px;text-align:right">${x}</p>`;
+  const p=(x,g)=>`<p dir="rtl" align="right" style="${g?MAIL_G:F};font-size:16pt;margin:0 0 8px;text-align:right">${x}</p>`;
   const table=`<table dir="rtl" align="right" width="100%" border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;border:1px solid #CDBCC3;width:100%;margin:6px 0 12px;direction:rtl">
       <thead><tr>${H.map(th).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
   return `<div dir="rtl" style="${F};font-size:16pt;color:#172033;direction:rtl;text-align:right">
-    ${p(`السادة/ <b>${esc(d)}</b>&nbsp; المحترمين`)}${p('السلام عليكم ورحمة الله وبركاته،')}
+    ${p(`السادة/ ${esc(d)}&nbsp; المحترمين`,1)}${p('السلام عليكم ورحمة الله وبركاته،')}
     ${p('نود تذكيركم بالمهام التالية التي تجاوزت موعدها المحدد دون ورود ردّكم:')}
     ${table}
     ${p('نأمل التكرم بموافاتنا بالرد في أقرب وقت.')}${p('وتقبلوا خالص التحية والتقدير،')}${p('<b>إدارة الدعوة والإرشاد الديني</b>')}</div>`;
@@ -10122,6 +10128,30 @@ function emlDraft({to,cc,subject,text,html}){
   return [`To: ${(to||[]).join(', ')}`,cc&&cc.length?`Cc: ${cc.join(', ')}`:'',`Subject: ${hdr(subject)}`,'X-Unsent: 1','MIME-Version: 1.0',
     `Content-Type: multipart/alternative; boundary="${bd}"`,'',`--${bd}`,'Content-Type: text/plain; charset="utf-8"','Content-Transfer-Encoding: base64','',b64(text||''),
     `--${bd}`,'Content-Type: text/html; charset="utf-8"','Content-Transfer-Encoding: base64','',b64(doc),`--${bd}--`,''].filter((l,i)=>!(i===1&&!l)).join('\r\n');
+}
+/* نص عادي → HTML بخطوط البريد المعتمدة (النداء Expo Arabic SemiBold، والمحتوى Sakkal Majalla) */
+function mailHtmlFromText(text){let head=true;
+  return `<div dir="rtl" style="${MAIL_F};font-size:16pt;direction:rtl;text-align:right">${String(text||'').split(/\n/).map(l=>{const x=esc(l)||'&nbsp;', g=head&&mailIsGreet(l);
+    if(x!=='&nbsp;'&&!g)head=false; return `<p dir="rtl" style="margin:0 0 6px;${g?MAIL_G:MAIL_F};font-size:16pt">${x}</p>`}).join('')}</div>`}
+/* فتح الرسالة: على الحاسوب مع Outlook تُفتح مسودةً منسّقة بالخطوط المعتمدة (ملف eml)؛ وإلا برنامج البريد الافتراضي (نص عادي) */
+const MAIL_MODE_K='dawah_mail_open';
+window.mailModeReset=()=>{try{localStorage.removeItem(MAIL_MODE_K)}catch(e){} toast('سيُسأل عن طريقة فتح البريد في الرسالة القادمة')};
+function mailOpen({to,cc,subject,text,html}){
+  const mob=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  let mode=null; try{mode=localStorage.getItem(MAIL_MODE_K)}catch(e){}
+  if(!mode&&!mob){mode=confirm('فتح الرسائل في Outlook منسّقة بالخطوط المعتمدة؟\n(النداء: Expo Arabic SemiBold — المحتوى: Sakkal Majalla)\n\nموافق = Outlook على الحاسوب (منسّقة)\nإلغاء = برنامج البريد الافتراضي (نص عادي)')?'eml':'mailto';
+    try{localStorage.setItem(MAIL_MODE_K,mode)}catch(e){}}
+  to=splitMails(Array.isArray(to)?to.join(','):to); cc=splitMails(Array.isArray(cc)?cc.join(','):(cc||''));
+  if(mode==='eml'&&!mob){
+    const eml=emlDraft({to,cc,subject,text,html:html||mailHtmlFromText(text)});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([eml],{type:'message/rfc822'}));
+    a.download='dawah-mail-'+new Date().toISOString().slice(0,16).replace(/[-:T]/g,'')+'.eml';
+    document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove()},4000);
+    toast('نُزِّلت الرسالة منسّقة — افتح الملف فيظهر في Outlook جاهزاً للإرسال (لتغيير الطريقة: أدوات ← طريقة فتح البريد)');
+    return 'eml';
+  }
+  const q=[`subject=${encodeURIComponent(subject||'')}`,`body=${encodeURIComponent(text||'')}`]; if(cc.length)q.push(`cc=${encodeURIComponent(cc.join(','))}`);
+  window.location.href=`mailto:${to.join(',')}?${q.join('&')}`; return 'mailto';
 }
 async function tkCopyHtml(html,plain){
   try{
@@ -10211,7 +10241,7 @@ function tkRemindDlg(flash){
     const N=log(gi,E.add.length?'بريد تذكير الأقسام · تصعيد':'بريد تذكير الأقسام');
     const saved=await saveAndWait();
     if(!saved)toast('سُجِّل التذكير لكن لم يصل للسحابة بعد — لا تحدّث الصفحة حتى يظهر «حُفظ»',true);
-    window.location.href=`mailto:${splitMails(m.to).join(',')}?${q.join('&')}`;
+    mailOpen({to:m.to,cc:E.cc,subject:T.subject,text:T.body,html});
     toast(`سُجِّل ${tkLbl(Math.max(...N))} لـ ${d} — `+(ok?`فُتحت رسالة ${d} وفيها جدول المهام — وللجدول الملوّن: Ctrl+A ثم Ctrl+V في نص الرسالة`:`فُتحت رسالة ${d} وفيها جدول المهام`));
   };
   $('#ov').classList.add('on');
@@ -10415,12 +10445,13 @@ function gsRun(){
       +(mgr?it('quarter','print','التقرير الربعي الشامل','بغلاف وفهرس')+it('noreply','alert','تقرير من لم يرد','الأحد'):'')
       +'<hr>'+it('cal','cal','تقويم الإدارة','كل المواعيد')+(mgr?it('ntf','alert','الإشعارات','ردود الأقسام')+it('dq','check','جودة البيانات','السجلات الناقصة'):'')
       +it('dark','target',document.documentElement.classList.contains('dark')?'الوضع النهاري':'الوضع الليلي','')
+      +it('mailmode','mail','طريقة فتح البريد',(()=>{try{return {eml:'Outlook منسّقة',mailto:'البريد الافتراضي'}[localStorage.getItem(MAIL_MODE_K)]||'لم تُحدَّد'}catch(e){return ''}})())
       +(canSeePlan('tasks')?it('commit','chart','التزام الأقسام',''):'')
       +(mgr?'<hr>'+it('trash','trash','سلة المحذوفات','30 يوماً')+it('hist','edit','آخر التغييرات','')+it('impundo','trash','التراجع عن استيرادات اليوم','كل الصفحات')+it('backup','dl','نسخة احتياطية الآن',ledBackupAgo()):'');
     Mn.hidden=!Mn.hidden; R.hidden=true});
   Mn.addEventListener('click',e=>{const b=e.target.closest('[data-gst]'); if(!b)return; Mn.hidden=true;
     ({morning:()=>fsShow(true),tkmorn:tkMorning,weekly:()=>repWeekly(),monthly:repMonthlyDlg,commit:tkCommitDlg,quarter:repQuarterDlg,noreply:()=>repNoReply(),cal:calOpen,ntf:ntfDlg,dq:dqDlg,dark:darkToggle,
-      trash:ledTrashDlg,hist:ledRecentDlg,impundo:impUndoDlg,backup:()=>{downloadBackup()}})[b.dataset.gst]()});
+      mailmode:()=>window.mailModeReset(),trash:ledTrashDlg,hist:ledRecentDlg,impundo:impUndoDlg,backup:()=>{downloadBackup()}})[b.dataset.gst]()});
 })();
 
 
