@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=dc902f32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=73">
+<link rel="stylesheet" href="theme.css?v=74">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -214,7 +214,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v73</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v74</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -475,6 +475,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
       <button class="btn tkIco" data-ttab="cal" title="رزنامة المكتب"><svg class="ic"><use href="#i-cal"/></svg></button>
       <button class="btn tkIco" id="t_report" title="تقرير المهام (طباعة / PDF)"><svg class="ic"><use href="#i-print"/></svg></button>
       <button class="btn tkIco" id="t_deptRep" title="طباعة مهام الأقسام — كل قسم على حدة: المهمة والتاريخ والتأخر"><svg class="ic"><use href="#i-building"/></svg></button>
+      <button class="btn tkIco" id="t_deptCards" title="طباعة بطاقات الأقسام — بطاقة لكل قسم بمهامه والمتأخر منها"><svg class="ic"><use href="#i-tasks"/></svg></button>
       <div class="tkSeg" role="group" aria-label="طريقة العرض">
         <button class="btn tkIco" id="t_vGrid" title="بطاقات"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="currentColor" stroke="none"/></svg></button>
         <button class="btn tkIco" id="t_vList" title="جدول"><svg class="ic"><use href="#i-bars"/></svg></button>
@@ -5417,6 +5418,7 @@ function offWire(){
   on('#cal_q','input',calRender); on('#cal_mode','change',calRender);
   on('#t_report','click',()=>offReport('tasks'));
   on('#t_deptRep','click',()=>tkDeptPrint());
+  on('#t_deptCards','click',()=>tkDeptCardsPrint());
   on('#t_morning','click',tkMorning);
   on('#t_remind','click',tkRemindDlg);
   on('#t_remLog','click',tkRemLog);
@@ -9697,7 +9699,7 @@ const vtMenuHide=()=>{const M=$('#vtMenu'); if(M)M.hidden=true};
   v.insertBefore(bar,st);                         /* الشريط فوق بطاقات الأرقام */
   bar.insertBefore(tools,bar.firstElementChild);  /* صف السجل أولاً */
   const sp=[...tools.children].find(x=>x.tagName==='SPAN'&&x.style.flex==='1 1 0%'||x.getAttribute('style')==='flex:1');
-  const ico=[bar.querySelector('.tkIco[data-ttab="cal"]'),$('#t_report'),$('#t_deptRep'),bar.querySelector('.tkSeg')].filter(Boolean);
+  const ico=[bar.querySelector('.tkIco[data-ttab="cal"]'),$('#t_report'),$('#t_deptRep'),$('#t_deptCards'),bar.querySelector('.tkSeg')].filter(Boolean);
   ico.forEach(el=>tools.insertBefore(el,sp||null));  /* أيقونات الرزنامة والطباعة وطريقة العرض بجانب السجل */
 })();
 
@@ -10066,6 +10068,54 @@ function tkDeptPrint(){
     <div class="pzFoot">وزارة الأوقاف والشؤون الإسلامية — إدارة الدعوة والإرشاد الديني · تاريخ الطباعة: ${dmy(todayISO())}</div>
   </div>`;
   const t0=document.title; document.title=`مهام ومتابعات الأقسام - ${dmy(todayISO())}`;
+  printWithPage(`@page:first{margin-top:0}@page{size:A4 landscape;margin:${PZ_TOP_MM}mm 0 13mm 0;@bottom-center{content:"وزارة الأوقاف والشؤون الإسلامية — إدارة الدعوة والإرشاد الديني · تاريخ الطباعة: ${dmy(todayISO())} · صفحة " counter(page) " من " counter(pages);font-family:"Sakkal Majalla",serif;font-size:10pt;color:#4A5A6B;direction:rtl;vertical-align:middle;padding-bottom:3mm}}`);
+  setTimeout(()=>{document.title=t0},2000);
+}
+/* ══════════ طباعة بطاقات الأقسام: بطاقة لكل قسم فيها مهامه المفتوحة والمتأخر منها (الأكثر تأخراً أولاً) ══════════ */
+function tkDeptCardsPrint(){
+  const T=offAll('tasks').filter(t=>t&&!t.done), mine=!isManager()&&mineDept();
+  const G={}; T.forEach(t=>repSecs('tasks',t).forEach(d=>{if(d===TK_ASST||(mine&&d!==mine))return; (G[d]=G[d]||[]).push(t)}));
+  const late=(t,d)=>tkPend(t).includes(d)?tkLateDays(t):0, rep=(t,d)=>!tkPend(t).includes(d);
+  const S=Object.keys(G).map(d=>{const L=G[d].slice().sort((a,b)=>late(b,d)-late(a,d)||String(a.due||'9').localeCompare(String(b.due||'9')));
+    return {d,L,nL:L.filter(t=>late(t,d)>0).length,nP:L.filter(t=>!rep(t,d)).length,mx:Math.max(0,...L.map(t=>late(t,d))),nr:L.reduce((a,t)=>a+tkRemCount(t,d),0)}})
+    .sort((a,b)=>b.nL-a.nL||b.mx-a.mx||b.nP-a.nP||a.d.localeCompare(b.d,'ar'));
+  if(!S.length){toast('لا توجد مهام مفتوحة لطباعتها',true);return}
+  const W=n=>n===1?'مهمة':n===2?'مهمتان':n<11?'مهام':'مهمة';
+  const cards=S.map(x=>{
+    const st=x.nL?'late':x.nP?'pend':'ok';
+    const rows=x.L.map((t,i)=>{const lt=late(t,x.d), r=rep(t,x.d), n=daysTo(t.due), rc=tkRemCount(t,x.d);
+      const tag=r?'<span class="dcT ok">تم الرد</span>':lt>0?`<span class="dcT late">متأخر ${lt} يوم</span>`:`<span class="dcT pend">${n===null?'بلا موعد':n===0?'اليوم':'باقٍ '+n+' يوم'}</span>`;
+      return `<tr${lt>0?' class="isLate"':''}><td class="n">${i+1}</td><td class="n">${esc(t.no||'—')}</td><td class="tt">${esc(t.title||'')}</td><td class="n">${esc(dmy(t.due)||'—')}</td><td class="n">${rc?`✉ ${rc}`:'—'}</td><td class="n">${tag}</td></tr>`}).join('');
+    return `<div class="dCard ${st}"><div class="dcH"><b>${esc(x.d)}</b><span class="dcS">${x.L.length} ${W(x.L.length)}${x.nL?` · <em>متأخرة ${x.nL}</em> · أقصى تأخر ${x.mx} يوم`:x.nP?` · بانتظار الرد ${x.nP}`:' · تم الرد على الكل'}${x.nr?` · تذكيرات ${x.nr}`:''}</span></div>
+      <table><thead><tr><th class="n">م</th><th class="n">الرقم</th><th>المهمة</th><th class="n">الاستحقاق</th><th class="n">تذكير</th><th class="n">الحالة</th></tr></thead><tbody>${rows}</tbody></table></div>`}).join('');
+  const tot={n:S.length,l:S.filter(x=>x.nL).length,t:S.reduce((a,x)=>a+x.nL,0)};
+  $('#printArea').innerHTML=`<style>
+    #printArea .dcGrid{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin:0 8mm}
+    #printArea .dCard{break-inside:avoid;page-break-inside:avoid;border:1px solid #DCC8A0;border-radius:4mm;overflow:hidden;background:#fff}
+    #printArea .dCard.late{border-color:#E7B4AE}
+    #printArea .dcH{display:flex;justify-content:space-between;align-items:center;gap:3mm;padding:2.2mm 4mm;background:#7A1F3D!important;color:#fff!important;border-bottom:2px solid #CFAE6E;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    #printArea .dCard.late .dcH{background:#9B1C1C!important}
+    #printArea .dCard.ok .dcH{background:#1E6B45!important}
+    #printArea .dcH b{font-size:12.5pt;color:#fff!important}
+    #printArea .dcS{font-size:9pt;color:#F7E9D0!important}#printArea .dcS em{font-style:normal;font-weight:700;color:#FFD9D2!important}
+    #printArea .dCard table{width:100%;border-collapse:collapse;font-size:9.5pt}
+    #printArea .dCard th{background:#F6EEDF!important;color:#4A1425!important;font-weight:700;padding:1.4mm 1.6mm;border-bottom:1px solid #DCC8A0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    #printArea .dCard td{padding:1.3mm 1.6mm;border-bottom:1px solid #EFE4D2;color:#2E2327!important;vertical-align:middle}
+    #printArea .dCard td.n,#printArea .dCard th.n{text-align:center;white-space:nowrap}
+    #printArea .dCard td.tt{text-align:right}
+    #printArea .dCard tr.isLate td{background:#FDF3F1!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    #printArea .dcT{display:inline-block;padding:.4mm 2mm;border-radius:3mm;font-weight:700;font-size:8.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    #printArea .dcT.late{background:#FDE7E4!important;color:#B42318!important}#printArea .dcT.ok{background:#E3F3EA!important;color:#1E7B4F!important}#printArea .dcT.pend{background:#FFF4DE!important;color:#8A5A00!important}
+    #printArea .dcSum{margin:0 8mm 4mm;font-size:10.5pt;color:#4A1425}
+  </style><div class="pz pzX tkD">
+    <div class="pzHead"><img class="wmark wimg" src="${WZ_LOGO}" alt="وزارة الأوقاف والشؤون الإسلامية">
+      <div class="pt"><h1>إدارة الدعوة والإرشاد الديني</h1><h2>بطاقات الأقسام — المهام والمتأخر منها</h2>
+      <div class="per">المهام المفتوحة حتى ${dmy(todayISO())} — ${mine?esc(mine):'بطاقة لكل قسم'}</div></div><div class="wsp"></div></div>
+    <div class="dcSum">${tot.n} ${tot.n<11&&tot.n>2?'أقسام':'قسماً'} — منها <b>${tot.l}</b> عليها مهام متأخرة (مجموع المتأخر ${tot.t})، مرتبة من الأكثر تأخراً.</div>
+    <div class="dcGrid">${cards}</div>
+    <div class="pzFoot">وزارة الأوقاف والشؤون الإسلامية — إدارة الدعوة والإرشاد الديني · تاريخ الطباعة: ${dmy(todayISO())}</div>
+  </div>`;
+  const t0=document.title; document.title=`بطاقات الأقسام - ${dmy(todayISO())}`;
   printWithPage(`@page:first{margin-top:0}@page{size:A4 landscape;margin:${PZ_TOP_MM}mm 0 13mm 0;@bottom-center{content:"وزارة الأوقاف والشؤون الإسلامية — إدارة الدعوة والإرشاد الديني · تاريخ الطباعة: ${dmy(todayISO())} · صفحة " counter(page) " من " counter(pages);font-family:"Sakkal Majalla",serif;font-size:10pt;color:#4A5A6B;direction:rtl;vertical-align:middle;padding-bottom:3mm}}`);
   setTimeout(()=>{document.title=t0},2000);
 }
