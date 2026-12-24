@@ -705,3 +705,7 @@ html[data-theme] .mFile button{border:0;background:#fff;border-radius:50%;width:
 #printArea .pvP .pvN{background:none!important;border:0;padding:0;font-size:inherit}
 #printArea .pvP .pvM,#printArea .pvP .pvW{margin:0;font-size:inherit}
 #printArea .pvP .pvD{min-width:0;margin-inline-end:4px;font-size:inherit}
+
+/* ══════════ [المهام والمتابعات: تنبيه المهام المكررة] (v83) ══════════ */
+#tkDupBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 14px;border:1px solid #F1C9C4;border-inline-start:4px solid #B42318;border-radius:12px;background:#FDF3F1;color:#7A1C14;font-size:14px}
+#tkDupBar>span{flex:1;min-width:220px}#tkDupBar .ic{color:#B42318}

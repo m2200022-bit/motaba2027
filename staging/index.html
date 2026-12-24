@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=dc902f32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=82">
+<link rel="stylesheet" href="theme.css?v=83">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -214,7 +214,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v82</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v83</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -2213,7 +2213,7 @@ function tRender(){
   offSelect($('#t_fDept'),memoSecs(),'كل الجهات',$('#t_fDept').value);
   $('#t_add').disabled=!isManager(); if($('#t_mails'))$('#t_mails').hidden=!isManager();
   calAutoSpawn(true);
-  tStats(); tTable(); if(tTabCur==='cal')calRender(); navBadges();
+  tStats(); tTable(); if(tTabCur==='cal')calRender(); navBadges(); try{tkDupBar()}catch(e){}
 }
 /* شارة في القائمة الجانبية بعدد المهام المتجاوزة أو القريبة من التسليم */
 function navBadges(){
@@ -2297,6 +2297,35 @@ function progressRing(pct,done,total,size=58){
 let tPg={p:1,sig:''};
 const tkGrp=t=>t.done?3:tkAsstOnly(t)?1:taskStatus(t).k==='late'?0:2;
 const TK_GRP=['المتأخرة','بقي '+TK_ASST,'بقية المهام','المنجزة'];
+/* المهام المكررة: نفس العنوان (بعد توحيد الهمزات والتاء المربوطة والمسافات وعلامات الترقيم) بين المهام المفتوحة */
+const tkNormT=t=>String(t||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+  .replace(/[^\p{L}\p{N}]+/gu,' ').trim().toLowerCase();
+function tkDupGroups(){const G={}; offAll('tasks').filter(t=>t&&!t.done&&String(t.title||'').trim()).forEach(t=>{const k=tkNormT(t.title); (G[k]=G[k]||[]).push(t)});
+  return Object.values(G).filter(L=>L.length>1)}
+function tkDupBar(){
+  let bar=$('#tkDupBar'); const G=isManager()?tkDupGroups():[];
+  if(!G.length){if(bar)bar.remove(); return}
+  if(!bar){bar=document.createElement('div'); bar.id='tkDupBar'; const host=$('#t_cards'); host.parentNode.insertBefore(bar,host)}
+  const n=G.reduce((a,L)=>a+L.length-1,0);
+  bar.innerHTML=`${icon('alert')}<span><b>تنبيه: ${n===1?'مهمة مكررة':n===2?'مهمتان مكررتان':n+' مهام مكررة'}</b> بنفس العنوان — ${G.slice(0,2).map(L=>`«${esc(L[0].title.slice(0,50))}» (${L.length})`).join(' · ')}${G.length>2?' …':''}</span>
+    <button type="button" class="btn" id="tkDupGo">${icon('trash')}مراجعة وحذف المكرر</button>`;
+  $('#tkDupGo').onclick=tkDupDlg;
+}
+function tkDupDlg(){
+  const G=tkDupGroups(); if(!G.length){closeDrawer(); tkDupBar(); toast('لا توجد مهام مكررة'); return}
+  const score=t=>repCount(t,'tasks').split('/').map(Number)[0]*1e6+Object.values(t.remind||{}).reduce((a,L)=>a+(L||[]).length,0)*1e3-(+new Date(t.created||t.start||0)/1e12);
+  offDrawer('المهام المكررة',`${G.length} ${G.length===1?'مجموعة':'مجموعات'} بنفس العنوان — يُقترح إبقاء المهمة التي عليها ردود وتذكيرات أكثر وحذف الباقي (يذهب إلى سلة المحذوفات 30 يوماً)`,
+    G.map(L=>{const best=L.slice().sort((a,b)=>score(b)-score(a))[0];
+      return `<div class="sec"><h3>${icon('tasks')}${esc(L[0].title)} <span class="note">${L.length} نسخ</span></h3><div class="in"><table class="gridT"><thead><tr><th>الرقم</th><th>الإرسال</th><th>الاستحقاق</th><th>الردود</th><th>التذكيرات</th><th></th></tr></thead><tbody>${
+        L.map(t=>`<tr${t===best?' style="background:#EEF7F1"':''}><td class="tnum">${esc(t.no||'—')}</td><td class="tnum">${esc(dmy(t.start)||'—')}</td><td class="tnum">${esc(dmy(t.due)||'—')}</td>
+          <td class="tnum">${esc(repCount(t,'tasks'))}</td><td class="tnum">${Object.values(t.remind||{}).reduce((a,R)=>a+(R||[]).length,0)}</td>
+          <td>${t===best?'<span class="chip" style="background:#1E7B4F;color:#fff">يُقترح إبقاؤها</span> ':''}<button type="button" class="rowbtn" data-tkdupdel="${esc(t.id)}" style="color:#B42318">${icon('trash')}حذف</button></td></tr>`).join('')}</tbody></table></div></div>`}).join(''),
+    `<button class="btn" id="dCancel">إغلاق</button>`);
+  $('#dCancel').onclick=closeDrawer;
+  document.querySelectorAll('[data-tkdupdel]').forEach(b=>b.onclick=()=>{const id=b.dataset.tkdupdel, t=OFF().tasks.find(x=>x.id===id); if(!t)return;
+    if(!confirm(`حذف المهمة المكررة «${t.title}»${t.no?' ('+t.no+')':''}؟\nتذهب إلى سلة المحذوفات ويمكن استرجاعها خلال 30 يوماً.`))return;
+    OFF().tasks=OFF().tasks.filter(x=>x.id!==id); sysLog('حذف مهمة مكررة',t.title||''); save(); tRender(); tkDupDlg(); toast('حُذفت المهمة المكررة')});
+}
 function tTable(){
   const q=$('#t_q').value.trim(), k=$('#t_fKind').value, s=$('#t_fSt').value,
         d=isManager()?$('#t_fDept').value:'', mode=$('#t_view').value;
@@ -4306,7 +4335,20 @@ function openPz(id){
     if(!h){h=document.createElement('p'); h.className='hint circH'; h.style.margin='4px 0 0'; c.parentNode.appendChild(h)}
     h.innerHTML=circMan?`أُدخل يدوياً${vis.length?` — عدد تواريخ الزيارة ${vis.length} <button type="button" class="rowbtn" id="circAuto">اعتماد العدد التلقائي</button>`:''}`:`يُحسب تلقائياً من تواريخ الزيارة (${vis.length}) — ويمكن تعديله يدوياً`;
     const b=h.querySelector('#circAuto'); if(b)b.onclick=()=>{circMan=false; c.value=vis.length; circHint()}};
-  const visPaint=()=>{const box=$('#visList'); if(!box)return; vis=[...new Set(vis.filter(Boolean))].sort(); setTimeout(circSync,0);
+  /* «أيام التنفيذ» = أيام الأسبوع في تواريخ الزيارة (بلا تكرار، بترتيب الأسبوع) تلقائياً، ما لم تُعدَّل يدوياً */
+  const WDN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  const visDays=()=>[...new Set(vis.map(d=>new Date(d+'T12:00:00').getDay()).filter(n=>!isNaN(n)))].sort((a,b)=>a-b).map(n=>WDN[n]).join('، ');
+  const normD=x=>String(x||'').replace(/[،,\s]+/g,' ').trim();
+  let dayMan=null;
+  const daySync=()=>{const c=$('#dBody [data-o="execdays"]'); if(!c||!$('#visList'))return;
+    if(dayMan===null){const sv=z&&z.execdays?String(z.execdays):''; dayMan=!!(vis.length&&sv.trim()&&normD(sv)!==normD(visDays()));
+      c.addEventListener('input',()=>{dayMan=c.value.trim()!==''; dayHint()})}
+    if(!dayMan&&vis.length)c.value=visDays(); dayHint()};
+  const dayHint=()=>{const c=$('#dBody [data-o="execdays"]'); if(!c)return; let h=c.parentNode.querySelector('.dayH');
+    if(!h){h=document.createElement('p'); h.className='hint dayH'; h.style.margin='4px 0 0'; c.parentNode.appendChild(h)}
+    h.innerHTML=dayMan?`أُدخلت يدوياً${vis.length?` — من تواريخ الزيارة: ${esc(visDays())} <button type="button" class="rowbtn" id="dayAuto">اعتماد الأيام التلقائية</button>`:''}`:`تُقرأ تلقائياً من تواريخ الزيارة — ويمكن تعديلها يدوياً`;
+    const b=h.querySelector('#dayAuto'); if(b)b.onclick=()=>{dayMan=false; c.value=visDays(); dayHint()}};
+  const visPaint=()=>{const box=$('#visList'); if(!box)return; vis=[...new Set(vis.filter(Boolean))].sort(); setTimeout(()=>{circSync(); daySync()},0);
     box.innerHTML=vis.length?vis.map(d=>`<span class="chip" style="display:inline-flex;align-items:center;gap:6px">${esc(dmy(d))}${can?`<button type="button" data-visdel="${esc(d)}" title="حذف هذا التاريخ" style="border:none;background:none;cursor:pointer;color:var(--st-late);font-weight:700;padding:0">×</button>`:''}</span>`).join('')
       :'<span class="hint" style="margin:0">لم تُضف تواريخ بعد</span>';
     box.querySelectorAll('[data-visdel]').forEach(b=>b.onclick=()=>{vis=vis.filter(x=>x!==b.dataset.visdel); visPaint()})};
