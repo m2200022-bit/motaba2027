@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=dc902f32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=79">
+<link rel="stylesheet" href="theme.css?v=80">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -214,7 +214,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v79</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v80</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -3608,6 +3608,8 @@ PZ_TYPES[PZ_W_DAWAH]=[
 /* النشاط النسائي لشؤون القرآن: أعمدة الحلقات نفسها + «تاريخ الزيارة» (عدة تواريخ في عمود واحد) */
 const PZ_VIS=['visits','تاريخ الزيارة','dates'];
 PZ_TYPES[PZ_W_QURAN]=[['quran','حلقات تعليم القرآن الكريم بالمؤسسات العقابية والإصلاحية — '+PZ_W_QURAN_NAME,[...PZ_TYPES['القرآن الكريم وعلومه'][0][2],PZ_VIS]]];
+/* حلقات القرآن الكريم وعلومه (الرجال) أيضاً: «تاريخ الزيارة» بعد أيام التنفيذ (نسخة النساء أعلاه مستقلة فلا يتكرر العمود) */
+PZ_TYPES['القرآن الكريم وعلومه'][0][2].push(PZ_VIS);
 /* عرض تواريخ الزيارة: 05-11-2026، 12-11-2026 … */
 const pzVisTxt=v=>(Array.isArray(v)?v:[]).slice().sort().map(d=>dmy(d)).join('، ');
 /* طلاب المنح الدراسية — الأعمدة كما في ملف الإكسل المعتمد */
