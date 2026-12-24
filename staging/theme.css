@@ -816,3 +816,29 @@ html[data-theme] #vTasks #t_cards .tkCard .tkFoot{margin-top:auto}
 
 /* v89: مواعيد الرزنامة القادمة */
 .calUpT{width:100%;border-collapse:collapse;font-size:12.5px}.calUpT th{background:var(--soft);color:var(--primary-dark);padding:5px 6px;font-weight:600;text-align:right}.calUpT td{padding:5px 6px;border-bottom:1px solid var(--brand-line)}.calUpT small{color:var(--muted)}
+
+/* v90: مكافحة الإرهاب — قوائم الطباعة والنموذج، والتقرير المطبوع بخطوط رفيعة جداً */
+.ctBtnW{position:relative;display:inline-flex}
+.ctMenuL{position:absolute;top:calc(100% + 6px);left:0;z-index:70;min-width:230px;background:#fff;border:1px solid #ECE4D8;border-radius:12px;padding:6px;box-shadow:0 12px 28px rgba(60,20,30,.14)}
+.ctMenuL button{display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px;border:0;background:none;border-radius:8px;font:inherit;font-size:13.5px;color:#2E2327;cursor:pointer;white-space:nowrap;text-align:right}
+.ctMenuL button .ic{width:16px;height:16px;color:#7A1F2B} .ctMenuL button:hover,.ctMenuL button:focus-visible{background:#FAF7F2;outline:none}
+#printArea .pz.ctRep .pzHead h1{font-size:16pt!important;color:#7A1F2B!important;font-weight:700!important;margin:0 0 1mm!important;line-height:1.35}
+#printArea .pz.ctRep .pzHead h2{font-size:13pt!important;color:#8C6A1F!important;font-weight:600!important;margin:0 0 1mm!important}
+#printArea .pz.ctRep .pzHead .per{font-size:11pt!important}
+#printArea .ctRep .ctQb{margin:0 0 6mm}
+#printArea .ctRep .ctQb+.ctQb:not(.ctStatB){break-before:page}
+#printArea .ctRep .ctPil{font-size:13.5pt;font-weight:700;color:#7A1F2B;margin:2mm 0 1mm}
+#printArea .ctRep .ctMisP{font-size:11pt;color:#3B2A2E;margin:0 0 1mm}
+#printArea .ctRep .ctPerP{font-size:11pt;font-weight:600;color:#8C6A1F;margin:0 0 2.5mm}
+#printArea .ctRep table.ctPT{width:100%!important;border-collapse:collapse!important;table-layout:fixed;font-size:9.5pt;border:0.3pt solid #D9CFC4!important}
+#printArea .ctRep table.ctPT th,#printArea .ctRep table.ctPT td{border:0.3pt solid #D9CFC4!important;padding:2.2pt 3.5pt!important;vertical-align:middle;text-align:center;line-height:1.45;word-wrap:break-word}
+#printArea .ctRep table.ctPT th{background:#F4E4E9!important;color:#7A1F2B!important;font-weight:700;font-size:9.5pt}
+#printArea .ctRep table.ctPT td.c-act,#printArea .ctRep table.ctPT td.c-notes{text-align:right}
+#printArea .ctRep table.ctPT td.c-notes{font-size:8.5pt;color:#4A3B3F}
+#printArea .ctRep table.ctPT td.c-link{direction:ltr;text-align:left;font-size:7.5pt;word-break:break-all}
+#printArea .ctRep table.ctPT td.c-link a{color:#1F5C99!important;text-decoration:underline}
+#printArea .ctRep table.ctPT tr{break-inside:avoid}
+#printArea .ctRep table.ctPT tr.ctG td{background:#FBF6EC!important;color:#5A1520;font-weight:700;text-align:right}
+#printArea .ctRep table.ctPT tr.ctTotR td,#printArea .ctRep table.ctPT tr.ctTotS td{background:#F8EEF1!important;color:#7A1F2B;font-weight:700}
+#printArea .ctRep .ctNoteP{font-size:10pt;color:#4A3B3F;margin:2mm 0 0}
+#vCt .ctLink{direction:ltr;font-size:11px}
