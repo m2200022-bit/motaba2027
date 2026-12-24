@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=dc902f32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=85">
+<link rel="stylesheet" href="theme.css?v=86">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -214,7 +214,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v85</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v86</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -3653,9 +3653,10 @@ const pzVisDays=v=>{const W=['الأحد','الاثنين','الثلاثاء','�
 function pzVisHtml(v,print){
   const L=[...new Set((Array.isArray(v)?v:[]).filter(Boolean))].sort(); if(!L.length)return '—';
   const M={}; L.forEach(iso=>{const d=new Date(iso+'T12:00:00'); if(isNaN(d))return; const k=iso.slice(0,7);
-    (M[k]=M[k]||{mon:`${MN[d.getMonth()+1]} ${d.getFullYear()}`,d:[]}).d.push(d.getDate())});
-  const W=n=>n===1?'زيارة واحدة':n===2?'زيارتان':n<11?`${n} زيارات`:`${n} زيارة`;
-  return Object.keys(M).sort().map(k=>`<div class="pv3"><div class="pv3H"><b>${esc(M[k].mon)}</b><span>${W(M[k].d.length)}</span></div><div class="pv3G">${M[k].d.map(n=>`<span>${n}</span>`).join('')}</div></div>`).join('')}
+    (M[k]=M[k]||{mon:MN[d.getMonth()+1],y:d.getFullYear(),d:[]}).d.push(d.getDate())});
+  const K=Object.keys(M).sort(), oneY=new Set(K.map(k=>M[k].y)).size===1;
+  const rng=a=>{const r=[]; let s=a[0],p=a[0]; a.slice(1).concat([null]).forEach(x=>{if(x===p+1){p=x;return} r.push(p>s?`<bdi dir="ltr">${s}–${p}</bdi>`:`${s}`); s=p=x}); return r.join('، ')};
+  return K.map(k=>`<div class="pv4"><b>${esc(M[k].mon)}${oneY?'':' '+M[k].y}</b><i>${M[k].d.length}</i> ${rng(M[k].d)}</div>`).join('')}
 /* طلاب المنح الدراسية — الأعمدة كما في ملف الإكسل المعتمد */
 PZ_TYPES[PZ_MINAH]=[['scholar','طلاب المنح الدراسية للمؤسسات العقابية والإصلاحية',
   [['students','عدد الطلاب','number'],['cat','الصنف','long'],['name','اسم البرنامج','long'],
