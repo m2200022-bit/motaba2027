@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=dc902f32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=76">
+<link rel="stylesheet" href="theme.css?v=77">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -214,7 +214,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v76</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v77</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -2742,7 +2742,7 @@ function taskMailDefaults(t,skipDone){
 }
 /* نافذة إرسال رسالة بريد خاصة بمهمة: العنوان = عنوان المهمة، والنص يُحفظ مع المهمة للإرسال القادم */
 /* نص الرسالة يُحفظ مع المهمة ومع أصلها (بند الرزنامة أو المهمة الأم) فيبقى لكل الرسائل التي تحمل المهمة مهما تغيّر عنوانها */
-const MAIL_TPL_KEYS=['body','link','linkTxt','extraTo','extraCc','subjectTpl'];
+const MAIL_TPL_KEYS=['body','bodyHtml','link','linkTxt','extraTo','extraCc','subjectTpl'];
 const mailTplOf=t=>{const src=(t.fromCal&&calAll().find(c=>c.id===t.fromCal))||(t.parent&&OFF().tasks.find(x=>x.id===t.parent)); return src&&src.mail?src.mail:null};
 function mailTplSave(t,m){
   const tpl={}; MAIL_TPL_KEYS.forEach(k=>{if(m[k]!==undefined)tpl[k]=m[k]});
@@ -2773,7 +2773,19 @@ function openTaskMail(id){
     <div class="fg"><label>عنوان الرسالة</label><input type="text" data-o="msub" value="${esc(m.subject||t.title||'')}"></div>
   </div></div>
   <div class="sec"><h3>${icon('edit')}نص الرسالة ${help('يُحفظ النص مع هذه المهمة فقط ويظهر جاهزاً في الإرسال القادم. اكتب {الرابط} داخل أي جملة ليحلّ الرابط مكانها.')}</h3><div class="in">
-    <div class="fg"><textarea data-o="mbody" style="min-height:160px" placeholder="نص الرسالة… مثال: يرجى تحديث الإنجاز عبر {الرابط} قبل نهاية الأسبوع">${esc(m.body||'')}</textarea></div>
+    <div class="mEdBar" id="mEdBar">
+      <select data-ed="fontName" title="الخط"><option value="">الخط</option>${['Sakkal Majalla','Expo Arabic SemiBold','Lusail','Tajawal','Arial','Times New Roman','Traditional Arabic','Simplified Arabic'].map(f=>`<option style="font-family:'${f}'">${f}</option>`).join('')}</select>
+      <select data-ed="fontSize" title="الحجم"><option value="">الحجم</option>${[['2','10'],['3','12'],['4','14'],['5','18'],['6','24'],['7','36']].map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>
+      <button type="button" data-ed="bold" title="غامق"><b>غ</b></button><button type="button" data-ed="italic" title="مائل"><i>م</i></button><button type="button" data-ed="underline" title="تسطير"><u>ت</u></button>
+      <label class="mEdClr" title="لون النص">أ<input type="color" data-edc="foreColor" value="#7a1f3d"></label>
+      <label class="mEdClr" title="لون التظليل" style="background:#fff3b0">ظ<input type="color" data-edc="hiliteColor" value="#fff3b0"></label>
+      <button type="button" data-ed="justifyRight" title="محاذاة لليمين">⇥</button><button type="button" data-ed="justifyCenter" title="توسيط">≡</button><button type="button" data-ed="justifyFull" title="ضبط">☰</button>
+      <button type="button" data-ed="insertUnorderedList" title="تعداد نقطي">•</button><button type="button" data-ed="insertOrderedList" title="تعداد رقمي">1.</button>
+      <button type="button" data-ed="removeFormat" title="إزالة التنسيق">⌫</button>
+    </div>
+    <div class="mEd" id="mEd" contenteditable="true" dir="rtl" spellcheck="true">${m.bodyHtml?mailSanitize(m.bodyHtml):mailHtmlFromText(m.body||'')}</div>
+    <textarea data-o="mbody" hidden>${esc(m.body||'')}</textarea>
+    <p class="hint" style="margin:4px 0 0">يمكنك لصق نص من ملف Word فيحتفظ بخطوطه وألوانه وتنسيقه، وتُرسل الرسالة بالتنسيق نفسه.</p>
     <div class="g2">
       <div class="fg"><label>رابط (اختياري)</label><input type="url" dir="ltr" style="text-align:left" data-o="mlink" value="${esc(m.link||'')}" placeholder="https://…"></div>
       <div class="fg"><label>نص الرابط داخل الجملة</label><input type="text" data-o="mlinkTxt" value="${esc(m.linkTxt||'')}" placeholder="مثال: نظام المتابعة"></div>
@@ -2783,6 +2795,8 @@ function openTaskMail(id){
       <button class="btn" type="button" id="mCopyHtml" title="ينسخ الرسالة بصيغة منسّقة يظهر فيها الرابط كنص قابل للنقر داخل الجملة — الصقها في نص الرسالة">${icon('edit')}نسخ الرسالة بالرابط المدمج</button>
     </div>
     <p class="hint" style="margin:0">عند «إرسال عبر البريد» يفتح البريد بالمستلمين والعنوان ونص الرسالة مع الرابط. وتكون نسخة منسّقة في الحافظة (خط Sakkal Majalla بحجم 16 والرابط باسمه مثل «فعاليات المدارس 2026-2027» قابلاً للنقر دون العنوان الطويل) — إن أردتها حدّد نص الرسالة في البريد والصق مكانه (Ctrl+A ثم Ctrl+V). النص والرابط يُحفظان لكل رسائل هذه المهمة.</p>
+    <div class="fg" style="margin-top:8px"><label>${icon('up')} المرفقات ${help('تُختار من جهازك وتُرسل مع الرسالة فقط — لا تُحفظ في النظام ولا تُرفع إلى أي مكان. عند وجود مرفقات تُفتح الرسالة مسودةً في Outlook.')}</label>
+      <input type="file" id="mFiles" multiple><div id="mFileL" class="mFileL"></div></div>
     ${m.sentAt?`<p class="hint" style="margin:0">آخر إرسال: ${esc(m.sentAt.slice(0,10))} · ${esc(m.by||'')} · عدد مرات الإرسال ${m.count||1}</p>`:''}
   </div></div>`,
   `<button class="btn btn-p" id="dSend">${icon('up')}إرسال عبر البريد</button>
@@ -2792,11 +2806,24 @@ function openTaskMail(id){
     const d2=taskMailDefaults(t,!sk2||sk2.checked); $('#dBody [data-o="mto"]').value=d2.to; $('#dBody [data-o="mcc"]').value=d2.cc};
   const sk=$('#mSkipDone'); if(sk)sk.onchange=refill;
   ['mxto','mxcc'].forEach(k=>{const el=$(`#dBody [data-o="${k}"]`); if(el)el.onchange=refill});
-  const read=()=>({to:fv('mto'),cc:fv('mcc'),subject:fv('msub'),body:$('#dBody [data-o="mbody"]').value,link:fv('mlink'),linkTxt:fv('mlinkTxt'),extraTo:fv('mxto'),extraCc:fv('mxcc')});
+  /* المحرّر المنسّق: أدوات الخط والحجم واللون، ولصق Word يحتفظ بتنسيقه */
+  const ED=$('#mEd'); try{document.execCommand('styleWithCSS',false,true)}catch(e){}
+  $('#mEdBar').querySelectorAll('[data-ed]').forEach(c=>{const run=()=>{ED.focus(); document.execCommand(c.dataset.ed,false,c.value||null); if(c.tagName==='SELECT')c.value=''};
+    if(c.tagName==='SELECT')c.onchange=run; else c.onmousedown=e=>{e.preventDefault(); run()}});
+  $('#mEdBar').querySelectorAll('[data-edc]').forEach(c=>c.oninput=()=>{ED.focus(); document.execCommand(c.dataset.edc,false,c.value)||(c.dataset.edc==='hiliteColor'&&document.execCommand('backColor',false,c.value))});
+  ED.addEventListener('paste',e=>{const h=e.clipboardData&&e.clipboardData.getData('text/html'); if(!h)return; e.preventDefault(); document.execCommand('insertHTML',false,mailSanitize(h,true))});
+  /* المرفقات: في الذاكرة فقط */
+  let FILES=[];
+  const fl=()=>{const tot=FILES.reduce((a,f)=>a+f.size,0); $('#mFileL').innerHTML=FILES.map((f,i)=>`<span class="mFile">${esc(f.name)} <small>${(f.size/1048576).toFixed(f.size<1048576?2:1)} م.ب</small><button type="button" data-rmf="${i}" title="إزالة">×</button></span>`).join('')+(FILES.length?`<small class="hint" style="${tot>20*1048576?'color:#B42318':''}">المجموع ${(tot/1048576).toFixed(1)} م.ب${tot>20*1048576?' — قد يرفضه البريد (الحد غالباً 20–25 م.ب)':''}</small>`:'');
+    $('#mFileL').querySelectorAll('[data-rmf]').forEach(b=>b.onclick=()=>{FILES.splice(+b.dataset.rmf,1); fl()})};
+  $('#mFiles').addEventListener('change',async e=>{const L=[...(e.target.files||[])]; if(!L.length)return; for(const f of L){const b64=await new Promise(res=>{const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]||''); r.readAsDataURL(f)}); FILES.push({name:f.name,type:f.type,size:f.size,b64})} e.target.value=''; fl()});
+  const read=()=>({to:fv('mto'),cc:fv('mcc'),subject:fv('msub'),body:(ED.innerText||'').replace(/\u00a0/g,' ').replace(/\n{3,}/g,'\n\n').trim(),bodyHtml:mailSanitize(ED.innerHTML),link:fv('mlink'),linkTxt:fv('mlinkTxt'),extraTo:fv('mxto'),extraCc:fv('mxcc')});
   /* الرابط: يحلّ مكان {الرابط} داخل الجملة، وإلا يُلحق في آخر الرسالة */
   const plainBody=r=>{if(!r.link)return r.body; const tok=r.linkTxt?`${r.linkTxt}: ${r.link}`:r.link;
     return /\{الرابط\}/.test(r.body)?r.body.replace(/\{الرابط\}/g,r.linkTxt?`${r.linkTxt} (${r.link})`:r.link):`${r.body}\n\n${tok}`};
   const htmlBody=r=>{const a=r.link?`<a href="${esc(r.link)}">${esc(r.linkTxt||r.link)}</a>`:'';
+    if(r.bodyHtml){let h=r.bodyHtml; h=/\{الرابط\}/.test(h)?h.replace(/\{الرابط\}/g,a):(a?h+`<p dir="rtl" style="${MAIL_F};font-size:16pt">${a}</p>`:h);
+      return `<div dir="rtl" style="${MAIL_F};font-size:16pt;direction:rtl;text-align:right">${h}</div>`}
     const paras=(/\{الرابط\}/.test(r.body)||!r.link?r.body:`${r.body}\n\n{الرابط}`).split(/\n/).map(l=>esc(l).replace(/\{الرابط\}/g,a)||'&nbsp;');
     let head=true; /* النداء في أول الرسالة فقط */
     return `<div dir="rtl" style="${MAIL_F};font-size:16pt;direction:rtl;text-align:right">${paras.map(x=>{const g=head&&mailIsGreet(x); if(x!=='&nbsp;'&&!g)head=false;
@@ -2839,9 +2866,9 @@ function openTaskMail(id){
       toast(`سُجِّل ${RN.join('، ')} — ${dmy(todayISO())} ${tkHM(at)}`);
     };
     reg();
-    const r2={...r}; copyHtml(r2).then(async ok=>{
+    const r2={...r}; Promise.race([FILES.length?Promise.resolve(false):copyHtml(r2),new Promise(z=>setTimeout(()=>z(false),1500))]).then(async ok=>{
       await saveAndWait();
-      mailOpen({to:r.to,cc:r.cc,subject:r.subject,text:plainBody(r),html:htmlBody(r)});
+      mailOpen({to:r.to,cc:r.cc,subject:r.subject,text:plainBody(r),html:htmlBody(r),files:FILES});
       closeDrawer(); tRender();
     })};
 }
@@ -10194,7 +10221,7 @@ function tkRemindHtml(d,L){
     ${p('نأمل التكرم بموافاتنا بالرد في أقرب وقت.')}${p('وتقبلوا خالص التحية والتقدير،')}${p('<b>إدارة الدعوة والإرشاد الديني</b>')}</div>`;
 }
 /* رسالة بريد جاهزة للإرسال (eml): HTML بالجدول + نص بديل، بعلامة X-Unsent فيفتحها Outlook مسودةً قابلة للإرسال */
-function emlDraft({to,cc,subject,text,html}){
+function emlDraft({to,cc,subject,text,html,files}){
   const b64=x=>{const bin=unescape(encodeURIComponent(x)); return btoa(bin).replace(/.{1,76}/g,'$&\r\n')};
   const hdr=x=>'=?UTF-8?B?'+btoa(unescape(encodeURIComponent(x)))+'?=';
   const bd='----=_dawah_'+Date.now().toString(36);
@@ -10203,6 +10230,26 @@ function emlDraft({to,cc,subject,text,html}){
     `Content-Type: multipart/alternative; boundary="${bd}"`,'',`--${bd}`,'Content-Type: text/plain; charset="utf-8"','Content-Transfer-Encoding: base64','',b64(text||''),
     `--${bd}`,'Content-Type: text/html; charset="utf-8"','Content-Transfer-Encoding: base64','',b64(doc),`--${bd}--`,''].filter((l,i)=>!(i===1&&!l)).join('\r\n');
 }
+/* تنظيف HTML الرسالة (من المحرّر أو من لصق Word): يُبقي الخطوط والألوان والأحجام والجداول ويزيل السكربتات والعناصر الخطرة */
+function mailSanitize(h,fromPaste){
+  let x=String(h||'');
+  const m=x.match(/<!--StartFragment-->([\s\S]*?)<!--EndFragment-->/); if(fromPaste&&m)x=m[1];
+  x=x.replace(/<!--[\s\S]*?-->/g,'').replace(/<(script|style|meta|link|title|xml|object|iframe|embed|head)[\s\S]*?(<\/\1>|>)/gi,'')
+     .replace(/<\/?(html|body|o:p|w:[a-z]+)[^>]*>/gi,'').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,'')
+     .replace(/(href|src)\s*=\s*("|')\s*javascript:[^"']*\2/gi,'');
+  return x.trim();
+}
+/* مسودة Outlook بمرفقات من الجهاز (تُقرأ في الذاكرة فقط ولا تُحفظ في النظام) */
+function emlWithFiles({to,cc,subject,text,html,files}){
+  const base=emlDraft({to,cc,subject,text,html}); if(!files||!files.length)return base;
+  const i=base.indexOf('\r\n\r\n'); const head=base.slice(0,i), body=base.slice(i+4);
+  const altCT=(head.match(/Content-Type: multipart\/alternative; boundary="[^"]+"/)||[''])[0];
+  const mx='----=_dawah_mx_'+Date.now().toString(36);
+  const hdr=x=>'=?UTF-8?B?'+btoa(unescape(encodeURIComponent(x)))+'?=';
+  const parts=files.map(f=>[`--${mx}`,`Content-Type: ${f.type||'application/octet-stream'}; name="${hdr(f.name)}"`,'Content-Transfer-Encoding: base64',
+    `Content-Disposition: attachment; filename="${hdr(f.name)}"`,'',f.b64.replace(/.{1,76}/g,'$&\r\n')].join('\r\n'));
+  return [head.replace(altCT,`Content-Type: multipart/mixed; boundary="${mx}"`),'',`--${mx}`,altCT,'',body.replace(/\r\n$/,''),...parts,`--${mx}--`,''].join('\r\n');
+}
 /* نص عادي → HTML بخطوط البريد المعتمدة (النداء Expo Arabic SemiBold، والمحتوى Sakkal Majalla) */
 function mailHtmlFromText(text){let head=true;
   return `<div dir="rtl" style="${MAIL_F};font-size:16pt;direction:rtl;text-align:right">${String(text||'').split(/\n/).map(l=>{const x=esc(l)||'&nbsp;', g=head&&mailIsGreet(l);
@@ -10210,17 +10257,18 @@ function mailHtmlFromText(text){let head=true;
 /* فتح الرسالة: على الحاسوب مع Outlook تُفتح مسودةً منسّقة بالخطوط المعتمدة (ملف eml)؛ وإلا برنامج البريد الافتراضي (نص عادي) */
 const MAIL_MODE_K='dawah_mail_open2';
 window.mailModeReset=()=>{let m='mailto'; try{m=(localStorage.getItem(MAIL_MODE_K)||'mailto')==='mailto'?'eml':'mailto'; localStorage.setItem(MAIL_MODE_K,m)}catch(e){} toast(m==='eml'?'البريد: يُفتح في Outlook بالخطوط المعتمدة':'البريد: يُفتح في البرنامج الافتراضي نصاً عادياً')};
-function mailOpen({to,cc,subject,text,html}){
+function mailOpen({to,cc,subject,text,html,files}){
   const mob=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
   let mode=null; try{mode=localStorage.getItem(MAIL_MODE_K)}catch(e){}
   if(!mode)mode='mailto'; /* افتراضياً: تُفتح الرسالة مباشرة في برنامج البريد، والنسخة المنسّقة بالخطوط المعتمدة في الحافظة */
   to=splitMails(Array.isArray(to)?to.join(','):to); cc=splitMails(Array.isArray(cc)?cc.join(','):(cc||''));
-  if(mode==='eml'&&!mob){
-    const eml=emlDraft({to,cc,subject,text,html:html||mailHtmlFromText(text)});
+  if(files&&files.length)mode='eml'; /* المرفقات لا تُحمل إلا في مسودة Outlook */
+  if(mode==='eml'){
+    const eml=emlWithFiles({to,cc,subject,text,html:html||mailHtmlFromText(text),files});
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([eml],{type:'message/rfc822'}));
     a.download='dawah-mail-'+new Date().toISOString().slice(0,16).replace(/[-:T]/g,'')+'.eml';
     document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove()},4000);
-    toast('افتح الملف المُنزَّل — تظهر الرسالة في Outlook بالخطوط المعتمدة جاهزة للإرسال');
+    toast(`افتح الملف المُنزَّل — تظهر الرسالة في Outlook بالتنسيق${files&&files.length?' والمرفقات ('+files.length+')':''} جاهزة للإرسال. لفتحه تلقائياً مستقبلاً: في قائمة التنزيلات اختر «فتح الملفات من هذا النوع دائماً»`);
     return 'eml';
   }
   try{tkCopyHtml(html||mailHtmlFromText(text),text||'')}catch(e){}
