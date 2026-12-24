@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=dc902f32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=87">
+<link rel="stylesheet" href="theme.css?v=88">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -215,7 +215,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v87</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v88</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -1843,6 +1843,7 @@ function offInit(){
     o.seeded=SEED_V;
   }
   /* تصفير الأرشيف والمذكرات (مرة واحدة): تُنقل كل المذكرات إلى سلة المحذوفات — تُستعاد خلال 30 يوماً */
+  (o.tasks||[]).forEach(r=>{if(r&&r.led==='ct'&&r.sec){const n=/شبك/.test(r.sec)?'قسم الشبكة الإسلامية':/[إا]رشاد/.test(r.sec)?'قسم الإرشاد الديني':r.sec; if(n!==r.sec)r.sec=n}});
   /* ملف الإكسل المعتمد لطلاب المنح الدراسية يُضاف مرة واحدة إلى تقرير نوفمبر 2026 */
   if(!(o.tasks||[]).some(r=>r&&r.led==='flag'&&r.k==='minahNov26')){
     const has=(o.prisons||[]).some(z=>z&&z.type==='scholar'&&String(z.year)==='2026'&&+z.month===11&&/الدبلوم المشارك في إدارة الأعمال/.test(z.name||''));
@@ -2251,7 +2252,7 @@ function tStats(){
   const A=offAll('tasks'), st=A.map(taskStatus);
   /* تنبيه: أقسام حان موعد تذكيرها */
   {const D=isManager()?tkRemDue():[], el=$('#t_remBar');
-   if(el){el.hidden=!D.length; el.innerHTML=D.length?`${icon('alert')}<span><b>${D.length}</b> ${D.length===1?'قسم حان':'أقسام حان'} موعد تذكيرها بمهامها المتأخرة: ${esc(D.map(x=>x[0]).join(' · '))}</span>
+   if(el){el.hidden=!D.length; el.innerHTML=D.length?`${icon('alert')}<span title="${esc(D.map(x=>x[0]).join(' · '))}"><b>${D.length}</b> ${D.length===1?'قسم حان':'أقسام حان'} موعد تذكيرها</span>
      <button class="btn btn-p" data-remopen>${icon('up')}فتح التذكير</button><button type="button" class="alX" data-alx="rem" title="إغلاق التنبيه (يعود عند تغيّر الأقسام أو في اليوم التالي)" aria-label="إغلاق التنبيه">×</button>`:'';
    if(el){const sg=todayISO()+'|'+D.map(x=>x[0]).join(','); el.dataset.sig=sg; if(D.length&&store.get(KEY+'_alx_rem_'+(me&&me.u))===sg)el.hidden=true}}}
   const c=k=>st.filter(x=>x.k===k).length, td=todayISO(), nToday=A.filter(t=>!t.done&&String(t.due||'')===td).length;
@@ -2764,6 +2765,13 @@ const CT_MISSION='';
 const CT_NOTE='';
 const CT_DOM='';
 const CT_TITLE='خطة عمل وزارة الأوقاف بشأن الاستراتيجية الوطنية لمكافحة الإرهاب';
+const CT_SECS=['قسم الإرشاد الديني','قسم الشبكة الإسلامية'];
+const ctSecNorm=s=>{s=String(s||'').trim(); return /شبك/.test(s)?CT_SECS[1]:/[إا]رشاد/.test(s)?CT_SECS[0]:s};
+const ctIsNet=r=>ctSecNorm(r&&r.sec)===CT_SECS[1];
+const ctLink=n=>n?`https://www.islamweb.net/ar/article/${n}/`:'';
+/* تاريخ النشر: الشبكة الإسلامية ← تاريخ النشر على الموقع؛ الإرشاد الديني ← الربع */
+const ctPubTxt=r=>ctIsNet(r)?(r.pub?dmy(r.pub):''):`الربع ${QN[+r.q]||''}`;
+const ctArtNo=r=>ctIsNet(r)?(r.artNo||''):'';
 const ctAll=()=>(OFF().tasks||[]).filter(r=>r&&r.led==='ct');
 const ctMetaRec=(y,q)=>(OFF().tasks||[]).find(r=>r&&r.led==='ctq'&&String(r.y)===String(y)&&+r.q===+q);
 function ctMeta(y,q){
@@ -2786,17 +2794,18 @@ const ctCanEdit=r=>isManager()||(!!mineDept()&&(!r||!r.sec||r.sec===mineDept()))
 const ctRows=(y,q)=>ctAll().filter(r=>String(r.y)===String(y)&&(!q||+r.q===+q)).sort(ctSort);
 function ctView(){
   const sec=state.ctsec||'', st=state.ctst??'*';
-  return ctRows(state.cty,state.ctq).filter(r=>(!sec||r.sec===sec)&&(st==='*'||(r.st||'')===st));
+  return ctRows(state.cty,state.ctq).filter(r=>(!sec||ctSecNorm(r.sec)===sec)&&(st==='*'||(r.st||'')===st));
 }
-const ctSecs=()=>[...new Set(ctAll().map(r=>r.sec).filter(Boolean))].sort();
+const ctSecs=()=>CT_SECS.slice();
 /* حالة البند من نص «الإجراء» والملاحظات — عند الاستيراد وعند الحفظ بلا حالة */
 function ctGuessSt(g,h,art){
-  const t=`${g||''} ${h||''}`;
-  if(/لم\s*ين[جـ]?ز/.test(t))return 'not';
+  const t=`${g||''} ${h||''}`, DONE=/(^|[\s،(«])(أنجز|انجز|أُنجز|تم\s*إنجاز|تم\s*انجاز|تم\s*التنفيذ|نُفّذ|نفذ|منشور|نُشر|تم\s*النشر)/;
+  if(/لم\s*ين[جـ]?ز|لم\s*يُ?نشر/.test(t))return 'not';
   if(/استبدال|استُبدل|بديل/.test(t))return 'alt';
-  if(art||/(^|[\s،(])(أنجز|انجز|تم التنفيذ|نُفّذ|نفذ)/.test(t))return 'done';
+  if(art||DONE.test(h||''))return 'done';
+  if(/سيتم|سوف|مؤجل|يؤجل/.test(g||''))return 'later';
+  if(DONE.test(g||''))return 'done';
   if(/تمت مخاطبة|جار|قيد التنفيذ/.test(t))return 'prog';
-  if(/سيتم|مؤجل|يؤجل/.test(t))return 'later';
   return '';
 }
 const ctArtTxt=r=>[r.artNo?`رقم ${r.artNo}`:'',r.readers?`${(+r.readers).toLocaleString('en')} قارئ`:'',r.pub?dmy(r.pub):''].filter(Boolean).join(' · ');
@@ -2849,15 +2858,17 @@ function ctRender(){
   const out=qs.map(q=>{const R=L.filter(r=>+r.q===q); if(!R.length&&!state.ctq)return '';
     const M=ctMeta(state.cty,q); let dom=null, no=null;
     const body=R.map(r=>{let h='';
-      if((r.dom||'')!==dom){dom=r.dom||''; no=null; h+=`<tr class="ctDom"><td colspan="8">${icon('target')} مجال المكافحة: ${esc(dom||'—')}</td></tr>`}
+      if((r.dom||'')!==dom){dom=r.dom||''; no=null; h+=`<tr class="ctDom"><td colspan="9">${icon('target')} مجال المكافحة: ${esc(dom||'—')}</td></tr>`}
       const first=r.no!==no; no=r.no;
+      const ln=ctIsNet(r)?ctLink(r.artNo):'';
       return h+`<tr class="${first?'ctFirst':''}"><td>${first&&r.no?`<span class="ctNo">${esc(r.no)}</span>`:''}</td><td class="ctAct">${esc(r.act||'')}</td>
-        <td>${esc(r.lvl||'')}</td><td>${esc(r.sec||'')}</td><td>${ctBadge(r.st)}</td>
-        <td class="ctAct">${esc(r.proc||'')}${r.artT?`<div class="ctArt">${icon('archive')} ${esc(r.artT)}</div>`:''}</td>
-        <td><small>${esc(ctArtTxt(r))}</small>${r.notes?`<div class="ctNote">${esc(r.notes)}</div>`:''}</td>
+        <td>${esc(r.lvl||'')}</td><td>${esc(ctSecNorm(r.sec))}</td>
+        <td class="ctAct">${ctBadge(r.st)} ${esc(r.proc||'')}${r.artT?`<div class="ctArt">${icon('archive')} ${esc(r.artT)}</div>`:''}</td>
+        <td>${esc(ctPubTxt(r))}</td><td>${ctArtNo(r)?`<b>${esc(r.artNo)}</b>${r.readers?`<div class="ctNote">${(+r.readers).toLocaleString('en')} قارئ</div>`:''}`:''}</td>
+        <td class="ctAct">${r.notes?`<div>${esc(r.notes)}</div>`:''}${ln?`<a class="ctLink" href="${esc(ln)}" target="_blank" rel="noopener">${esc(ln)}</a>`:''}</td>
         <td><button class="rowbtn" data-ctedit="${esc(r.id)}">${icon(ctCanEdit(r)?'edit':'info')}</button></td></tr>`}).join('');
     return `<section class="card ctQ"><h2>${esc(M.pillar||`الربع ${QN[q]} ${state.cty}`)} <span class="note">${esc(M.period)}</span></h2>
-      <div class="in">${M.mission?`<p class="ctMis">${esc(M.mission)}</p>`:''}${R.length?`<div class="ctTW"><table class="ctT"><thead><tr><th>رقم البند</th><th>الإجراءات</th><th>مستوى المشاركة</th><th>القسم المختص</th><th>الحالة</th><th>الإجراء المتخذ</th><th>المقال / ملاحظات</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`
+      <div class="in">${M.mission?`<p class="ctMis">${esc(M.mission)}</p>`:''}${R.length?`<div class="ctTW"><table class="ctT"><thead><tr><th>رقم البند</th><th>الإجراءات</th><th>مستوى المشاركة</th><th>القسم المختص</th><th>الإجراء</th><th>تاريخ النشر</th><th>رقم المقال</th><th>ملاحظات</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`
         :`<p class="hint">لا توجد بنود في هذا الربع. ${mgr?'استعمل «نسخ بنود ربع سابق» أو «استيراد من إكسل» أو «إضافة بند».':''}</p>`}
       ${M.note?`<p class="ctMis"><b>ملحوظة:</b> ${esc(M.note)}</p>`:''}</div></section>`}).join('');
   $('#ct_content').innerHTML=out||`<section class="card"><div class="in"><p class="hint" style="margin:0">لا توجد بنود في ${esc(ctPer())}.</p></div></section>`;
@@ -2878,8 +2889,7 @@ function openCt(id){
     <div class="g2"><div class="fg"><label>رقم بند العمل</label><input type="text" data-o="no" value="${esc(r.no||'')}" placeholder="مثل 1.5" ${dis}></div>
       <div class="fg"><label>مستوى المشاركة</label>${sel('lvl',[['',''],['أساسية','أساسية'],['ثانوية','ثانوية']],r.lvl)}</div></div>
     <div class="fg"><label>الإجراءات</label><textarea data-o="act" rows="3" ${dis}>${esc(r.act||'')}</textarea></div>
-    <div class="g2"><div class="fg"><label>القسم المختص</label><input type="text" data-o="sec" list="ctSecList" value="${esc(r.sec||'')}" ${dis}>
-      <datalist id="ctSecList">${[...new Set([...ctSecs(),...deptList()])].map(s=>`<option value="${esc(s)}">`).join('')}</datalist></div>
+    <div class="g2"><div class="fg"><label>القسم المختص</label>${sel('sec',[['',''],...CT_SECS.map(x=>[x,x])],ctSecNorm(r.sec))}</div>
       <div class="fg"><label>الجدول الزمني للإنجاز</label><input type="text" data-o="sched" value="${esc(r.sched||'')}" ${dis}></div></div>
     <div class="fg"><label>الترتيب في الجدول</label><input type="number" data-o="ord" value="${esc(r.ord||'')}" ${dis}></div>
   </div></div>
@@ -2887,6 +2897,7 @@ function openCt(id){
     <div class="fg"><label>الحالة</label>${sel('st',CT_ST,r.st)}</div>
     <div class="fg"><label>الإجراء المتخذ</label><textarea data-o="proc" rows="2" ${dis}>${esc(r.proc||'')}</textarea></div>
     <div class="fg"><label>ملاحظات</label><textarea data-o="notes" rows="2" ${dis}>${esc(r.notes||'')}</textarea></div>
+    <p class="hint" style="margin:0 0 6px">قسم الشبكة الإسلامية: رقم المقال وتاريخ نشره، ويُوضع رابط المقال في الملاحظات تلقائياً. قسم الإرشاد الديني: يُكتب الربع في «تاريخ النشر».</p>
     <div class="g2"><div class="fg"><label>رقم المقال (الشبكة الإسلامية)</label><input type="text" data-o="artNo" value="${esc(r.artNo||'')}" ${dis}></div>
       <div class="fg"><label>عدد قراء المقال</label><input type="number" min="0" data-o="readers" value="${esc(r.readers??'')}" ${dis}></div></div>
     <div class="g2"><div class="fg"><label>عنوان المقال المنشور فعلياً</label><input type="text" data-o="artT" value="${esc(r.artT||'')}" ${dis}></div>
@@ -2905,7 +2916,7 @@ function openCt(id){
     const act=fv('act'); if(!act){toast('اكتب نص الإجراء',true);return}
     const y=fv('y'); if(!/^\d{4}$/.test(y)){toast('اكتب السنة بأربعة أرقام',true);return}
     const rec={...r,led:'ct',y,q:+fv('q'),ord:+fv('ord')||r.ord||1,dom:fv('dom'),no:fv('no'),act,lvl:fv('lvl'),sched:fv('sched'),sec:fv('sec'),
-      proc:fv('proc'),notes:fv('notes'),artNo:fv('artNo'),artT:fv('artT'),pub:fv('pub'),st:fv('st')};
+      proc:fv('proc'),notes:fv('notes'),artNo:fv('artNo').replace(/\D/g,''),artT:fv('artT'),pub:fv('pub'),st:fv('st')};
     const rd=fv('readers'); if(rd==='')delete rec.readers; else rec.readers=Math.max(0,+rd||0);
     ['artNo','artT','pub','sched'].forEach(k=>{if(!rec[k])delete rec[k]});
     if(!isManager()&&mineDept()&&rec.sec&&rec.sec!==mineDept()){toast('القسم المختص يجب أن يكون قسمك',true);return}
@@ -2970,6 +2981,22 @@ const CT_QW={'الأول':1,'الاول':1,'الثاني':2,'الثانى':2,'ا
 const ctIso=v=>{v=String(v||'').trim(); if(/^\d{5}(\.\d+)?$/.test(v))return serialDate(+v);
   const m=v.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/); if(m)return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
   return /^\d{4}-\d{2}-\d{2}/.test(v)?v.slice(0,10):''};
+/* جداول ملف وورد: كل جدول كأنه ورقة، وتسبقه فقرات المستند التي قبله (فيها «خلال الربع … من …») */
+async function ctReadDocx(buf){
+  const z=await unzip(buf), xml=await z.text('word/document.xml'); if(!xml)throw new Error('ملف وورد غير صالح');
+  const body=xtag(xdoc(xml).documentElement,'body')[0], out=[]; let pre=[], n=0;
+  const tx=el=>(el.localName==='p'?[el]:xtag(el,'p')).map(p=>xtag(p,'t').map(t=>t.textContent).join('')).join(' ').replace(/[\u00a0\s]+/g,' ').trim();
+  [...body.children].forEach(el=>{
+    if(el.localName==='p'){const t=tx(el); if(t)pre.push(t); return}
+    if(el.localName!=='tbl')return;
+    const rows=[...el.children].filter(x=>x.localName==='tr').map(tr=>{const cells=[];
+      [...tr.children].filter(x=>x.localName==='tc').forEach(tc=>{cells.push(tx(tc));
+        const gs=xtag(tc,'gridSpan')[0], k=gs?+(gs.getAttribute('w:val')||gs.getAttributeNS('http://schemas.openxmlformats.org/wordprocessingml/2006/main','val'))||1:1;
+        for(let i=1;i<k;i++)cells.push('')}); return cells});
+    /* الترويسة قد تكون داخل الجدول نفسه (صفوف قبل صف «رقم بند») */
+    out.push({name:`جدول ${++n}`,rows:[...pre.slice(-6).map(t=>[t]),...rows]}); pre=[]});
+  return out;
+}
 /* ورقة بنموذج الخطة: صف رأس فيه «رقم بند» و«الإجراءات»، وقبله سطر «خلال الربع … من …/…/سنة» */
 function ctParseSheet(sh){
   const rows=Array.from(sh.rows,r=>Array.from(r||[],c=>c==null?'':c)); let hi=-1;
@@ -2983,11 +3010,11 @@ function ctParseSheet(sh){
   if(!y){const my=sh.name.match(/(20\d{2})/); if(my)y=my[1]}
   if(!q||!y)return {err:`ورقة «${sh.name}»: لم أجد الربع والسنة (سطر «خلال الربع … من …»)`};
   const H=rows[hi], col={};
-  H.forEach((h,i)=>{h=String(h||'');
+  H.forEach((h,i)=>{h=String(h||'').replace(/\s+/g,' ').trim();
     if(/مجالات/.test(h))col.dom=i; else if(/رقم\s*بند/.test(h))col.no=i; else if(/الإجراءات/.test(h))col.act=i;
     else if(/مستوى/.test(h))col.lvl=i; else if(/الجدول/.test(h))col.sched=i; else if(/القسم/.test(h))col.sec=i;
-    else if(/^الإجراء$|^الاجراء$/.test(h.trim()))col.proc=i; else if(/ملاحظات/.test(h))col.notes=i;
-    else if(/قراء/.test(h))col.readers=i; else if(/تاريخ.*النشر/.test(h))col.pub=i; else if(/رقم\s*المقال/.test(h))col.artNo=i;
+    else if(/^ال[إا]جراء(\s*المتخذ)?$/.test(h.trim()))col.proc=i; else if(/ملاحظات/.test(h))col.notes=i;
+    else if(/قراء/.test(h))col.readers=i; else if(/تاريخ.*النشر|تاريخ\s*النشر/.test(h))col.pub=i; else if(/رقم\s*المقال/.test(h))col.artNo=i;
     else if(/عنوان\s*المقال/.test(h))col.artT=i; else if(/الحالة/.test(h))col.st=i});
   if(col.act===undefined)return null;
   const g=(r,k)=>col[k]===undefined?'':String(r[col[k]]||'').trim();
@@ -2997,21 +3024,22 @@ function ctParseSheet(sh){
     const act=g(r,'act'); if(!act)continue;
     if(g(r,'dom'))dom=g(r,'dom').replace(/\s+/g,' ');
     if(g(r,'no')){no=g(r,'no'); lvl=''} if(g(r,'lvl'))lvl=g(r,'lvl');
-    const proc=g(r,'proc'), notes=g(r,'notes'), art=(g(r,'artNo')||(`${proc} ${notes}`.match(/\b(2\d{5})\b/)||[])[1]||'');
+    const proc=g(r,'proc'), notes=g(r,'notes'), art=(String(g(r,'artNo')).replace(/\D/g,'')||(`${proc} ${notes}`.match(/(?:article\/|id=)(\d{5,7})/)||[])[1]||(`${proc} ${notes}`.match(/\b(2\d{5})\b/)||[])[1]||'');
     const stTxt=g(r,'st'), st=CT_ST.find(([,l])=>l===stTxt);
-    const o={dom,no,act,lvl,sched:g(r,'sched'),sec:g(r,'sec'),proc,notes,st:st?st[0]:ctGuessSt(proc,notes,art)};
+    const o={dom,no,act,lvl,sched:g(r,'sched'),sec:ctSecNorm(g(r,'sec')),proc,notes:notes.replace(/https?:\/\/\S*islamweb\S*/g,'').trim(),st:st?st[0]:ctGuessSt(proc,notes,art)};
     if(art)o.artNo=art; if(g(r,'artT'))o.artT=g(r,'artT');
     if(g(r,'readers')&&!isNaN(+g(r,'readers').replace(/,/g,'')))o.readers=+g(r,'readers').replace(/,/g,'');
     if(ctIso(g(r,'pub')))o.pub=ctIso(g(r,'pub'));
+    if(!ctIsNet(o)){delete o.artNo; delete o.pub}
     out.push(o)}
   return {y,q,period,pillar,mission,rows:out,name:sh.name};
 }
 function ctImportDlg(){
-  const inp=document.createElement('input'); inp.type='file'; inp.accept='.xlsx';
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='.xlsx,.docx';
   inp.addEventListener('change',async()=>{const f=inp.files&&inp.files[0]; if(!f)return;
-    let P=[]; try{P=(await ctReadBook(await f.arrayBuffer())).map(ctParseSheet).filter(Boolean)}catch(e){toast('تعذّرت قراءة الملف: '+e.message,true);return}
+    let P=[]; try{const buf=await f.arrayBuffer(); P=(/\.docx$/i.test(f.name)?await ctReadDocx(buf):await ctReadBook(buf)).map(ctParseSheet).filter(Boolean)}catch(e){toast('تعذّرت قراءة الملف: '+e.message,true);return}
     const bad=P.filter(p=>p.err), ok=P.filter(p=>!p.err&&p.rows.length);
-    if(!ok.length){toast(bad[0]?bad[0].err:'لم أجد في الملف ورقة بنموذج الخطة (رأس فيه «رقم بند» و«الإجراءات»)',true);return}
+    if(!ok.length){toast(bad[0]?bad[0].err:'لم أجد في الملف جدولاً بنموذج الخطة (رأس فيه «رقم بند» و«الإجراءات»)',true);return}
     const key=r=>`${r.no||''}|${impNorm(r.act||'')}`;
     const plan=ok.map(p=>{const cur=ctRows(p.y,p.q), m=new Map(cur.map(r=>[key(r),r]));
       return {...p,add:p.rows.filter(r=>!m.has(key(r))).length,upd:p.rows.filter(r=>m.has(key(r))).length}});
@@ -3038,8 +3066,7 @@ function ctImportDlg(){
 function ctPrintBody(){
   const L=ctView(); if(!L.length)return '';
   const qs=state.ctq?[+state.ctq]:[1,2,3,4];
-  const hasArt=L.some(r=>r.artNo||r.readers||r.pub);
-  const heads=[['رقم البند','k',6],['الإجراءات','w',hasArt?30:36],['مستوى المشاركة','d',8],['القسم المختص','d',10],['الإجراء','w',hasArt?20:26],['ملاحظات','nt',hasArt?11:14],...(hasArt?[['المقال المنشور','nt',15]]:[])];
+    const heads=[['رقم البند','k',6],['الإجراءات','w',29],['مستوى المشاركة','d',8],['القسم المختص','d',10],['الإجراء','w',18],['تاريخ النشر','d',9],['رقم المقال','d',8],['ملاحظات','nt',12]];
   const nc=heads.length;
   const th=heads.map(h=>`<th class="${h[1]}" style="width:${h[2]}%">${esc(h[0])}</th>`).join('');
   const blk=(title,body,keep)=>`<div class="pblk${keep?' pKeep':''}"><h3 class="ptbl">${esc(title)}</h3><table style="table-layout:fixed;width:100%"><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table></div>`;
@@ -3049,9 +3076,9 @@ function ctPrintBody(){
     const body=(M.mission?`<tr class="pgrp"><td colspan="${nc}" class="tl">${esc(M.mission)}</td></tr>`:'')+R.map(r=>{let h='';
       if((r.dom||'')!==dom){dom=r.dom||''; no=null; h+=`<tr class="pgrp"><td colspan="${nc}" class="tl">مجالات المكافحة (الهدف الفرعي): ${esc(dom||'—')}</td></tr>`}
       const first=r.no!==no; no=r.no;
-      return h+`<tr><td class="k">${first&&r.no?`<span class="rn">${esc(r.no)}</span>`:''}</td><td>${esc(r.act||'')}</td><td class="d">${esc(r.lvl||'—')}</td><td class="d">${esc(r.sec||'—')}</td>
-        <td>${r.st?`<span class="kch">${esc(CT_STL[r.st])}</span> `:''}${esc(r.proc||'')}</td><td class="nt">${esc(r.notes||'')}</td>${
-        hasArt?`<td class="nt">${esc([r.artT,ctArtTxt(r)].filter(Boolean).join(' — '))}</td>`:''}</tr>`}).join('')
+      return h+`<tr><td class="k">${first&&r.no?`<span class="rn">${esc(r.no)}</span>`:''}</td><td>${esc(r.act||'')}</td><td class="d">${esc(r.lvl||'—')}</td><td class="d">${esc(ctSecNorm(r.sec)||'—')}</td>
+        <td>${r.st?`<span class="kch">${esc(CT_STL[r.st])}</span> `:''}${esc(r.proc||'')}</td><td class="d">${esc(ctPubTxt(r))}</td><td class="d">${esc(ctArtNo(r))}</td>
+        <td class="nt">${esc([r.notes,ctIsNet(r)?ctLink(r.artNo):''].filter(Boolean).join(' '))}</td></tr>`}).join('')
       +`<tr class="ptot"><td colspan="${nc}" class="tl">إجمالي الإجراءات<span class="tpl tin">${S.n}</span> · المنجز<span class="tpl tin">${S.ok}</span>${S.pct!==null?` · نسبة الإنجاز<span class="tpl tin">${S.pct}%</span>`:''}</td></tr>`;
     out+=blk([M.pillar,M.period].filter(Boolean).join(' — '),body,false);
     if(M.note)out+=`<p class="pzNote">ملحوظة: ${esc(M.note)}</p>`;
@@ -3077,13 +3104,13 @@ function ctReport(mode){
 function ctXlsx(){
   const L=ctView(); if(!L.length){toast('لا توجد بنود للتصدير',true);return}
   const qs=state.ctq?[+state.ctq]:[1,2,3,4], sheets=[];
-  const H=['مجالات المكافحة (الهدف الفرعي)','رقم بند العمل','الإجراءات','مستوى المشاركة أساسية /ثانوية','الجدول الزمني للإنجاز','القسم المختص','الإجراء','الحالة','ملاحظات','رقم المقال','عنوان المقال المنشور','عدد قراء المقال (islamweb.net)','تاريخ النشر'];
+  const H=['مجالات المكافحة (الهدف الفرعي)','رقم بند العمل','الإجراءات','مستوى المشاركة أساسية /ثانوية','الجدول الزمني للإنجاز','القسم المختص','الإجراء','تاريخ النشر','رقم المقال','ملاحظات','الحالة','عنوان المقال المنشور','عدد قراء المقال (islamweb.net)'];
   qs.forEach(q=>{const R=L.filter(r=>+r.q===q); if(!R.length)return; const M=ctMeta(state.cty,q); let dom=null, no=null;
     sheets.push({name:`الربع ${QN[q]} ${state.cty}`,rows:[[{v:M.pillar,s:1}],[{v:M.mission}],[{v:M.period}],H.map(h=>({v:h,s:1})),
       ...R.map(r=>{const d1=(r.dom||'')!==dom, n1=d1||r.no!==no; dom=r.dom||''; no=r.no;
-        return [{v:d1?r.dom||'':''},{v:n1?r.no||'':''},{v:r.act||''},{v:n1?r.lvl||'':''},{v:r.sched||''},{v:r.sec||''},{v:r.proc||''},{v:CT_STL[r.st||'']},{v:r.notes||''},
-          {v:r.artNo||''},{v:r.artT||''},r.readers?{n:+r.readers}:{v:''},{v:r.pub?dmy(r.pub):''}]}),
-      [{v:''}],[{v:'ملحوظة',s:1},{v:M.note||''}]],w:[34,10,60,14,22,18,40,14,30,12,34,14,13]})});
+        return [{v:d1?r.dom||'':''},{v:n1?r.no||'':''},{v:r.act||''},{v:n1?r.lvl||'':''},{v:r.sched||''},{v:ctSecNorm(r.sec)},{v:r.proc||''},{v:ctPubTxt(r)},{v:ctArtNo(r)},{v:[r.notes,ctIsNet(r)?ctLink(r.artNo):''].filter(Boolean).join(' ')},
+          {v:CT_STL[r.st||'']},{v:r.artT||''},r.readers?{n:+r.readers}:{v:''}]}),
+      [{v:''}],[{v:'ملحوظة',s:1},{v:M.note||''}]],w:[34,10,60,14,22,20,40,14,12,44,14,34,14]})});
   const S=ctStats(L);
   sheets.push({name:'الإحصائية لكل بند',rows:[[{v:'الإحصائية الرقمية لكل بند — '+ctPer(),s:1}],
     ['رقم البند','عدد الإجراءات','أنجز','نُفّذ ببديل','جارٍ / مؤجل','لم ينجز','لم يُحدَّد','نسبة الإنجاز %','المقالات المنشورة','قراء المقالات'].map(h=>({v:h,s:1})),
@@ -10253,6 +10280,76 @@ const vtMenuHide=()=>{const M=$('#vtMenu'); if(M)M.hidden=true};
   ico.forEach(el=>tools.insertBefore(el,sp||null));  /* أيقونات الرزنامة والطباعة وطريقة العرض بجانب السجل */
 })();
 
+
+/* ══════════ صفحة المهام والمتابعات — التصميم 1 (القوائم المرتبة): واجهة فقط ══════════
+   الأزرار الأصلية تبقى في الصفحة مخفية بنفس معرّفاتها وأحداثها؛ عناصر القوائم تضغطها هي نفسها. */
+(()=>{
+  const v=$('#vTasks'), bar=v&&v.querySelector('.tkBar'), tools=bar&&bar.querySelector('.tkTools');
+  if(!v||!bar||!tools||$('#tkMenus'))return;
+  const SV={grid:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+    hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    done:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',bell:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/>',
+    mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',up:'<path d="M12 21V9m0 0-4 4m4-4 4 4M4 7V4h16v3"/>',
+    sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    alert:'<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    print:'<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/>',bld:'<rect x="4" y="3" width="16" height="18" rx="1.8"/><path d="M8.5 7.5h1.5M14 7.5h1.5M8.5 11.5h1.5M14 11.5h1.5M10 21v-4.5h4V21"/>',
+    cards:'<rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/>',
+    cal:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>',menu:'<path d="m6 9 6 6 6-6"/>'};
+  const ic=k=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${SV[k]}</svg>`;
+  const press=sel=>()=>{const b=typeof sel==='string'?(sel.startsWith('[')?bar.querySelector(sel):$('#'+sel)):sel; if(b)b.click()};
+  const avail=sel=>{const b=sel.startsWith('[')?bar.querySelector(sel):$('#'+sel); return !!b&&!b.hidden&&!b.disabled&&getComputedStyle(b).display!=='none'||!!b&&b.closest('#tkHidden')&&!b.hidden&&!b.disabled};
+  const scope=val=>()=>{const s=$('#t_scope'); if(!s)return; s.value=val; s.dispatchEvent(new Event('change',{bubbles:true})); s.dispatchEvent(new Event('input',{bubbles:true}))};
+  const MENUS=[
+    ['log','السجل والمتابعة','hist',[
+      {k:'eye',l:'المتابعة (المهام المفتوحة)',run:scope('open'),on:()=>($('#t_scope')||{}).value==='open'},
+      {k:'done',l:'المنجزات',run:scope('done'),on:()=>($('#t_scope')||{}).value==='done'},
+      {k:'hist',l:'السجل (كل المهام)',run:scope('all'),on:()=>($('#t_scope')||{}).value==='all'},
+      {sep:1},
+      {k:'bell',l:'سجل التذكيرات',id:'t_remLog'},
+      {k:'mail',l:'بريد الأقسام',id:'t_mails'}]],
+    ['act','الإجراءات','alert',[
+      {k:'up',l:'استيراد من ملف',id:'t_imp'},
+      {k:'sun',l:'التقرير الصباحي',id:'t_morning'},
+      {k:'alert',l:'تذكير الأقسام بالمتأخر',id:'t_remind'},
+      {k:'chart',l:'التزام الأقسام',id:'t_commit'}]],
+    ['view','العرض والتصدير','print',[
+      {k:'cards',l:'عرض بطاقات',id:'t_vGrid',on:()=>($('#t_view')||{}).value!=='table'},
+      {k:'list',l:'عرض قائمة',id:'t_vList',on:()=>($('#t_view')||{}).value==='table'},
+      {sep:1},
+      {k:'print',l:'طباعة تقرير المهام (PDF)',id:'t_report'},
+      {k:'bld',l:'طباعة مهام الأقسام — جدول لكل قسم',id:'t_deptRep'},
+      {k:'cards',l:'طباعة بطاقات الأقسام',id:'t_deptCards'},
+      {k:'chart',l:'الإحصاءات — كل البطاقات (تم الرد / لم يرد)',id:'t_deptAll'},
+      {sep:1},
+      {k:'cal',l:'رزنامة المكتب',sel:'[data-ttab="cal"].tkIco'}]]];
+  /* الأزرار الأصلية: مخبأ داخل الشريط نفسه (تبقى عناصر الصفحة بمعرّفاتها) */
+  const hid=document.createElement('div'); hid.id='tkHidden'; hid.hidden=true; bar.appendChild(hid);
+  hid.appendChild(tools);
+  const row=document.createElement('div'); row.className='tkRow'; row.id='tkMenus';
+  row.innerHTML=MENUS.map(([id,l,k])=>`<div class="tkMenu" data-menu="${id}"><button type="button" class="btn tkMBtn" aria-haspopup="true" aria-expanded="false">${ic(k)}<span>${l}</span>${ic('menu')}</button><div class="tkMList" role="menu" hidden></div></div>`).join('')
+    +`<span class="tkMSp"></span>`;
+  bar.insertBefore(row,bar.firstElementChild);
+  const cnt=$('#t_cnt'), add=$('#t_add'); if(cnt)row.appendChild(cnt); if(add)row.appendChild(add);
+  const close=()=>row.querySelectorAll('.tkMenu').forEach(m=>{m.classList.remove('open'); m.querySelector('.tkMList').hidden=true; m.querySelector('.tkMBtn').setAttribute('aria-expanded','false')});
+  const fill=(m,items)=>{const L=m.querySelector('.tkMList'); L.innerHTML='';
+    items.forEach((it,i)=>{
+      if(it.sep){if(L.lastElementChild&&!L.lastElementChild.classList.contains('tkMSep'))L.insertAdjacentHTML('beforeend','<div class="tkMSep"></div>'); return}
+      const sel=it.sel||it.id; if(sel&&!avail(sel))return;
+      const b=document.createElement('button'); b.type='button'; b.className='tkMItem'+(it.on&&it.on()?' on':''); b.setAttribute('role','menuitem');
+      b.innerHTML=`${ic(it.k)}<span>${it.l}</span>${it.on&&it.on()?'<b class="tkMChk">✓</b>':''}`;
+      b.onclick=e=>{e.stopPropagation(); close(); (it.run||press(sel))()};
+      L.appendChild(b)});
+    if(L.lastElementChild&&L.lastElementChild.classList.contains('tkMSep'))L.lastElementChild.remove()};
+  row.querySelectorAll('.tkMenu').forEach((m,i)=>{
+    m.querySelector('.tkMBtn').onclick=e=>{e.stopPropagation(); const was=m.classList.contains('open'); close(); if(was)return;
+      fill(m,MENUS[i][3]); m.classList.add('open'); m.querySelector('.tkMList').hidden=false; m.querySelector('.tkMBtn').setAttribute('aria-expanded','true');
+      const f=m.querySelector('.tkMItem'); if(f)f.focus()}});
+  document.addEventListener('click',e=>{if(!e.target.closest('#tkMenus .tkMenu'))close()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  /* التنبيهان في شريط واحد */
+  const nr=$('#t_noRep'), rb=$('#t_remBar');
+  if(nr&&rb){const w=document.createElement('div'); w.className='tkAlerts'; w.id='tkAlerts'; nr.parentNode.insertBefore(w,nr); w.appendChild(nr); w.appendChild(rb)}
+})();
 /* ══════════ الأزرار أيقونات: الاسم يظهر عند تمرير الفأرة ══════════ */
 (()=>{
   /* توحيد الصفحات على نمط فعاليات المدارس والدليل: أزرار أشرطة الأدوات تبقى بنصوصها، وأزرار الصفوف أيقونات */

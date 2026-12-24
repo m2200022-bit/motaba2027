@@ -766,3 +766,50 @@ html[data-theme] .mFile button{border:0;background:#fff;border-radius:50%;width:
 .tkRecL{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
 .tkRecF{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2)}
 .tkRecF .btn{margin-inline-start:auto}
+
+/* v88 */
+.ctLink{display:block;margin-top:3px;font-size:11.5px;direction:ltr;text-align:left;color:#1F5C99;word-break:break-all}
+
+/* v88: المهام والمتابعات — التصميم 1 (القوائم المرتبة) */
+html[data-theme] #vTasks{--tkW:#7A1F2B;--tkG:#C9A227;--tkIv:#FAF7F2;--tkLn:#ECE4D8}
+html[data-theme] #vTasks .tkBar{background:#fff!important;border:1px solid var(--tkLn)!important;border-radius:12px!important}
+html[data-theme] #vTasks #tkMenus{display:flex;align-items:center;gap:8px!important;flex-wrap:wrap;margin:0 0 8px!important;padding:0 0 8px!important;border-bottom:1px dashed var(--tkLn)}
+#vTasks .tkMSp{flex:1}
+#vTasks .tkMenu{position:relative}
+html[data-theme] #vTasks .tkMBtn{display:inline-flex;align-items:center;gap:6px;background:var(--tkIv)!important;border:1px solid var(--tkLn)!important;border-radius:10px!important;color:#3B2A2E!important;font-weight:400!important;padding:0 12px!important}
+#vTasks .tkMBtn .ic{width:16px;height:16px;color:var(--tkW)} #vTasks .tkMBtn .ic:last-child{width:13px;height:13px;color:#8C8086;transition:transform .15s}
+#vTasks .tkMenu.open .tkMBtn{border-color:var(--tkG)!important;box-shadow:0 0 0 3px color-mix(in srgb,#C9A227 18%,transparent)}
+#vTasks .tkMenu.open .tkMBtn .ic:last-child{transform:rotate(180deg)}
+#vTasks .tkMList{position:absolute;top:calc(100% + 6px);right:0;z-index:60;min-width:290px;background:#fff;border:1px solid var(--tkLn);border-radius:12px;padding:6px;box-shadow:0 12px 28px rgba(60,20,30,.14)}
+#vTasks .tkMItem{display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px;border:0;background:none;border-radius:8px;font:inherit;font-size:13.5px;font-weight:400;color:#2E2327;text-align:right;cursor:pointer;white-space:nowrap}
+#vTasks .tkMItem .ic{width:16px;height:16px;flex:none;color:var(--tkW)}
+#vTasks .tkMItem:hover,#vTasks .tkMItem:focus-visible{background:var(--tkIv);outline:none}
+#vTasks .tkMItem.on{background:color-mix(in srgb,#C9A227 10%,#fff)} #vTasks .tkMChk{margin-inline-start:auto;color:var(--tkG)}
+#vTasks .tkMSep{height:1px;background:var(--tkLn);margin:5px 4px}
+html[data-theme] #vTasks #tkMenus #t_cnt{background:none!important;border:0!important;color:#8C8086!important;font-size:12px!important;font-weight:400!important;padding:0 4px!important}
+html[data-theme] #vTasks #tkMenus #t_add{background:var(--tkW)!important;border-color:var(--tkW)!important;color:#fff!important;border-radius:10px!important;margin:0!important}
+html[data-theme] #vTasks .tkBar>.tkRow:not(#tkMenus) .tkSearch{flex:1 1 260px!important}
+/* المؤشرات */
+html[data-theme] #vTasks .tkStats{grid-template-columns:repeat(6,minmax(0,1fr))!important;align-items:stretch}
+html[data-theme] #vTasks .tkStat{background:#fff!important;border:1px solid var(--tkLn)!important;border-radius:12px!important;min-height:86px;height:100%}
+html[data-theme] #vTasks .tkStat .l{font-size:13px!important;color:#8C8086!important;font-weight:400!important}
+html[data-theme] #vTasks .tkStat .n{font-size:28px!important;font-weight:500!important;color:#2E2327!important;line-height:1.25}
+html[data-theme] #vTasks .tkStat .n small{font-size:14px;color:#8C8086;font-weight:400}
+html[data-theme] #vTasks .tkStat.c-late .n{color:#B3261E!important} html[data-theme] #vTasks .tkStat.c-today .n{color:#A8841A!important}
+html[data-theme] #vTasks .tkStat.c-done .n{color:#1E7A46!important} html[data-theme] #vTasks .tkStat.c-reps{border:1.5px solid var(--tkG)!important}
+html[data-theme] #vTasks .tkStat.on{border-color:var(--tkW)!important;box-shadow:0 0 0 2px color-mix(in srgb,#7A1F2B 14%,transparent)}
+@media screen and (max-width:1100px){html[data-theme] #vTasks .tkStats{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media screen and (max-width:600px){html[data-theme] #vTasks .tkStats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+/* التنبيهان في شريط واحد */
+#vTasks .tkAlerts{display:flex;align-items:stretch;flex-wrap:wrap;background:#FBF3E2;border:1px solid #EAD9B0;border-radius:12px;margin:0 0 var(--s3);overflow:hidden}
+#vTasks .tkAlerts:not(:has(>:not([hidden]))){display:none}
+html[data-theme] #vTasks .tkAlerts>#t_noRep,html[data-theme] #vTasks .tkAlerts>#t_remBar{flex:1 1 320px;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;display:flex;align-items:center;gap:10px;padding:10px 14px!important}
+#vTasks .tkAlerts>#t_noRep[hidden],#vTasks .tkAlerts>#t_remBar[hidden]{display:none!important}
+#vTasks .tkAlerts>#t_noRep:not([hidden])+#t_remBar:not([hidden]){border-inline-start:1px solid #E2CC97!important}
+#vTasks .tkAlerts #t_noRep small{display:none}
+#vTasks .tkAlerts #t_noRep>div,#vTasks .tkAlerts #t_remBar>span{flex:1;font-weight:400} #vTasks .tkAlerts b{font-weight:500}
+/* البطاقات: صفوف متساوية الارتفاع */
+html[data-theme] #t_cards.taskCards{align-items:stretch!important}
+html[data-theme] #vTasks #t_cards .tkCard{background:#fff!important;border:1px solid var(--tkLn)!important;border-radius:12px!important;height:100%;display:flex;flex-direction:column}
+html[data-theme] #vTasks #t_cards .tkCard h4{font-weight:500!important}
+html[data-theme] #vTasks #t_cards .tkCard .tkFoot{margin-top:auto}
