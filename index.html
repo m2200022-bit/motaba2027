@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=dc902f32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=80">
+<link rel="stylesheet" href="theme.css?v=81">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -214,7 +214,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v80</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v81</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -4285,7 +4285,17 @@ function openPz(id){
   };
   /* تواريخ الزيارة (للنشاط النسائي لشؤون القرآن) */
   let vis=z&&Array.isArray(z.visits)?z.visits.slice():[];
-  const visPaint=()=>{const box=$('#visList'); if(!box)return; vis=[...new Set(vis.filter(Boolean))].sort();
+  /* «إجمالي اللقاءات» = عدد تواريخ الزيارة تلقائياً، ما لم يُعدَّل يدوياً */
+  let circMan=null;
+  const circSync=()=>{const c=$('#dBody [data-o="circles"]'); if(!c||!$('#visList'))return;
+    if(circMan===null){const sv=z&&z.circles!==undefined?String(z.circles).trim():''; circMan=!!(vis.length&&sv!==''&&+sv!==vis.length);
+      c.addEventListener('input',()=>{circMan=String(c.value).trim()!==''; circHint()})}
+    if(!circMan&&vis.length)c.value=vis.length; circHint()};
+  const circHint=()=>{const c=$('#dBody [data-o="circles"]'); if(!c)return; let h=c.parentNode.querySelector('.circH');
+    if(!h){h=document.createElement('p'); h.className='hint circH'; h.style.margin='4px 0 0'; c.parentNode.appendChild(h)}
+    h.innerHTML=circMan?`أُدخل يدوياً${vis.length?` — عدد تواريخ الزيارة ${vis.length} <button type="button" class="rowbtn" id="circAuto">اعتماد العدد التلقائي</button>`:''}`:`يُحسب تلقائياً من تواريخ الزيارة (${vis.length}) — ويمكن تعديله يدوياً`;
+    const b=h.querySelector('#circAuto'); if(b)b.onclick=()=>{circMan=false; c.value=vis.length; circHint()}};
+  const visPaint=()=>{const box=$('#visList'); if(!box)return; vis=[...new Set(vis.filter(Boolean))].sort(); setTimeout(circSync,0);
     box.innerHTML=vis.length?vis.map(d=>`<span class="chip" style="display:inline-flex;align-items:center;gap:6px">${esc(dmy(d))}${can?`<button type="button" data-visdel="${esc(d)}" title="حذف هذا التاريخ" style="border:none;background:none;cursor:pointer;color:var(--st-late);font-weight:700;padding:0">×</button>`:''}</span>`).join('')
       :'<span class="hint" style="margin:0">لم تُضف تواريخ بعد</span>';
     box.querySelectorAll('[data-visdel]').forEach(b=>b.onclick=()=>{vis=vis.filter(x=>x!==b.dataset.visdel); visPaint()})};
