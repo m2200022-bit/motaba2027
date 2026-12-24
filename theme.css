@@ -709,3 +709,11 @@ html[data-theme] .mFile button{border:0;background:#fff;border-radius:50%;width:
 /* ══════════ [المهام والمتابعات: تنبيه المهام المكررة] (v83) ══════════ */
 #tkDupBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 14px;border:1px solid #F1C9C4;border-inline-start:4px solid #B42318;border-radius:12px;background:#FDF3F1;color:#7A1C14;font-size:14px}
 #tkDupBar>span{flex:1;min-width:220px}#tkDupBar .ic{color:#B42318}
+
+/* v84: تاريخ الزيارة — سطران مرتبان: العدد ثم الفترة */
+.pvCell{min-width:0!important;text-align:center!important;vertical-align:middle!important}
+.pv2{display:inline-flex;flex-direction:column;align-items:center;gap:3px;line-height:1.3}
+.pv2N{display:inline-block;padding:1px 10px;border-radius:999px;background:#7A1F3D;color:#fff;font-size:12px;font-weight:700;white-space:nowrap}
+.pv2R{font-size:11.5px;color:#6B5A60;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pv2[title]{cursor:help}
+#printArea .pv2N{background:none!important;color:#7A1F3D;border:1px solid #D9C7A6;padding:0 8px}

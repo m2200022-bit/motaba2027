@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=dc902f32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=83">
+<link rel="stylesheet" href="theme.css?v=84">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -214,7 +214,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v83</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v84</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -3648,10 +3648,17 @@ function pzVisGroups(v){
     const k=iso.slice(0,7); (M[k]=M[k]||{mon:`${MN[dt.getMonth()+1]} ${dt.getFullYear()}`,n:0,w:{}}).n++;
     (M[k].w[dt.getDay()]=M[k].w[dt.getDay()]||[]).push(dt.getDate())});
   return Object.keys(M).sort().map(k=>({mon:M[k].mon,n:M[k].n,days:Object.keys(M[k].w).sort((a,b)=>a-b).map(w=>({wd:WD[w],d:M[k].w[w]}))}))}
+const pzVisDays=v=>{const W=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];return [...new Set(v.map(d=>new Date(d+'T12:00:00').getDay()).filter(n=>!isNaN(n)))].sort((a,b)=>a-b).map(n=>W[n]).join('، ')};
 /* عرض الشاشة والتقرير: الشهر وعدد الزيارات، ثم سطر لكل يوم أسبوع بأرقام الأيام */
-function pzVisHtml(v,print){const G=pzVisGroups(v); if(!G.length)return '—';
-  return G.map(g=>`<div class="pvM"><b>${esc(g.mon)}</b> <span class="pvN">${g.n} ${g.n===1?'زيارة':g.n===2?'زيارتان':g.n<11?'زيارات':'زيارة'}</span></div>`+
-    g.days.map(x=>`<div class="pvW"><span class="pvD">${x.wd}</span>${x.d.map(n=>`<span class="pvC">${n}</span>`).join(print?'، ':'')}</div>`).join('')).join('')}
+function pzVisHtml(v,print){
+  const L=[...new Set((Array.isArray(v)?v:[]).filter(Boolean))].sort(); if(!L.length)return '—';
+  const P=iso=>{const d=new Date(iso+'T12:00:00'); return isNaN(d)?null:d}, a=P(L[0]), b=P(L[L.length-1]); if(!a||!b)return '—';
+  const n=L.length, w=n===1?'زيارة واحدة':n===2?'زيارتان':n<11?`${n} زيارات`:`${n} زيارة`;
+  const same=a.getMonth()===b.getMonth()&&a.getFullYear()===b.getFullYear();
+  const rng=n===1?`${a.getDate()} ${MN[a.getMonth()+1]} ${a.getFullYear()}`
+    :same?`من ${a.getDate()} إلى ${b.getDate()} ${MN[b.getMonth()+1]} ${b.getFullYear()}`
+    :`من ${a.getDate()} ${MN[a.getMonth()+1]} إلى ${b.getDate()} ${MN[b.getMonth()+1]} ${b.getFullYear()}`;
+  return `<div class="pv2"${print?'':` title="${esc(pzVisTxt(L))}"`}><span class="pv2N">${w}</span><span class="pv2R">${rng}</span></div>`}
 /* طلاب المنح الدراسية — الأعمدة كما في ملف الإكسل المعتمد */
 PZ_TYPES[PZ_MINAH]=[['scholar','طلاب المنح الدراسية للمؤسسات العقابية والإصلاحية',
   [['students','عدد الطلاب','number'],['cat','الصنف','long'],['name','اسم البرنامج','long'],
@@ -5252,7 +5259,7 @@ function pzPrintBody(){
           ['م',['اسم البرنامج','w'],['الفئة','d'],'عدد المدرسين','المستفيدين','أيام العمل','عدد الحلقات','إجمالي اللقاءات',['أيام التنفيذ','w'],...(hasV?[['تاريخ الزيارة','w']]:[])],
           A.map((r,i)=>`<tr><td class="n"><span class="rn">${i+1}</span></td><td>${cell(r.name)}</td><td class="d">${r.g}</td><td class="n">${r.teachers}</td>
             <td class="n">${r.ben.toLocaleString('en')}</td><td class="n">${r.workdays}</td><td class="n">${r.halaqat||'—'}</td><td class="n">${r.circles}</td>
-            <td>${cell([...r.days].join('، '))}</td>${hasV?`<td class="pvCell pvP">${r.vis.size?pzVisHtml([...r.vis],1):'—'}</td>`:''}</tr>`).join('')
+            <td>${cell(r.days.size?[...r.days].join('، '):r.vis.size?pzVisDays([...r.vis]):'')}</td>${hasV?`<td class="pvCell pvP">${r.vis.size?pzVisHtml([...r.vis],1):'—'}</td>`:''}</tr>`).join('')
           +`<tr class="ptot"><td colspan="3">الإجمالي</td><td>${A.reduce((a,x)=>a+x.teachers,0)}</td><td>${A.reduce((a,x)=>a+x.ben,0).toLocaleString('en')}</td><td>${Math.max(0,...A.map(x=>+x.workdays||0))}</td><td>${A.reduce((a,x)=>a+x.halaqat,0)||'—'}</td><td>${A.reduce((a,x)=>a+x.circles,0)}</td><td>—</td>${hasV?`<td>${A.reduce((a,x)=>a+x.vis.size,0)} زيارة</td>`:''}</tr>`);
       }
       var secHead=QS.length>1&&hasW?`قسم ${esc(PZ_M_QURAN)} و${esc(PZ_W_QURAN_NAME)}`:'';
