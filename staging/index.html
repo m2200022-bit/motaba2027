@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=dc902f32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=77">
+<link rel="stylesheet" href="theme.css?v=78">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -214,7 +214,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v77</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v78</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -2796,7 +2796,8 @@ function openTaskMail(id){
     </div>
     <p class="hint" style="margin:0">عند «إرسال عبر البريد» يفتح البريد بالمستلمين والعنوان ونص الرسالة مع الرابط. وتكون نسخة منسّقة في الحافظة (خط Sakkal Majalla بحجم 16 والرابط باسمه مثل «فعاليات المدارس 2026-2027» قابلاً للنقر دون العنوان الطويل) — إن أردتها حدّد نص الرسالة في البريد والصق مكانه (Ctrl+A ثم Ctrl+V). النص والرابط يُحفظان لكل رسائل هذه المهمة.</p>
     <div class="fg" style="margin-top:8px"><label>${icon('up')} المرفقات ${help('تُختار من جهازك وتُرسل مع الرسالة فقط — لا تُحفظ في النظام ولا تُرفع إلى أي مكان. عند وجود مرفقات تُفتح الرسالة مسودةً في Outlook.')}</label>
-      <input type="file" id="mFiles" multiple><div id="mFileL" class="mFileL"></div></div>
+      <input type="file" id="mFiles" multiple><div id="mFileL" class="mFileL"></div>
+      <p class="hint" style="margin:4px 0 0">إذا ظهرت رسالة «Microsoft Purview» فسياسة جهة العمل تمنع إدخال الملفات في المواقع الخارجية — أرفق الملف في نافذة البريد بعد فتحها.</p></div>
     ${m.sentAt?`<p class="hint" style="margin:0">آخر إرسال: ${esc(m.sentAt.slice(0,10))} · ${esc(m.by||'')} · عدد مرات الإرسال ${m.count||1}</p>`:''}
   </div></div>`,
   `<button class="btn btn-p" id="dSend">${icon('up')}إرسال عبر البريد</button>
@@ -10239,6 +10240,21 @@ function mailSanitize(h,fromPaste){
      .replace(/(href|src)\s*=\s*("|')\s*javascript:[^"']*\2/gi,'');
   return x.trim();
 }
+/* لوحة ثابتة بعد فتح البريد: البريد لا يقبل التنسيق مباشرة، فالنسخة المنسّقة في الحافظة تُلصق مكان النص */
+function mailPasteHint(html,text){
+  let w=document.getElementById('mailHintBox'); if(w)w.remove();
+  w=document.createElement('div'); w.id='mailHintBox';
+  w.style.cssText='position:fixed;left:16px;bottom:16px;z-index:9998;max-width:420px;background:#fff;border:1px solid #E6D7B8;border-top:4px solid #7A1F3D;border-radius:14px;box-shadow:0 14px 34px rgba(40,10,20,.25);padding:14px 16px;direction:rtl;font-size:14px;line-height:1.7';
+  w.innerHTML=`<b style="color:#7A1F3D;font-size:15px">لتظهر الرسالة بنفس الخطوط والألوان</b>
+    <ol style="margin:6px 0 10px;padding-inline-start:20px"><li>في نافذة البريد اضغط داخل نص الرسالة.</li><li>اضغط <b dir="ltr">Ctrl + A</b> ثم <b dir="ltr">Ctrl + V</b>.</li></ol>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-p" type="button" id="mhCopy">${icon('edit')}نسخ الرسالة المنسّقة مرة أخرى</button><button class="btn" type="button" id="mhOk">تم</button></div>
+    <p class="hint" style="margin:8px 0 0">المرفقات: أرفقها في نافذة البريد نفسها (زر «إرفاق» أو اسحب الملف إليها).</p>`;
+  document.body.appendChild(w);
+  w.querySelector('#mhOk').onclick=()=>w.remove();
+  w.querySelector('#mhCopy').onclick=async()=>{let ok=false; try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})]); ok=true}catch(e){}
+    toast(ok?'نُسخت الرسالة المنسّقة — الصقها في نص البريد بـ Ctrl+V':'تعذّر النسخ — حدّد النص في نافذة الرسالة وانسخه',!ok)};
+  setTimeout(()=>{if(w.isConnected)w.remove()},120000);
+}
 /* مسودة Outlook بمرفقات من الجهاز (تُقرأ في الذاكرة فقط ولا تُحفظ في النظام) */
 function emlWithFiles({to,cc,subject,text,html,files}){
   const base=emlDraft({to,cc,subject,text,html}); if(!files||!files.length)return base;
@@ -10274,7 +10290,7 @@ function mailOpen({to,cc,subject,text,html,files}){
   try{tkCopyHtml(html||mailHtmlFromText(text),text||'')}catch(e){}
   const q=[`subject=${encodeURIComponent(subject||'')}`,`body=${encodeURIComponent(text||'')}`]; if(cc.length)q.push(`cc=${encodeURIComponent(cc.join(','))}`);
   window.location.href=`mailto:${to.join(',')}?${q.join('&')}`;
-  if(!mob)setTimeout(()=>toast('فُتحت الرسالة — لتطبيق الخطوط المعتمدة: داخل نص الرسالة اضغط Ctrl+A ثم Ctrl+V'),400);
+  if(!mob)setTimeout(()=>mailPasteHint(html||mailHtmlFromText(text),text||''),300);
   return 'mailto';
 }
 async function tkCopyHtml(html,plain){
