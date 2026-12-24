@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=dc902f32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=97">
+<link rel="stylesheet" href="theme.css?v=98">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -215,7 +215,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v97</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v98</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -1776,6 +1776,8 @@ const OFF=()=>state.office;
 /* جهات إضافية تُطلب منها الردود في الأرشيف إلى جانب الأقسام */
 const MEMO_EXTRA=['الإدارة','مكتب المساعد','شعبة الدراسات والدعم'];
 const memoSecs=()=>[...deptList(),...MEMO_EXTRA];
+/* القائمة + الأقسام الموجودة فعلاً في البيانات (المُدخلة أو المستوردة) */
+const withData=(base,vals)=>{const B=[...base], S=new Set(B); [...new Set(vals.flat().filter(Boolean).map(v=>String(v).trim()))].sort((a,b)=>a.localeCompare(b,'ar')).forEach(v=>{if(!S.has(v)){S.add(v); B.push(v)}}); return B};
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const deptList=()=>EXEC_SEED.depts.slice();
 /* الإدارات الموجودة فعلاً في الدليل، مرتّبة */
@@ -1915,13 +1917,15 @@ const offCanEdit=(k,o)=>{
 const offRowBtns=(k,id,can)=>`<td class="rowAct">
   <button class="rowbtn" data-off="${k}" data-id="${esc(id)}">${icon(can?'edit':'info')}${can?'تحرير':'عرض'}</button></td>`;
 function offSelect(el,list,all,val){
+  /* قيمة محفوظة ليست في القائمة (قسم مُدخل أو مستورد) تُضاف فلا تختفي */
+  if(val&&!list.some(x=>String(typeof x==='object'?x.v:x)===String(val)))list=[...list,val];
   el.innerHTML=(all?`<option value="">${esc(all)}</option>`:'')+
     list.map(x=>{const v=typeof x==='object'?x.v:x,l=typeof x==='object'?x.l:x;
       return `<option value="${esc(v)}"${String(val)===String(v)?' selected':''}>${esc(l)}</option>`}).join('');
 }
 /* صندوق اختيار أقسام متعدد داخل الدرج */
 const secBoxes=(name,sel,list)=>{
-  const L=list||deptList(), all=L.every(d=>(sel||[]).includes(d));
+  const L=[...new Set([...(list||deptList()),...(sel||[]).filter(Boolean)])], all=L.every(d=>(sel||[]).includes(d));
   return `<div class="secList" data-secbox="${name}">
     <label class="pickAll${all?' on':''}"><input type="checkbox" data-secall="${name}"
       ${all?'checked':''}>تحديد الكل</label>${L.map(d=>
@@ -2017,7 +2021,7 @@ function openContact(id){
       <div class="fg"><label>الإدارة / الجهة</label>
         <input type="text" data-o="unit" list="offUnits" value="${esc(c.unit||'')}"></div>
       <div class="fg"><label>قسم الإدارة</label><select data-o="dept">
-        <option value="">— خارج أقسام الخطة —</option>${deptList().map(x=>
+        <option value="">— خارج أقسام الخطة —</option>${withData(deptList(),[c.dept]).map(x=>
         `<option ${x===c.dept?'selected':''} value="${esc(x)}">${esc(x)}</option>`).join('')}</select></div>
     </div>
     <div class="fg"><label>مسمّى القسم كما ورد</label>
@@ -2239,7 +2243,7 @@ function tRender(){
   if(isManager()){let ch=0; (OFF().tasks||[]).forEach(t=>{if(t.done||t.led||t.fromCal||t.cal)return; const nt=tkEvReqTitle(t); if(nt!==t.title){t.title=nt; ch++}}); if(ch)save()}
   $('#t_fDeptWrap').hidden=!isManager();
   offSelect($('#t_fKind'),OFF_KINDS,'كل الأنواع',$('#t_fKind').value);
-  offSelect($('#t_fDept'),memoSecs(),'كل الجهات',$('#t_fDept').value);
+  offSelect($('#t_fDept'),withData(memoSecs(),(OFF().tasks||[]).filter(t=>t&&!t.led&&!t.cal).map(t=>t.secs||[])),'كل الجهات',$('#t_fDept').value);
   $('#t_add').disabled=!isManager(); if($('#t_mails'))$('#t_mails').hidden=!isManager();
   calAutoSpawn(true);
   tStats(); tTable(); if(tTabCur==='cal')calRender(); navBadges(); try{tkDupBar()}catch(e){}
@@ -2830,7 +2834,7 @@ function ctView(){
   const sec=state.ctsec||'', st=state.ctst??'*';
   return ctRows(state.cty,state.ctq).filter(r=>(!sec||ctSecNorm(r.sec)===sec)&&(st==='*'||(r.st||'')===st));
 }
-const ctSecs=()=>CT_SECS.slice();
+const ctSecs=()=>withData(CT_SECS,ctAll().map(r=>ctSecNorm(r.sec)));
 const ctSrchN=t=>impNorm(String(t||'')).replace(/[\u064B-\u0652\u0640]/g,'').replace(/\s+/g,' ').trim();
 /* حالة البند من نص «الإجراء» والملاحظات — عند الاستيراد وعند الحفظ بلا حالة */
 function ctGuessSt(g,h,art){
@@ -2874,10 +2878,10 @@ const ctBadge=st=>`<span class="ctSt ct-${st||'none'}">${esc(CT_STL[st||''])}</s
 function ctStatsHtml(S){
   const pct=v=>v===null?'—':`${v}%`;
   const card=(n,l,c)=>`<div class="ctK ${c||''}"><b>${n}</b><span>${l}</span></div>`;
-  return `<div class="ctTW"><table class="ctT ctS"><thead><tr><th>رقم البند</th><th>عدد الإجراءات</th><th>أنجز</th><th>نُفّذ ببديل</th><th>تحت التنفيذ / مؤجل</th><th>لم ينجز</th><th>لم يُحدَّد</th><th>نسبة الإنجاز</th><th>المقالات المنشورة</th><th>قراء المقالات</th></tr></thead><tbody>${
-      S.L.map(o=>`<tr><td><span class="ctNo">${esc(o.no)}</span></td><td>${o.n}</td><td>${o.done||'—'}</td><td>${o.alt||'—'}</td><td>${(o.prog+o.later)||'—'}</td><td>${o.not||'—'}</td><td>${o.none||'—'}</td>
-        <td>${o.pct===null?'—':`<span class="ctBar"><i style="width:${o.pct}%"></i></span> ${o.pct}%`}</td><td>${o.nArt||'—'}</td><td>${o.readers?o.readers.toLocaleString('en'):'—'}</td></tr>`).join('')
-      }<tr class="ctTot"><td>الإجمالي</td><td>${S.T.n}</td><td>${S.T.done}</td><td>${S.T.alt}</td><td>${S.T.prog+S.T.later}</td><td>${S.T.not}</td><td>${S.T.none}</td><td>${pct(S.T.pct)}</td><td>${S.T.nArt}</td><td>${S.T.readers.toLocaleString('en')}</td></tr></tbody></table></div>`;
+  return `<div class="ctTW"><table class="ctT ctS"><thead><tr><th>رقم البند</th><th>عدد الإجراءات</th><th>أنجز</th><th>نُفّذ ببديل</th><th>تحت التنفيذ / مؤجل</th><th>لم ينجز</th><th>لم يُحدَّد</th><th>نسبة الإنجاز</th><th>المقالات المنشورة</th></tr></thead><tbody>${
+      S.L.map(o=>`<tr><td><span class="ctNo">${esc(o.no)}</span></td><td>${o.n}</td><td>${o.done||''}</td><td>${o.alt||''}</td><td>${(o.prog+o.later)||''}</td><td>${o.not||''}</td><td>${o.none||''}</td>
+        <td>${o.pct===null?'—':`<span class="ctBar"><i style="width:${o.pct}%"></i></span> ${o.pct}%`}</td><td>${o.nArt||''}</td></tr>`).join('')
+      }<tr class="ctTot"><td>الإجمالي</td><td>${S.T.n}</td><td>${S.T.done}</td><td>${S.T.alt}</td><td>${S.T.prog+S.T.later}</td><td>${S.T.not}</td><td>${S.T.none}</td><td>${pct(S.T.pct)}</td><td>${S.T.nArt}</td></tr></tbody></table></div>`;
 }
 function ctRender(){
   if(!$('#ct_content'))return;
@@ -2896,7 +2900,7 @@ function ctRender(){
       if((r.dom||'')!==dom){dom=r.dom||''; no=null; h+=`<tr class="ctDom"><td colspan="10">${icon('target')} مجال المكافحة: ${esc(dom||'—')}</td></tr>`}
       const first=r.no!==no; no=r.no;
       const ln=ctIsNet(r)?ctLink(r.artNo):'', nt=ctNoteTxt(r);
-      return h+`<tr class="${first?'ctFirst':''} ${ctNotCls(r)}"><td>${first&&r.no?`<span class="ctNo">${esc(r.no)}</span>`:''}</td><td class="ctAct">${esc(r.act||'')}</td>
+      return h+`<tr class="${first?'ctFirst':''} ${ctNotCls(r)}"><td>${r.no?`<span class="ctNo">${esc(r.no)}</span>`:''}</td><td class="ctAct">${esc(r.act||'')}</td>
         <td>${esc(r.lvl||'')}</td><td>${esc(ctSecNorm(r.sec))}</td><td>${r.st?ctBadge(r.st):''}</td>
         <td>${esc(ctPubTxt(r))}</td><td>${ctArtNo(r)?`<b>${esc(r.artNo)}</b>${r.readers?`<div class="ctNote">${(+r.readers).toLocaleString('en')} قارئ</div>`:''}`:''}</td>
         <td>${ln?`<a class="ctLink" href="${esc(ln)}" target="_blank" rel="noopener">${esc(ln)}</a>`:''}</td>
@@ -2929,7 +2933,7 @@ function openCt(id){
     <div class="g2"><div class="fg"><label>رقم البند</label><input type="text" data-o="no" value="${esc(r.no||'')}" placeholder="مثل 1.5" ${dis}></div>
       <div class="fg"><label>مستوى المشاركة</label>${sel('lvl',[['',''],['أساسية','أساسية'],['ثانوية','ثانوية']],r.lvl)}</div></div>
     <div class="fg"><label>الإجراءات</label><textarea data-o="act" rows="3" ${dis}>${esc(r.act||'')}</textarea></div>
-    <div class="g2"><div class="fg"><label>القسم المختص</label>${sel('sec',[['',''],...CT_SECS.map(x=>[x,x])],ctSecNorm(r.sec))}</div>
+    <div class="g2"><div class="fg"><label>القسم المختص</label>${sel('sec',[['',''],...withData(CT_SECS,[ctSecNorm(r.sec)]).map(x=>[x,x])],ctSecNorm(r.sec))}</div>
       <div class="fg"><label>الإجراء</label>${sel('st',[['',''],...CT_ST.filter(x=>x[0])],r.st)}</div></div>
     <div class="g2"><div class="fg"><label>تاريخ النشر</label><input type="date" data-o="pub" value="${esc(r.pub||'')}" ${dis}><div class="hint" id="ctPubQ" hidden></div></div>
       <div class="fg"><label>رقم المقال</label><input type="text" inputmode="numeric" data-o="artNo" value="${esc(r.artNo||'')}" ${dis}></div></div>
@@ -3157,10 +3161,12 @@ function ctRowsFrom(T,map,tgt){
     if(/^سنة\s*20\d{2}$/.test(rt))continue;
     const md=rt.match(/^مجال(?:ات)?\s*المكافحة[^:：]*[:：]\s*(.+)$/); if(md&&!g(r,'act')){dom=md[1].trim(); continue}
     if(g(r,'dom'))dom=g(r,'dom');
-    const artT0=g(r,'artT'), act=g(r,'act')||artT0; if(!act)continue;
+    const nolink=v=>String(v||'').replace(/https?:\/\/\S+/g,'').replace(/\s{2,}/g,' ').trim();
+    const artT0=nolink(g(r,'artT')), act=nolink(g(r,'act'))||artT0; if(!act)continue;
+    const lk0=(String(g(r,'act'))+' '+String(g(r,'artT'))).match(/https?:\/\/\S+/); 
     if(CT_IF.some(([,,syn])=>syn.some(s=>ctHN(s)===ctHN(act))))continue;          /* صف عناوين مكرر */
     if(g(r,'no')){no=g(r,'no').replace(/غير مرقم.*/,''); lvl=''} if(g(r,'lvl'))lvl=g(r,'lvl');
-    const proc=g(r,'proc'), notes=g(r,'notes'), lk=g(r,'link');
+    const proc=g(r,'proc'), notes=g(r,'notes'), lk=g(r,'link')||(lk0?lk0[0]:'');
     const art=(String(g(r,'artNo')).replace(/\D/g,'')||(lk.match(/(?:article\/|id=)(\d{5,7})/)||[])[1]||(`${proc} ${notes}`.match(/(?:article\/|id=)(\d{5,7})/)||[])[1]||(`${proc} ${notes}`.match(/\b(2\d{5})\b/)||[])[1]||'');
     const stEx=CT_ST.find(([k,l])=>k&&l===proc), yes=/^(نعم|تم|✓|✔|منجز|منشور|نشر)$/.test(proc);
     const o={dom,no,act,lvl,sched:g(r,'sched'),sec:ctSecNorm(g(r,'sec')),proc:stEx||yes?'':proc,notes:notes.replace(/https?:\/\/\S*islamweb\S*/g,'').replace(/^المقال المنشور:\s*/,'').trim(),
@@ -3214,6 +3220,8 @@ function ctPlanMatch(o,P){
   const txt=[o.act,o.artT,o.proc,o.notes].filter(Boolean).join(' ');
   const A=ctWords(txt); const k=ctActKey(o.act);
   let C=P; const no=String(o.no||'').trim(); if(no){const N=P.filter(p=>String(p.no||'').trim()===no); if(N.length)C=N}
+  /* القسم المذكور في الصف يحصر البحث في إجراءات القسم نفسه (مقال الشبكة لا يوضع في بند للإرشاد) */
+  if(o.sec||o.artNo){const sc=o.sec?ctSecNorm(o.sec):CT_SECS[1], S=C.filter(p=>ctSecNorm(p.sec)===sc); if(S.length)C=S}
   const exact=C.find(p=>ctActKey(p.act)===k); if(exact)return {p:exact,score:99};
   const sub=k.length>=6&&C.find(p=>{const e=ctActKey(p.act); return e.includes(k)||k.includes(ctActKey(ctTopic(p.act)))}); if(sub)return {p:sub,score:50};
   let best=null, bs=0;
@@ -3376,7 +3384,9 @@ function ctNoteTxt(r){
   let t=String(r.proc||'').replace(/رقم\s*المقال\s*:?\s*\d+/g,'').replace(/https?:\/\/\S+/g,'')
     .replace(/^\s*(?:أنجز|انجز|أُنجز|تم\s*إنجازه|منشور)\s*(?:[،,:\-–]\s*|$)/,'').replace(/^[\s،,.\-–]+|[\s،,.\-–]+$/g,'');
   if(CT_ST.some(([,l])=>l===t)||/^(?:أنجز|انجز|لم ينجز)$/.test(t))t='';
-  return [t,r.notes,r.artT?`المقال المنشور: ${r.artT}`:''].map(x=>String(x||'').trim()).filter(Boolean).join(' — ');
+  const nu=x=>String(x||'').replace(/https?:\/\/\S+/g,'').replace(/^المقال المنشور:\s*/,'').replace(/\s{2,}/g,' ').trim();
+  const at=nu(r.artT), parts=[at,nu(t),nu(r.notes)].filter(Boolean);
+  return [...new Set(parts)].filter((p,i,a)=>!a.some((q,j)=>j!==i&&q.length>p.length&&q.includes(p))).join(' — ');
 }
 const ctCell=(r,k)=>({no:r.no||'',act:r.act||'',lvl:r.lvl||'',sec:ctSecNorm(r.sec),st:ctStTxt(r),pub:ctPubTxt(r),art:ctArtNo(r),
   link:ctIsNet(r)?ctLink(r.artNo):'',notes:ctNoteTxt(r)})[k]??'';
@@ -3399,11 +3409,11 @@ function ctVisStats(L){
     return `<div class="cvBar"><i class="g" style="width:${w(o.done+o.alt)}%"></i><i class="a" style="width:${w(o.prog+o.later)}%"></i><i class="r" style="width:${w(o.not)}%"></i><i class="n" style="width:${w(o.none)}%"></i></div>`};
   const ring=p=>`<div class="cvRing" style="--p:${p||0}"><b>${p===null?'—':p+'%'}</b></div>`;
   const cards=`<div class="cvKs">${[[T.n,'إجراء في الخطة',''],[T.ok,'منجز','ok'],[T.prog+T.later,'تحت التنفيذ / مؤجل','wip'],[T.not,'لم ينجز','bad'],
-    [pct(T.pct),'نسبة الإنجاز','ok'],[T.nArt,'مقال منشور',''],[T.readers.toLocaleString('en'),'قراء المقالات','']].map(([n,l,c])=>`<div class="cvK ${c}"><b>${n}</b><span>${l}</span></div>`).join('')}</div>`;
+    [pct(T.pct),'نسبة الإنجاز','ok'],[T.nArt,'مقال منشور','']].map(([n,l,c])=>`<div class="cvK ${c}"><b>${n}</b><span>${l}</span></div>`).join('')}</div>`;
   const byItem=`<div class="cvBox"><h4>الإنجاز حسب البند</h4>${S.L.map(o=>`<div class="cvRow"><span class="cvNo">${esc(o.no)}</span>${seg(o)}<span class="cvP">${pct(o.pct)}</span><small class="cvS">${o.ok} من ${o.n-o.none}</small></div>`).join('')}
     <div class="cvLeg"><span><i class="g"></i>منجز</span><span><i class="a"></i>تحت التنفيذ / مؤجل</span><span><i class="r"></i>لم ينجز</span><span><i class="n"></i>لم يُحدَّد</span></div></div>`;
   const D=CT_SECS.map(sec=>{const R=L.filter(r=>ctSecNorm(r.sec)===sec); return R.length?{sec,S:ctStats(R).T}:null}).filter(Boolean);
-  const byDept=`<div class="cvBox"><h4>الإنجاز حسب القسم</h4><div class="cvDepts">${D.map(d=>`<div class="cvDept">${ring(d.S.pct)}<div><b>${esc(d.sec)}</b><small>${d.S.ok} منجز من ${d.S.n-d.S.none}${d.S.not?` · ${d.S.not} لم ينجز`:''}${d.S.nArt?` · ${d.S.nArt} مقال · ${d.S.readers.toLocaleString('en')} قارئ`:''}</small></div></div>`).join('')}</div></div>`;
+  const byDept=`<div class="cvBox"><h4>الإنجاز حسب القسم</h4><div class="cvDepts">${D.map(d=>`<div class="cvDept">${ring(d.S.pct)}<div><b>${esc(d.sec)}</b><small>${d.S.ok} منجز من ${d.S.n-d.S.none}${d.S.not?` · ${d.S.not} لم ينجز`:''}${d.S.nArt?` · ${d.S.nArt} مقال`:''}</small></div></div>`).join('')}</div></div>`;
   const Q=[1,2,3,4].map(q=>{const R=ctRows(state.cty,q).filter(r=>!state.ctsec||ctSecNorm(r.sec)===state.ctsec); return {q,p:R.length?ctStats(R).T.pct:null,has:R.length>0}});
   const byQ=`<div class="cvBox"><h4>تطور الإنجاز عبر أرباع ${esc(state.cty)}</h4><div class="cvCols">${Q.map(x=>`<div class="cvCol${+state.ctq===x.q?' on':''}"><div class="cvColB"><i style="height:${x.p||0}%"></i></div><b>${x.has&&x.p!==null?x.p+'%':'—'}</b><small>الربع ${QN[x.q]}</small></div>`).join('')}</div></div>`;
   const TT={}; ctAll().forEach(r=>{if(r.artNo&&r.artT)TT[r.artNo]=r.artT});
@@ -3412,7 +3422,7 @@ function ctVisStats(L){
   const arts=AL.length?`<div class="cvBox"><h4>قراءات مقالات الشبكة الإسلامية</h4>${AL.map(a=>`<div class="cvRow"><span class="cvArt" title="${esc(a.t)}">${esc(a.t||('مقال '+a.n))}</span><div class="cvBar"><i class="b" style="width:${(a.rd/mx*100).toFixed(1)}%"></i></div><span class="cvP">${a.rd.toLocaleString('en')}</span></div>`).join('')}</div>`:'';
   const F=L.filter(r=>r.st==='not'||r.st==='prog'||r.st==='later');
   const fol=`<div class="cvBox cvFol"><h4>بنود تحتاج متابعة <span class="cvCnt">${F.length}</span></h4>${F.length?`<ul class="cvList">${F.map(r=>`<li class="${ctNotCls(r)}"><span class="ctSt ct-${r.st}">${esc(CT_STL[r.st])}</span><b>${esc(r.no||'')}</b> ${esc(String(r.act||'').slice(0,110))}${String(r.act||'').length>110?'…':''}<small>${esc(ctNoteTxt(r)||(r.st==='not'?'لم يُذكر سبب عدم الإنجاز':''))}</small></li>`).join('')}</ul>`:'<p class="hint" style="margin:0">لا توجد — كل البنود منجزة.</p>'}</div>`;
-  return `<div class="cvWrap">${cards}<div class="cvGrid">${byItem}${byDept}${byQ}${arts}</div>${fol}</div>`;
+  return `<div class="cvWrap">${cards}<div class="cvGrid">${byItem}${byDept}${byQ}</div>${fol}</div>`;
 }
 /* ── PDF: نفس تصميم تقرير المؤسسات العقابية — صندوق بحواف ناعمة وظل خفيف لكل ربع ── */
 function ctPrintHtml(L,blank){
@@ -3422,7 +3432,7 @@ function ctPrintHtml(L,blank){
   let out='';
   G.forEach(g=>{
     const body=g.rows.map(x=>x.dom!==undefined?`<tr class="ctG"><td colspan="${CT_COLS.length}">مجالات المكافحة (الهدف الفرعي): ${esc(x.dom)}</td></tr>`
-      :`<tr class="${blank?'':ctNotCls(x.r)}">${CT_COLS.map(([k])=>{const v=blank&&CT_FILL.has(k)?'':k==='no'&&!x.first?'':ctCell(x.r,k);
+      :`<tr class="${blank?'':ctNotCls(x.r)}">${CT_COLS.map(([k])=>{const v=blank&&CT_FILL.has(k)?'':ctCell(x.r,k);
         return `<td class="c-${k}">${k==='link'&&v?`<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>`:k==='no'&&v?`<span class="rn">${esc(v)}</span>`:k==='st'&&v?`<span class="kch">${esc(v)}</span>`:esc(v)}</td>`}).join('')}</tr>`).join('');
     out+=`<div class="pblk ctBox"><h3 class="ptbl">${esc(g.M.pillar||`الربع ${QN[g.q]} ${state.cty}`)}<span class="ctPerS">${esc(g.M.period)}</span></h3>
       ${g.M.mission?`<div class="ctMisB">${esc(g.M.mission)}</div>`:''}
@@ -3431,9 +3441,9 @@ function ctPrintHtml(L,blank){
   if(!blank){const S=ctStats(L), pct=v=>v===null?'—':v+'%';
     out+=`<div class="pblk ctBox ctStatBox"><h3 class="ptbl">إحصائية الإنجاز — ${esc(ctPer())}</h3><div class="ctVisP">${ctVisStats(L)}</div></div>
       <div class="pblk ctBox pKeep"><h3 class="ptbl">الجدول الرقمي لكل بند</h3><table class="ctPT ctPS"><thead><tr>${
-      ['رقم البند','عدد الإجراءات','أنجز','نُفّذ ببديل','تحت التنفيذ / مؤجل','لم ينجز','نسبة الإنجاز','المقالات المنشورة','قراء المقالات'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${
-      S.L.map(o=>`<tr><td><span class="rn">${esc(o.no)}</span></td><td>${o.n}</td><td>${o.done}</td><td>${o.alt}</td><td>${o.prog+o.later}</td><td>${o.not}</td><td>${pct(o.pct)}</td><td>${o.nArt}</td><td>${o.readers.toLocaleString('en')}</td></tr>`).join('')}
-      <tr class="ptot"><td>الإجمالي</td><td>${S.T.n}</td><td>${S.T.done}</td><td>${S.T.alt}</td><td>${S.T.prog+S.T.later}</td><td>${S.T.not}</td><td>${pct(S.T.pct)}</td><td>${S.T.nArt}</td><td>${S.T.readers.toLocaleString('en')}</td></tr></tbody></table></div>`}
+      ['رقم البند','عدد الإجراءات','أنجز','نُفّذ ببديل','تحت التنفيذ / مؤجل','لم ينجز','نسبة الإنجاز','المقالات المنشورة'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${
+      S.L.map(o=>`<tr><td><span class="rn">${esc(o.no)}</span></td><td>${o.n}</td><td>${o.done||''}</td><td>${o.alt||''}</td><td>${(o.prog+o.later)||''}</td><td>${o.not||''}</td><td>${pct(o.pct)}</td><td>${o.nArt||''}</td></tr>`).join('')}
+      <tr class="ptot"><td>الإجمالي</td><td>${S.T.n}</td><td>${S.T.done}</td><td>${S.T.alt}</td><td>${S.T.prog+S.T.later}</td><td>${S.T.not}</td><td>${pct(S.T.pct)}</td><td>${S.T.nArt}</td></tr></tbody></table></div>`}
   return out;
 }
 function ctPdf(blank){
@@ -3478,18 +3488,18 @@ async function ctDocx(blank){
       +(g.M.mission?fullRow(g.M.mission,{span:CT_COLS.length,fill:'FFFFFF',b:false,color:'3B2A2E',sz:21,head:true}):'')+head
       +g.rows.map(x=>{if(x.dom!==undefined)return fullRow('مجالات المكافحة (الهدف الفرعي): '+x.dom,{span:CT_COLS.length,fill:'FBF6EC',color:'5A1520',sz:21});
         const nc=blank?'':ctNotCls(x.r), fill=nc?CT_NOT_FILL[nc]:(bi++%2?'FAFAFA':'');
-        return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${CT_COLS.map(([k],i)=>{const v=blank&&CT_FILL.has(k)?'':k==='no'&&!x.first?'':ctCell(x.r,k);
+        return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${CT_COLS.map(([k],i)=>{const v=blank&&CT_FILL.has(k)?'':ctCell(x.r,k);
           const inner=k==='link'&&v?P(link(v),{jc:'left',ltr:true}):P(v?run(v,{sz:k==='notes'?19:20,b:k==='no'||k==='st',color:k==='no'||k==='st'?WINE:''}):'',{jc:k==='act'||k==='notes'?'right':'center'});
           return tc(gw[i],inner,{fill})}).join('')}</w:tr>`}).join('')
       +(blank?'':fullRow(`إجمالي الإجراءات: ${g.S.n}   ·   المنجز: ${g.S.ok}${g.S.pct!==null?`   ·   نسبة الإنجاز: ${g.S.pct}%`:''}`,{span:CT_COLS.length,fill:'F8EEF1'}));
     body+=tbl(gw,rows);
     if(g.M.note)body+=P(run('ملحوظة: '+g.M.note,{sz:20,color:'4A3B3F'}),{bf:0,af:60});
   });
-  if(!blank){const S=ctStats(L), pct=v=>v===null?'—':v+'%', H=['رقم البند','عدد الإجراءات','أنجز','نُفّذ ببديل','تحت التنفيذ / مؤجل','لم ينجز','نسبة الإنجاز','المقالات المنشورة','قراء المقالات'];
+  if(!blank){const S=ctStats(L), pct=v=>v===null?'—':v+'%', H=['رقم البند','عدد الإجراءات','أنجز','نُفّذ ببديل','تحت التنفيذ / مؤجل','لم ينجز','نسبة الإنجاز','المقالات المنشورة'];
     const sw=H.map(()=>Math.round(W/H.length));
     body+=`<w:p><w:r><w:br w:type="page"/></w:r></w:p>`;
     body+=tbl(sw,fullRow('إحصائية الإنجاز — '+ctPer(),{span:H.length,fill:'F8EEF1',head:true})+`<w:tr><w:trPr><w:tblHeader/></w:trPr>${H.map((h,i)=>tc(sw[i],P(run(h,{b:true,color:WINE,sz:20}),{jc:'center'}),{fill:'F4E4E9'})).join('')}</w:tr>`+
-      [...S.L,S.T].map((o,i,a)=>{const last=i===a.length-1; return `<w:tr>${[o.no,o.n,o.done,o.alt,o.prog+o.later,o.not,pct(o.pct),o.nArt,o.readers.toLocaleString('en')]
+      [...S.L,S.T].map((o,i,a)=>{const last=i===a.length-1; return `<w:tr>${(last?[o.no,o.n,o.done,o.alt,o.prog+o.later,o.not,pct(o.pct),o.nArt]:[o.no,o.n,o.done||'',o.alt||'',(o.prog+o.later)||'',o.not||'',pct(o.pct),o.nArt||''])
         .map((v,j)=>tc(sw[j],P(run(String(v),{b:last||j===0,color:last||j===0?WINE:'',sz:20}),{jc:'center'}),{fill:last?'F8EEF1':i%2?'FAFAFA':''})).join('')}</w:tr>`}).join(''));
     /* حسب القسم */
     const D=CT_SECS.map(sec=>{const R=L.filter(r=>ctSecNorm(r.sec)===sec); return R.length?[sec,ctStats(R).T]:null}).filter(Boolean);
@@ -3587,7 +3597,7 @@ function ctXlsx(blank){
     const freeze=rows.length, first=rows.length+1; let bi=0;
     g.rows.forEach(x=>{if(x.dom!==undefined){rows.push({merge:{v:'مجالات المكافحة (الهدف الفرعي): '+x.dom,s:'dom'},h:22}); return}
       const nc=blank?'':ctNotCls(x.r), f=nc==='ctNot'?'g':nc==='ctNotR'?'l':(bi++%2?'a':'');
-      rows.push(CT_COLS.map(([k])=>{const v=blank&&CT_FILL.has(k)?'':k==='no'&&!x.first?'':ctCell(x.r,k);
+      rows.push(CT_COLS.map(([k])=>{const v=blank&&CT_FILL.has(k)?'':ctCell(x.r,k);
         return k==='link'&&v?{v,s:'link',link:v,f}:{v,s:k==='act'||k==='notes'?'body':k==='no'?'no':k==='st'?'stv':'ctr',f}}))});
     const last=rows.length;
     rows.push(blank?{merge:{v:'',s:'tot'},h:8}:{merge:{v:`إجمالي الإجراءات: ${g.S.n}   ·   المنجز: ${g.S.ok}${g.S.pct!==null?`   ·   نسبة الإنجاز: ${g.S.pct}%`:''}`,s:'tot'},h:24});
@@ -3596,12 +3606,12 @@ function ctXlsx(blank){
   });
   if(!blank){const S=ctStats(L), pct=v=>v===null?'—':v+'%';
     const rows=[{merge:{v:CT_TITLE,s:'title'},h:30},{merge:{v:'إدارة الدعوة والإرشاد الديني',s:'sub'}},[null],{merge:{v:'إحصائية الإنجاز — '+ctPer(),s:'box'},h:26},
-      ['رقم البند','عدد الإجراءات','أنجز','نُفّذ ببديل','تحت التنفيذ / مؤجل','لم ينجز','نسبة الإنجاز','المقالات المنشورة','قراء المقالات'].map(h=>({v:h,s:'head'})),
-      ...S.L.map((o,i)=>{const f=i%2?'a':''; return [{v:o.no,s:'no',f},{n:o.n,s:'ctr',f},{n:o.done,s:'ctr',f},{n:o.alt,s:'ctr',f},{n:o.prog+o.later,s:'ctr',f},{n:o.not,s:'ctr',f},{v:pct(o.pct),s:'ctr',f},{n:o.nArt,s:'ctr',f},{n:o.readers,s:'ctr',f}]}),
-      [{v:'الإجمالي',s:'tot'},{n:S.T.n,s:'tot'},{n:S.T.done,s:'tot'},{n:S.T.alt,s:'tot'},{n:S.T.prog+S.T.later,s:'tot'},{n:S.T.not,s:'tot'},{v:pct(S.T.pct),s:'tot'},{n:S.T.nArt,s:'tot'},{n:S.T.readers,s:'tot'}]];
+      ['رقم البند','عدد الإجراءات','أنجز','نُفّذ ببديل','تحت التنفيذ / مؤجل','لم ينجز','نسبة الإنجاز','المقالات المنشورة'].map(h=>({v:h,s:'head'})),
+      ...S.L.map((o,i)=>{const f=i%2?'a':''; return [{v:o.no,s:'no',f},{n:o.n,s:'ctr',f},o.done?{n:o.done,s:'ctr',f}:{v:'',s:'ctr',f},o.alt?{n:o.alt,s:'ctr',f}:{v:'',s:'ctr',f},(o.prog+o.later)?{n:o.prog+o.later,s:'ctr',f}:{v:'',s:'ctr',f},o.not?{n:o.not,s:'ctr',f}:{v:'',s:'ctr',f},{v:pct(o.pct),s:'ctr',f},o.nArt?{n:o.nArt,s:'ctr',f}:{v:'',s:'ctr',f}]}),
+      [{v:'الإجمالي',s:'tot'},{n:S.T.n,s:'tot'},{n:S.T.done,s:'tot'},{n:S.T.alt,s:'tot'},{n:S.T.prog+S.T.later,s:'tot'},{n:S.T.not,s:'tot'},{v:pct(S.T.pct),s:'tot'},{n:S.T.nArt,s:'tot'}]];
     const D=CT_SECS.map(sec=>{const R=L.filter(r=>ctSecNorm(r.sec)===sec); return R.length?[sec,ctStats(R).T]:null}).filter(Boolean);
-    if(D.length){rows.push([null],{merge:{v:'الإنجاز حسب القسم',s:'box'},h:24},['القسم','الإجراءات','المنجز','لم ينجز','نسبة الإنجاز','المقالات','القراء','',''].map(h=>({v:h,s:'head'})),
-      ...D.map(([sec,t])=>[{v:sec,s:'no'},{n:t.n,s:'ctr'},{n:t.ok,s:'ctr'},{n:t.not,s:'ctr'},{v:pct(t.pct),s:'ctr'},{n:t.nArt,s:'ctr'},{n:t.readers,s:'ctr'},{v:'',s:'ctr'},{v:'',s:'ctr'}]),{merge:{v:'',s:'tot'},h:6})}
+    if(D.length){rows.push([null],{merge:{v:'الإنجاز حسب القسم',s:'box'},h:24},['القسم','الإجراءات','المنجز','لم ينجز','نسبة الإنجاز','المقالات','','',''].map(h=>({v:h,s:'head'})),
+      ...D.map(([sec,t])=>[{v:sec,s:'no'},{n:t.n,s:'ctr'},{n:t.ok,s:'ctr'},t.not?{n:t.not,s:'ctr'}:{v:'',s:'ctr'},{v:pct(t.pct),s:'ctr'},{n:t.nArt,s:'ctr'},{v:'',s:'ctr'},{v:'',s:'ctr'},{v:'',s:'ctr'}]),{merge:{v:'',s:'tot'},h:6})}
     const Fl=L.filter(r=>r.st==='not'||r.st==='prog'||r.st==='later');
     if(Fl.length){rows.push([null],{merge:{v:`بنود تحتاج متابعة (${Fl.length})`,s:'box'},h:24},['البند','الحالة','الإجراءات','','','','','','الملاحظات / سبب عدم الإنجاز'].map(h=>({v:h,s:'head'})),
       ...Fl.map(r=>{const nc=ctNotCls(r), f=nc==='ctNot'?'g':nc==='ctNotR'?'l':''; return [{v:r.no||'',s:'no',f},{v:CT_STL[r.st],s:'stv',f},{v:r.act||'',s:'body',f},{v:'',s:'body',f},{v:'',s:'body',f},{v:'',s:'body',f},{v:'',s:'body',f},{v:'',s:'body',f},{v:ctNoteTxt(r)||(r.st==='not'?'لم يُذكر السبب':''),s:'body',f}]}),{merge:{v:'',s:'tot'},h:6})}
@@ -4141,7 +4151,7 @@ function memoStatus(m){
 let aView=[];
 function aRender(){
   $('#a_fDeptWrap').hidden=!isManager();
-  offSelect($('#a_fDept'),memoSecs(),'كل الجهات',$('#a_fDept').value);
+  offSelect($('#a_fDept'),withData(memoSecs(),(OFF().memos||[]).map(m=>m&&(m.secs||m.sec||m.dept||[]))),'كل الجهات',$('#a_fDept').value);
   $('#a_add').disabled=!isManager();
   aStats(); aTable();
 }
@@ -4402,7 +4412,7 @@ const schYears=()=>[...new Set([...(OFF().schools||[]).map(schYear).filter(Boole
 function hRender(){
   schWeekSync(); schWeekSelects();
   $('#h_fDeptWrap').hidden=!isManager(); if($('#h_undoImp'))$('#h_undoImp').hidden=!isManager();
-  offSelect($('#h_fDept'),deptList(),'كل الأقسام',$('#h_fDept').value);
+  offSelect($('#h_fDept'),withData(deptList(),(OFF().schools||[]).map(x=>x&&x.dept)),'كل الأقسام',$('#h_fDept').value);
   offSelect($('#h_fYear'),schYears(),'',HY());
   const A0=offAll('schools').filter(s=>schYear(s)===HY());
   $('#h_months').innerHTML=[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>{
@@ -4576,7 +4586,7 @@ function openSchool(id){
       <div class="fg"><label>التوثيق المصوَّر</label><select data-o="photos">
         <option value="">لا يوجد</option><option value="✔" ${s.photos==='✔'?'selected':''}>موجود</option></select></div>
     </div>
-    <div class="fg"><label>القسم</label><select data-o="dept" ${isManager()?'':'disabled'}>${deptList().map(x=>
+    <div class="fg"><label>القسم</label><select data-o="dept" ${isManager()?'':'disabled'}>${withData(deptList(),[s.dept]).map(x=>
       `<option ${x===s.dept?'selected':''} value="${esc(x)}">${esc(x)}</option>`).join('')}</select></div>
     ${isManager()?`<div class="fg"><label>حالة الاعتماد</label><select data-o="state">${
       Object.entries(WF_TXT).map(([k,v])=>`<option ${k===s.state?'selected':''} value="${k}">${esc(v)}</option>`).join('')}</select></div>`:''}
@@ -5734,7 +5744,7 @@ function perRepOpen(page){
       <div class="perPre">${[['month','هذا الشهر'],['quarter','الربع الحالي'],['half','النصف الحالي'],['year','السنة كاملة']].map(([k,l])=>`<button type="button" class="btn" data-pp="${k}">${l}</button>`).join('')}</div>
       <div class="g2"><div class="fg"><label>من تاريخ</label><input type="date" id="prFrom" value="${P.month[0]}"></div>
         <div class="fg"><label>إلى تاريخ</label><input type="date" id="prTo" value="${P.month[1]}"></div></div>
-      ${isManager()?`<div class="fg"><label>القسم</label><select id="prDept"><option value="">كل الأقسام</option>${(page==='prisons'?pzMySecs():deptList()).map(d=>`<option>${esc(d)}</option>`).join('')}</select></div>`:''}
+      ${isManager()?`<div class="fg"><label>القسم</label><select id="prDept"><option value="">كل الأقسام</option>${(page==='prisons'?pzMySecs():withData(deptList(),(OFF().schools||[]).map(x=>x&&x.dept))).map(d=>`<option>${esc(d)}</option>`).join('')}</select></div>`:''}
       <div class="err" id="prErr"></div></div></div>
     <div id="prOut"></div>`,
     `<button class="btn btn-p" id="prShow">${icon('bars')}عرض الإجماليات</button><button class="btn" id="prPrint">${icon('print')}طباعة</button><button class="btn" id="prXls">${icon('dl')}إكسل</button><button class="btn" id="dCancel">إغلاق</button>`);
@@ -10071,7 +10081,7 @@ function openAdmin(){
         [['manager','مدير'],['strategic','منسق استراتيجي'],['entry','مدخل بيانات'],['viewer','اطلاع فقط']]
         .map(([v,l])=>`<option value="${v}" ${u.role===v?'selected':''}>${l}</option>`).join('')}</select></td>
       <td><select class="cellIn" data-uf="dept"><option value="">— كل الأقسام —</option>${
-        EXEC_SEED.depts.map(d=>`<option value="${esc(d)}" ${u.dept===d?'selected':''}>${esc(d)}</option>`).join('')}</select></td>
+        withData(EXEC_SEED.depts,[u.dept]).map(d=>`<option value="${esc(d)}" ${u.dept===d?'selected':''}>${esc(d)}</option>`).join('')}</select></td>
       <td class="uRowBtns">
         <button class="btn" data-usave="${esc(u.u)}" style="padding:5px 10px;font-size:12.5px">${icon('save')}حفظ</button>
         <button class="btn" data-pw="${esc(u.u)}" style="padding:5px 10px;font-size:12.5px">${icon('key')}كلمة المرور</button>
