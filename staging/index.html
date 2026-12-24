@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=dc902f32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=92">
+<link rel="stylesheet" href="theme.css?v=93">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -215,7 +215,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v92</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v93</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -664,6 +664,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   <div class="crumb" id="crumb_ct"></div>
   <h1 class="pageHead" id="head_ct"></h1>
   <section class="card filters">
+    <div class="f" style="flex:1 1 240px"><label for="ct_srch">بحث</label><input type="search" id="ct_srch" placeholder="ابحث في الإجراءات، الملاحظات، رقم البند أو المقال…" autocomplete="off"></div>
     <div class="f" style="min-width:110px"><label for="ct_y">السنة</label><select id="ct_y"></select></div>
     <div class="f" style="min-width:160px"><label for="ct_q">الربع</label><select id="ct_q"></select></div>
     <div class="f" style="min-width:170px"><label for="ct_sec">القسم المختص</label><select id="ct_sec"></select></div>
@@ -2825,9 +2826,11 @@ const ctCanEdit=r=>isManager()||(!!mineDept()&&(!r||!r.sec||r.sec===mineDept()))
 const ctRows=(y,q)=>ctAll().filter(r=>String(r.y)===String(y)&&(!q||+r.q===+q)).sort(ctSort);
 function ctView(){
   const sec=state.ctsec||'', st=state.ctst??'*';
-  return ctRows(state.cty,state.ctq).filter(r=>(!sec||ctSecNorm(r.sec)===sec)&&(st==='*'||(r.st||'')===st));
+  const qn=ctSrchN(state.ctsrch);
+  return ctRows(state.cty,state.ctq).filter(r=>(!qn||ctSrchN([r.no,r.act,r.proc,r.notes,r.artNo,r.artT,ctSecNorm(r.sec),CT_STL[r.st||''],r.dom].join(' ')).includes(qn))&&(!sec||ctSecNorm(r.sec)===sec)&&(st==='*'||(r.st||'')===st));
 }
 const ctSecs=()=>CT_SECS.slice();
+const ctSrchN=t=>impNorm(String(t||'')).replace(/[\u064B-\u0652\u0640]/g,'').replace(/\s+/g,' ').trim();
 /* حالة البند من نص «الإجراء» والملاحظات — عند الاستيراد وعند الحفظ بلا حالة */
 function ctGuessSt(g,h,art){
   const ex=CT_ST.find(([k,l])=>k&&l===String(g||'').trim()); if(ex)return ex[0];
@@ -2879,6 +2882,7 @@ function ctRender(){
   if(!$('#ct_content'))return;
   ctInitSel(); ctFill();
   const L=ctView(), all=ctRows(state.cty,state.ctq);
+  if($('#ct_srch')&&$('#ct_srch').value!==(state.ctsrch||''))$('#ct_srch').value=state.ctsrch||'';
   $('#ct_cnt').textContent=`${L.length} إجراء`;
   $('#ct_statsT').textContent=`إحصائية الإنجاز — ${ctPer()}`;
   $('#ct_stats').innerHTML=all.length?ctVisStats(L)+`<details class="cvDet"><summary>الجدول الرقمي التفصيلي لكل بند</summary>${ctStatsHtml(ctStats(L))}</details>`:`<p class="hint" style="margin:0">لا توجد بنود في ${esc(ctPer())}.</p>`;
@@ -2899,9 +2903,9 @@ function ctRender(){
         <td><button class="rowbtn" data-ctedit="${esc(r.id)}">${icon(ctCanEdit(r)?'edit':'info')}</button></td></tr>`}).join('');
     return `<section class="card ctQ"><h2>${esc(M.pillar||`الربع ${QN[q]} ${state.cty}`)} <span class="note">${esc(M.period)}</span></h2>
       <div class="in">${M.mission?`<p class="ctMis">${esc(M.mission)}</p>`:''}${R.length?`<div class="ctTW"><table class="ctT"><thead><tr><th>رقم البند</th><th>الإجراءات</th><th>مستوى المشاركة</th><th>القسم المختص</th><th>الإجراء</th><th>تاريخ النشر</th><th>رقم المقال</th><th>رابط المقال</th><th>ملاحظات</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`
-        :`<p class="hint">لا توجد بنود في هذا الربع. ${mgr?'استعمل «نسخ بنود ربع سابق» أو «استيراد من إكسل» أو «إضافة بند».':''}</p>`}
+        :state.ctsrch?`<p class="hint">لا توجد نتائج للبحث «${esc(state.ctsrch)}» في هذا الربع.</p>`:`<p class="hint">لا توجد بنود في هذا الربع. ${mgr?'استعمل «نسخ بنود ربع سابق» أو «استيراد من إكسل» أو «إضافة بند».':''}</p>`}
       ${M.note?`<p class="ctMis"><b>ملحوظة:</b> ${esc(M.note)}</p>`:''}</div></section>`}).join('');
-  $('#ct_content').innerHTML=out||`<section class="card"><div class="in"><p class="hint" style="margin:0">لا توجد بنود في ${esc(ctPer())}.</p></div></section>`;
+  $('#ct_content').innerHTML=out||`<section class="card"><div class="in"><p class="hint" style="margin:0">${state.ctsrch?`لا توجد نتائج للبحث «${esc(state.ctsrch)}» في ${esc(ctPer())}.`:`لا توجد بنود في ${esc(ctPer())}.`}</p></div></section>`;
 }
 function openCt(id){
   const isNew=!id; const q0=+state.ctq||Math.ceil((new Date().getMonth()+1)/3);
@@ -3208,7 +3212,9 @@ function ctImportDlg(){
     TB=[{name:'النص الملصق',rows:t.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.includes('\t')?l.split('\t'):l.includes('|')?l.split('|'):l.split(/\s{2,}/))}]; MAP={}; paintMap('النص الملصق'); $('#ctiGo').dataset.src='نص ملصق'},250)};
   $('#ctiGo').onclick=()=>{
     const tgt={y:String($('#ctiY').value||y0),q:+$('#ctiQ').value||+q0};
-    const T=TB.map(ctTableInfo).filter(Boolean); const rows=[];
+    /* جداول نموذج الخطة الكامل أولاً، ثم الملخصات — فيبقى عنوان الإجراء الكامل عند الدمج */
+    const full=t=>t.head.some(h=>MAP[ctHN(h)]==='lvl'||MAP[ctHN(h)]==='dom'||/^ال[إا]جراءات$/.test(String(h).trim()));
+    const T=TB.map(ctTableInfo).filter(Boolean).sort((a,b)=>full(b)-full(a)); const rows=[];
     T.forEach(t=>{const m={}; t.head.forEach((h,i)=>{const k=MAP[ctHN(h)]; if(k)m[i]=k}); ctRowsFrom(t,m,tgt).forEach(o=>rows.push({o,t}))});
     if(!rows.length){toast('لم أجد صفوفاً فيها عنوان البرنامج / الإجراءات',true);return}
     ctImportReview(rows,$('#ctiGo').dataset.src||'');
@@ -3220,7 +3226,8 @@ function ctImportReview(rows,src){
   rows.forEach(({o,t})=>{const y=o._y, q=o._q, cur=ctRows(y,q).filter(r=>!used.has(r.id)); const ex=ctMatchFuzzy(cur,o); if(ex)used.add(ex.id);
     /* صف يكرر صفاً جديداً آخر من الملف نفسه (مثل ورقة ملخص المقالات): يُدمج فيه */
     if(!ex){const P=pend[y+'-'+q]=pend[y+'-'+q]||[], hit=ctMatchFuzzy(P.map(x=>x.o).filter(p=>!o.artNo||!p.artNo||p.artNo===o.artNo),o);
-      if(hit){Object.entries(o).forEach(([k,v])=>{if(v!==undefined&&v!==''&&(hit[k]===undefined||hit[k]===''))hit[k]=v}); if(o.st&&!hit.st)hit.st=o.st; return}}
+      if(hit){if(String(o.act||'').length>String(hit.act||'').length){hit.act=o.act; if(o.no)hit.no=o.no; if(o.dom)hit.dom=o.dom; if(o.lvl)hit.lvl=o.lvl}
+        Object.entries(o).forEach(([k,v])=>{if(v!==undefined&&v!==''&&(hit[k]===undefined||hit[k]===''))hit[k]=v}); if(o.st&&!hit.st)hit.st=o.st; return}}
     const nw={...(ex||{})}; Object.entries(o).forEach(([k,v])=>{if(k[0]==='_'||v===undefined||v==='')return; if(ex&&(k==='act'||k==='no'||k==='dom'))return; nw[k]=v});
     if(ex&&!o.st)nw.st=ex.st;
     const ch=ex?CT_IMP_F.filter(([k,,fn])=>String(fn(ex))!==String(fn(nw))).map(([k,l,fn])=>[l,fn(ex),fn(nw)]):[];
@@ -3597,6 +3604,9 @@ function ctMenu(btn,items){
   setTimeout(()=>{document.addEventListener('click',out,true); document.addEventListener('keydown',esc_)},0);
   const f=m.querySelector('button'); if(f)f.focus();
 }
+let ctSrchT=null;
+document.addEventListener('input',e=>{const t=e.target; if(t.id!=='ct_srch')return; clearTimeout(ctSrchT);
+  ctSrchT=setTimeout(()=>{state.ctsrch=t.value; ctRender(); const el=$('#ct_srch'); if(el&&document.activeElement!==el){el.focus(); el.setSelectionRange(el.value.length,el.value.length)}},200)});
 document.addEventListener('change',e=>{const t=e.target; if(!t.closest||!t.closest('#vCt'))return;
   if(t.id==='ct_y'){state.cty=t.value; if(state.ctq&&!ctRows(t.value,state.ctq).length){const q=[4,3,2,1].find(q=>ctRows(t.value,q).length); state.ctq=q?String(q):state.ctq}}
   else if(t.id==='ct_q')state.ctq=t.value; else if(t.id==='ct_sec')state.ctsec=t.value; else if(t.id==='ct_st')state.ctst=t.value; else return;
