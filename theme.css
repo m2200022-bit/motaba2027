@@ -902,3 +902,6 @@ html[data-theme] #vTasks #t_cards .tkCard .tkFoot{margin-top:auto}
 /* مراجعة الاستيراد */
 .ctImpSum{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:0 0 8px;font-size:13px}.ctImpSum b{color:#7A1F2B;font-size:15px}.ctImpSum label{margin-inline-start:auto}
 .ctImpT td{vertical-align:middle!important}.ctImpT tr.ctImpSame td{color:#9A8F94;background:#FBFAF8}.ctImpT tr.ctImpNew td{background:#F3FAF5}
+
+/* v92: مطابقة أعمدة الاستيراد */
+.ctMapT td{vertical-align:middle!important}.ctMapT select{min-width:200px}

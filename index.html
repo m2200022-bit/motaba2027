@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=dc902f32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=91">
+<link rel="stylesheet" href="theme.css?v=92">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -215,7 +215,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v91</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v92</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -668,7 +668,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
     <div class="f" style="min-width:160px"><label for="ct_q">الربع</label><select id="ct_q"></select></div>
     <div class="f" style="min-width:170px"><label for="ct_sec">القسم المختص</label><select id="ct_sec"></select></div>
     <div class="f" style="min-width:150px"><label for="ct_st">الحالة</label><select id="ct_st"></select></div>
-    <button class="btn" id="ct_imp" title="ملف إكسل أو وورد أو PDF بنموذج الخطة: كل جدول/ورقة ربع (رأس فيه «رقم البند» و«الإجراءات»)"><svg class="ic"><use href="#i-up"/></svg>استيراد (إكسل / وورد / PDF)</button>
+    <button class="btn" id="ct_imp" title="من إكسل أو وورد أو PDF أو لصق الصفوف — نموذج الخطة الكامل أو أي نموذج مختصر؛ تُطابَق الأعمدة تلقائياً ثم مراجعة قبل الاعتماد"><svg class="ic"><use href="#i-up"/></svg>استيراد (إكسل / وورد / PDF)</button>
     <button class="btn" id="ct_copy" title="ينسخ بنود أقرب ربع سابق إلى الربع المختار بلا الإنجاز"><svg class="ic"><use href="#i-plus"/></svg>نسخ بنود ربع سابق</button>
     <button class="btn" id="ct_meta" title="الركن والمهمة والفترة أعلى الجدول"><svg class="ic"><use href="#i-edit"/></svg>ترويسة الربع</button>
     <span class="ctBtnW"><button class="btn" id="ct_tpl" title="تنزيل نموذج التعبئة: بنود الربع وأعمدة الإنجاز فارغة، يُرسَل للأقسام ثم يُستورد بعد تعبئته" aria-haspopup="true"><svg class="ic"><use href="#i-dl"/></svg>نموذج للأقسام</button></span>
@@ -3079,50 +3079,178 @@ function ctMatch(cur,o){
 }
 const CT_IMP_F=[['st','الإجراء',r=>ctStTxt(r)],['pub','تاريخ النشر',r=>r.pub?dmy(r.pub):''],['artNo','رقم المقال',r=>r.artNo||''],['readers','القراء',r=>r.readers??''],
   ['notes','ملاحظات',r=>[r.proc,r.notes].filter(Boolean).join(' — ')],['sec','القسم',r=>ctSecNorm(r.sec)],['lvl','مستوى المشاركة',r=>r.lvl||'']];
+/* ══ استيراد مرن (مثل فعاليات المدارس): أي جدول — نموذج الخطة الكامل أو نموذج مختصر —
+   تُقرأ عناوين الأعمدة وتُطابَق تلقائياً بحقول الصفحة (ويمكن تعديل المطابقة)، ثم يُطابَق كل صف
+   ببنود النظام بعنوان «الإجراءات» (ولو كان العنوان في الملف مختصراً)، ثم مراجعة واعتماد أو إرجاع ══ */
+const CT_IF=[
+  ['act','الإجراءات / عنوان البرنامج',['الإجراءات','الاجراءات','الإجراء المخطط','البرنامج','اسم البرنامج','عنوان البرنامج','الموضوع','الموضوع الاستراتيجي','النشاط','الفعالية','العنوان','البيان']],
+  ['no','رقم البند',['رقم البند','رقم بند العمل','رقم بند الخطة','رقم بند','البند']],
+  ['proc','الإجراء (الحالة)',['الإجراء','الاجراء','الإجراء المتخذ','الحالة','حالة التنفيذ','الإنجاز','حالة الإنجاز','التنفيذ']],
+  ['pub','تاريخ النشر / التنفيذ',['تاريخ النشر','تاريخ النشر الفعلي','التاريخ','تاريخ التنفيذ','تاريخ الإنجاز']],
+  ['artNo','رقم المقال',['رقم المقال','رقم المادة']],
+  ['link','رابط المقال',['رابط المقال','الرابط','رابط']],
+  ['artT','عنوان المقال المنشور',['عنوان المقال المنشور','عنوان المقال','المقال المنشور']],
+  ['readers','عدد القراء',['عدد قراء المقال','عدد القراء','القراء','المشاهدات','عدد المشاهدات']],
+  ['notes','ملاحظات',['ملاحظات','الملاحظات','سبب عدم الإنجاز','السبب']],
+  ['sec','القسم المختص',['القسم المختص','القسم','الجهة المنفذة','الجهة']],
+  ['lvl','مستوى المشاركة',['مستوى المشاركة','المستوى']],
+  ['sched','الجدول الزمني',['الجدول الزمني للإنجاز','الجدول الزمني']],
+  ['dom','مجالات المكافحة',['مجالات المكافحة','الهدف الفرعي','المجال']],
+  ['q','الربع',['الربع','الفترة']],['y','السنة',['السنة','العام']]];
+const CT_IFL=Object.fromEntries(CT_IF.map(f=>[f[0],f[1]]));
+const ctHN=t=>impNorm(String(t||'').replace(/[\n\r]+/g,' ').replace(/\([^)]*\)/g,' ')).replace(/\s+/g,' ').trim();
+function ctGuessField(h){
+  const n=ctHN(h); if(!n)return '';
+  for(const [k,,syn] of CT_IF)if(syn.some(s=>ctHN(s)===n))return k;
+  for(const [k,,syn] of CT_IF)if(syn.some(s=>{const m=ctHN(s); return m.length>=4&&(n.startsWith(m)||n.includes(m))}))return k;
+  return '';
+}
+const ctQNum=t=>{const m=String(t||'').match(/(الأول|الاول|الثاني|الثانى|الثالث|الرابع|\b[1-4]\b)/); return m?(CT_QW[m[1]]||+m[1]||0):0};
+/* معلومات الجدول: صف العناوين، والسنة والربع والترويسة من النص الذي قبله أو من اسم الورقة */
+function ctTableInfo(sh){
+  const rows=Array.from(sh.rows,r=>Array.from(r||[],c=>c==null?'':String(c).replace(/\s+/g,' ').trim()));
+  let hi=-1;
+  for(let i=0;i<Math.min(rows.length,30);i++){const n=new Set(rows[i].map(ctGuessField).filter(Boolean)); if(n.size>=2&&(n.has('act')||n.has('no')||n.has('artNo'))){hi=i;break}}
+  if(hi<0)return null;
+  let y='',q=0,period='',pillar='',mission='';
+  for(let i=0;i<hi;i++){const t=(rows[i].filter(Boolean)[0]||'').trim(); if(!t)continue;
+    const mq=t.match(/الربع\s+(الأول|الاول|الثاني|الثانى|الثالث|الرابع)/); if(mq){q=CT_QW[mq[1]]; if(/خلال|من/.test(t))period=t; const my=t.match(/(20\d{2})/); if(my)y=my[1]}
+    else if(/الركن/.test(t))pillar=t; else if(/^المهمة/.test(t))mission=t;
+    if(!y){const my=t.match(/(20\d{2})/); if(my&&/الربع|خلال|سنة|عام/.test(t))y=my[1]}}
+  if(!q){const mq=String(sh.name||'').match(/الربع\s+(الأول|الاول|الثاني|الثانى|الثالث|الرابع)/); if(mq)q=CT_QW[mq[1]]}
+  if(!y){const my=String(sh.name||'').match(/(20\d{2})/); if(my)y=my[1]}
+  return {name:sh.name,head:rows[hi],body:rows.slice(hi+1),y,q,period,pillar,mission};
+}
+/* صفوف الجدول إلى بنود بحسب المطابقة (map: رقم العمود ← الحقل) */
+function ctRowsFrom(T,map,tgt){
+  const col={}; Object.entries(map).forEach(([i,k])=>{if(k&&col[k]===undefined)col[k]=+i});
+  const g=(r,k)=>col[k]===undefined?'':String(r[col[k]]||'').trim();
+  const out=[]; let dom='',no='',lvl='';
+  for(const r of T.body){
+    const rt=r.filter(Boolean).join(' ').trim(); if(!rt)continue;
+    if(/^ملحوظة|^الإحصائية|^إجمالي ال[إا]جراءات|^الإجمالي$/.test(rt))break;
+    if(/^سنة\s*20\d{2}$/.test(rt))continue;
+    const md=rt.match(/^مجال(?:ات)?\s*المكافحة[^:：]*[:：]\s*(.+)$/); if(md&&!g(r,'act')){dom=md[1].trim(); continue}
+    if(g(r,'dom'))dom=g(r,'dom');
+    const act=g(r,'act'); if(!act||col.act===undefined&&!g(r,'artNo'))continue;
+    if(CT_IF.some(([,,syn])=>syn.some(s=>ctHN(s)===ctHN(act))))continue;          /* صف عناوين مكرر */
+    if(g(r,'no')){no=g(r,'no').replace(/غير مرقم.*/,''); lvl=''} if(g(r,'lvl'))lvl=g(r,'lvl');
+    const proc=g(r,'proc'), notes=g(r,'notes'), lk=g(r,'link');
+    const art=(String(g(r,'artNo')).replace(/\D/g,'')||(lk.match(/(?:article\/|id=)(\d{5,7})/)||[])[1]||(`${proc} ${notes}`.match(/(?:article\/|id=)(\d{5,7})/)||[])[1]||(`${proc} ${notes}`.match(/\b(2\d{5})\b/)||[])[1]||'');
+    const stEx=CT_ST.find(([k,l])=>k&&l===proc), yes=/^(نعم|تم|✓|✔|منجز|منشور|نشر)$/.test(proc);
+    const o={dom,no,act,lvl,sched:g(r,'sched'),sec:ctSecNorm(g(r,'sec')),proc:stEx||yes?'':proc,notes:notes.replace(/https?:\/\/\S*islamweb\S*/g,'').replace(/^المقال المنشور:\s*/,'').trim(),
+      st:stEx?stEx[0]:yes?'done':ctGuessSt(proc,notes,art)};
+    if(art)o.artNo=art; if(g(r,'artT'))o.artT=g(r,'artT');
+    const rd=g(r,'readers').replace(/[,،\s]/g,''); if(rd&&!isNaN(+rd))o.readers=+rd;
+    if(ctIso(g(r,'pub')))o.pub=ctIso(g(r,'pub'));
+    if(!o.sec&&art)o.sec=CT_SECS[1];
+    if(o.sec&&!ctIsNet(o)){delete o.artNo; delete o.pub}
+    o._y=String(g(r,'y').match(/20\d{2}/)?.[0]||T.y||tgt.y); o._q=ctQNum(g(r,'q'))||T.q||+tgt.q;
+    out.push(o)}
+  return out;
+}
+/* مطابقة صف ببند في النظام: العنوان نفسه، أو أحدهما يحوي الآخر (العنوان المختصر)، أو تشابه الكلمات */
+function ctMatchFuzzy(cur,o){
+  const k=ctActKey(o.act); if(!k)return null;
+  const pick=L=>L.find(r=>String(r.no||'').trim()&&String(r.no||'').trim()===String(o.no||'').trim())||L[0]||null;
+  let L=cur.filter(r=>ctActKey(r.act)===k); if(L.length)return pick(L);
+  if(k.length>=6){L=cur.filter(r=>{const e=ctActKey(r.act); return e.includes(k)||(e.length>=10&&k.includes(e))}); if(L.length)return pick(L)}
+  const W=t=>new Set(impNorm(t||'').split(/[\s\p{P}]+/u).filter(w=>w.length>2&&!/^(عدد|تقديم|تنفيذ|عرض|عمل|بعنوان|في|على|من)$/.test(w)));
+  const a=W(o.act); if(a.size<2)return null; let best=null, bs=0;
+  cur.forEach(r=>{const b=W(r.act); let n=0; a.forEach(w=>{if(b.has(w))n++}); const s=n/Math.min(a.size,b.size||1); if(s>bs){bs=s;best=r}});
+  return bs>=.7?best:null;
+}
+async function ctReadAny(f){
+  const buf=await f.arrayBuffer();
+  if(/\.docx$/i.test(f.name))return ctReadDocx(buf);
+  if(/\.pdf$/i.test(f.name))return ctReadPdf(buf);
+  if(/\.(csv|txt)$/i.test(f.name)){const t=new TextDecoder().decode(buf); return [{name:f.name,rows:t.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split(l.includes('\t')?'\t':','))}]}
+  return ctReadBook(buf);
+}
 function ctImportDlg(){
-  const inp=document.createElement('input'); inp.type='file'; inp.accept='.xlsx,.docx,.pdf';
-  inp.addEventListener('change',async()=>{const f=inp.files&&inp.files[0]; if(!f)return;
-    let P=[]; try{const buf=await f.arrayBuffer(); P=(/\.docx$/i.test(f.name)?await ctReadDocx(buf):/\.pdf$/i.test(f.name)?await ctReadPdf(buf):await ctReadBook(buf)).map(ctParseSheet).filter(Boolean)}
-    catch(e){toast('تعذّرت قراءة الملف: '+e.message,true);return}
-    const bad=P.filter(p=>p.err), ok=P.filter(p=>!p.err&&p.rows.length);
-    if(!ok.length){toast(bad[0]?bad[0].err:'لم أجد في الملف جدولاً بنموذج الخطة (رأس فيه «رقم البند» و«الإجراءات»)',true);return}
-    /* بناء قائمة المراجعة */
-    const items=[];
-    ok.forEach(p=>{const cur=ctRows(p.y,p.q), used=new Set();
-      p.rows.forEach(o=>{let ex=ctMatch(cur.filter(r=>!used.has(r.id)),o); if(ex)used.add(ex.id);
-        const nw={...(ex||{}),...Object.fromEntries(Object.entries(o).filter(([k,v])=>v!==undefined&&v!==''&&k!=='dom'||(k==='dom'&&!ex&&v)))};
-        if(ex&&!o.st)nw.st=ex.st;
-        const ch=ex?CT_IMP_F.filter(([k,,fn])=>String(fn(ex))!==String(fn(nw))).map(([k,l,fn])=>[l,fn(ex),fn(nw)]):[];
-        items.push({p,o,ex,ch,on:!ex||ch.length>0})})});
-    items.sort((a,b)=>((a.ex?(a.ch.length?0:2):1)-(b.ex?(b.ch.length?0:2):1)));
-    const nNew=items.filter(x=>!x.ex).length, nUpd=items.filter(x=>x.ex&&x.ch.length).length, nSame=items.filter(x=>x.ex&&!x.ch.length).length;
-    const row=(x,i)=>`<tr class="${x.ex?(x.ch.length?'':'ctImpSame'):'ctImpNew'}"><td><input type="checkbox" data-impi="${i}" ${x.on?'checked':''} ${x.ex&&!x.ch.length?'disabled':''}></td>
-      <td>الربع ${QN[x.p.q]} ${x.p.y}</td><td><b>${esc(x.o.no||'')}</b></td><td class="ctAct">${esc(String(x.o.act||'').slice(0,120))}</td>
-      <td>${x.ex?(x.ch.length?'<span class="ctSt ct-prog">تحديث بند موجود</span>':'<span class="ctSt">مطابق — لا تغيير</span>'):'<span class="ctSt ct-done">بند جديد</span>'}</td>
-      <td class="ctAct"><small>${x.ex?x.ch.map(([l,a,b])=>`<div><b>${esc(l)}:</b> ${esc(String(a||'—'))} ← <b>${esc(String(b||'—'))}</b></div>`).join(''):esc([ctStTxt(x.o),x.o.pub?dmy(x.o.pub):'',x.o.artNo].filter(Boolean).join(' · '))}</small></td></tr>`;
-    offDrawer('مراجعة الاستيراد قبل الاعتماد',f.name,`<div class="sec"><div class="in">
-      <p class="hint" style="margin:0 0 8px">قُرئ الملف وطوبق كل صف مع بنود النظام بعنوان «الإجراءات». حدّد ما توافق عليه ثم «اعتماد المحدد»، أو «إرجاع» فلا يُحفظ شيء.</p>
-      <div class="ctImpSum"><span><b>${nUpd}</b> تحديث لبند موجود</span><span><b>${nNew}</b> بند جديد</span><span><b>${nSame}</b> مطابق بلا تغيير</span>
-        <label><input type="checkbox" id="ctImpAll" checked> تحديد الكل</label></div>
-      <div class="ctTW" style="max-height:60vh"><table class="ctT ctImpT"><thead><tr><th></th><th>الربع</th><th>البند</th><th>الإجراءات</th><th>النتيجة</th><th>ما سيُدخَل</th></tr></thead><tbody>${items.map(row).join('')}</tbody></table></div>
-      ${bad.length?`<p class="hint" style="color:var(--st-bad)">${bad.map(b=>esc(b.err)).join('<br>')}</p>`:''}</div></div>`,
-      `<button class="btn btn-p" id="dSave">${icon('check')}اعتماد المحدد</button><button class="btn" id="dCancel">إرجاع (عدم الاستيراد)</button>`);
-    $('#dCancel').onclick=()=>{closeDrawer(); toast('أُرجع الملف — لم يُحفظ شيء')};
-    $('#ctImpAll').onchange=e=>$('#dBody').querySelectorAll('[data-impi]:not(:disabled)').forEach(c=>c.checked=e.target.checked);
-    $('#dSave').onclick=()=>{let a=0,u=0;
-      const sel=new Set([...$('#dBody').querySelectorAll('[data-impi]:checked')].map(c=>+c.dataset.impi));
-      const ords={};
-      items.forEach((x,i)=>{if(!sel.has(i))return; const o=x.o, p=x.p;
-        if(x.ex){const ex=x.ex; ['lvl','sched','sec','proc','notes','artNo','artT','readers','pub'].forEach(k=>{if(o[k]!==undefined&&o[k]!=='')ex[k]=o[k]}); if(o.st)ex.st=o.st; if(!ex.dom&&o.dom)ex.dom=o.dom; u++}
-        else{const kq=p.y+'-'+p.q; ords[kq]=ords[kq]??ctRows(p.y,p.q).reduce((s,r)=>Math.max(s,+r.ord||0),0);
-          OFF().tasks.push({id:uid('ct'),led:'ct',y:String(p.y),q:p.q,ord:++ords[kq],...o,at:new Date().toISOString()}); a++}});
-      ok.forEach(p=>{if(!ctMetaRec(p.y,p.q)&&items.some((x,i)=>x.p===p&&sel.has(i)))OFF().tasks.push({id:`ctq-${p.y}-${p.q}`,led:'ctq',y:String(p.y),q:p.q,pillar:p.pillar||CT_PILLAR,mission:p.mission||CT_MISSION,period:p.period,note:CT_NOTE})});
-      if(!a&&!u){toast('لم يُحدَّد شيء للاعتماد',true);return}
-      sysLog('استيراد خطة مكافحة الإرهاب',`${f.name}: ${a} جديد، ${u} تحديث (بعد المراجعة)`);
-      const p0=ok[ok.length-1]; state.cty=String(p0.y); state.ctq=ok.length>1&&ok.every(p=>p.y===p0.y)?'':String(p0.q);
-      save(); closeDrawer(); ctRender(); toast(`اعتُمد: ${u} تحديثاً، و${a} بنداً جديداً`)};
-  });
-  inp.click();
+  if(!isManager()){toast('الاستيراد للمدير',true);return}
+  const ys=ctYears(), y0=String(state.cty||ys[0]), q0=String(state.ctq||Math.ceil((new Date().getMonth()+1)/3));
+  let TB=[], MAP={};
+  offDrawer('استيراد — مكافحة الإرهاب','من إكسل أو وورد أو PDF أو CSV، أو لصق الصفوف — نموذج الخطة الكامل أو نموذج مختصر',`
+  <div class="sec"><h3>${icon('cal')}الربع الذي تُسجَّل له البيانات</h3><div class="in">
+    <p class="hint" style="margin:0 0 8px">يُؤخذ من الملف إن ذكره (سطر «خلال الربع …» أو اسم الورقة أو عمود «الربع» و«السنة»)، وإلا فهذا الاختيار.</p>
+    <div class="g2"><div class="fg"><label>السنة</label><input type="number" id="ctiY" value="${esc(y0)}"></div>
+      <div class="fg"><label>الربع</label><select id="ctiQ">${[1,2,3,4].map(q=>`<option value="${q}" ${String(q)===q0?'selected':''}>الربع ${QN[q]}</option>`).join('')}</select></div></div></div></div>
+  <div class="sec"><h3>${icon('up')}اختر الملف</h3><div class="in">
+    <p class="hint" style="margin:0 0 8px">يُقرأ الملف داخل جهازك. تُقرأ كل أوراق الإكسل وكل جداول الوورد والـPDF. تكفي أعمدة مثل: عنوان البرنامج، الإجراء (أنجز / تحت التنفيذ)، تاريخ النشر، رقم المقال، الرابط، الملاحظات.</p>
+    <label class="btn btn-p" style="justify-content:center;cursor:pointer;margin:0">${icon('up')}اختيار ملف<input type="file" id="ctiFile" accept=".xlsx,.xlsm,.docx,.pdf,.csv,.txt" hidden></label>
+    <div id="ctiInfo"></div></div></div>
+  <div class="sec"><h3>${icon('edit')}أو الصق الصفوف</h3><div class="in">
+    <p class="hint" style="margin:0 0 6px">انسخ من إكسل أو وورد مع صف العناوين والصقها هنا.</p>
+    <textarea id="ctiPaste" rows="5" dir="rtl" placeholder="الصق هنا…"></textarea></div></div>
+  <div id="ctiMap"></div>`,
+    `<button class="btn btn-p" id="ctiGo" disabled>فحص الملف ومعاينة البيانات</button><button class="btn" id="dCancel">إلغاء</button>`);
+  $('#dCancel').onclick=closeDrawer;
+  const paintMap=label=>{
+    const T=TB.map(ctTableInfo).filter(Boolean);
+    if(!T.length){$('#ctiInfo').innerHTML=`<div class="fieldErr" style="margin-top:8px">لم أجد جدولاً فيه عمود يُعرف (مثل «الإجراءات» أو «عنوان البرنامج» مع «رقم البند» أو «رقم المقال»).</div>`; $('#ctiMap').innerHTML=''; $('#ctiGo').disabled=true; return}
+    const H={}; T.forEach(t=>t.head.forEach((h,i)=>{const n=ctHN(h); if(!n)return; if(!H[n])H[n]={h,ex:'',k:MAP[n]??ctGuessField(h)}; if(!H[n].ex)H[n].ex=(t.body.find(r=>String(r[i]||'').trim())||[])[i]||''}));
+    Object.entries(H).forEach(([n,o])=>{MAP[n]=o.k});
+    const nRows=T.reduce((a,t)=>a+t.body.filter(r=>r.some(Boolean)).length,0);
+    $('#ctiInfo').innerHTML=`<div class="okBox" style="margin-top:8px;font-weight:400">قُرئ ${label}: <b>${T.length}</b> ${T.length===1?'جدول':'جداول'} · <b>${nRows}</b> صفاً${
+      T.some(t=>t.q)?` · الأرباع في الملف: <b>${[...new Set(T.filter(t=>t.q).map(t=>`الربع ${QN[t.q]} ${t.y||''}`))].join('، ')}</b>`:''}</div>`;
+    $('#ctiMap').innerHTML=`<div class="sec"><h3>${icon('check')}مطابقة الأعمدة</h3><div class="in"><p class="hint" style="margin:0 0 8px">طُوبقت تلقائياً — عدّل ما تحتاج، و«تجاهل» لعمود لا يُستورد.</p>
+      <table class="ctT ctMapT"><thead><tr><th>العمود في الملف</th><th>مثال</th><th>يُستورد إلى</th></tr></thead><tbody>${Object.entries(H).map(([n,o])=>`<tr><td><b>${esc(o.h)}</b></td><td><small>${esc(String(o.ex).slice(0,50))}</small></td>
+        <td><select data-ctmap="${esc(n)}"><option value="">— تجاهل —</option>${CT_IF.map(([k,l])=>`<option value="${k}" ${o.k===k?'selected':''}>${esc(l)}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div></div>`;
+    $('#ctiMap').querySelectorAll('[data-ctmap]').forEach(s=>s.onchange=()=>{MAP[s.dataset.ctmap]=s.value; chk()});
+    const chk=()=>{$('#ctiGo').disabled=!Object.values(MAP).some(k=>k==='act')};
+    chk();
+  };
+  $('#ctiFile').onchange=async ev=>{const f=ev.target.files[0]; if(!f)return; $('#ctiInfo').innerHTML='<p class="hint">جارٍ القراءة…</p>';
+    try{TB=await ctReadAny(f); MAP={}; paintMap(`<b dir="ltr">${esc(f.name)}</b>`); $('#ctiGo').dataset.src=f.name}catch(e){$('#ctiInfo').innerHTML=`<div class="fieldErr">تعذّرت القراءة: ${esc(e.message||e)}</div>`}};
+  let pt=null;
+  $('#ctiPaste').oninput=()=>{clearTimeout(pt); pt=setTimeout(()=>{const t=$('#ctiPaste').value; if(!t.trim())return;
+    TB=[{name:'النص الملصق',rows:t.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.includes('\t')?l.split('\t'):l.includes('|')?l.split('|'):l.split(/\s{2,}/))}]; MAP={}; paintMap('النص الملصق'); $('#ctiGo').dataset.src='نص ملصق'},250)};
+  $('#ctiGo').onclick=()=>{
+    const tgt={y:String($('#ctiY').value||y0),q:+$('#ctiQ').value||+q0};
+    const T=TB.map(ctTableInfo).filter(Boolean); const rows=[];
+    T.forEach(t=>{const m={}; t.head.forEach((h,i)=>{const k=MAP[ctHN(h)]; if(k)m[i]=k}); ctRowsFrom(t,m,tgt).forEach(o=>rows.push({o,t}))});
+    if(!rows.length){toast('لم أجد صفوفاً فيها عنوان البرنامج / الإجراءات',true);return}
+    ctImportReview(rows,$('#ctiGo').dataset.src||'');
+  };
+}
+function ctImportReview(rows,src){
+  const full=rows.some(x=>x.o.lvl||x.o.dom);
+  const items=[], used=new Set(), pend={};
+  rows.forEach(({o,t})=>{const y=o._y, q=o._q, cur=ctRows(y,q).filter(r=>!used.has(r.id)); const ex=ctMatchFuzzy(cur,o); if(ex)used.add(ex.id);
+    /* صف يكرر صفاً جديداً آخر من الملف نفسه (مثل ورقة ملخص المقالات): يُدمج فيه */
+    if(!ex){const P=pend[y+'-'+q]=pend[y+'-'+q]||[], hit=ctMatchFuzzy(P.map(x=>x.o).filter(p=>!o.artNo||!p.artNo||p.artNo===o.artNo),o);
+      if(hit){Object.entries(o).forEach(([k,v])=>{if(v!==undefined&&v!==''&&(hit[k]===undefined||hit[k]===''))hit[k]=v}); if(o.st&&!hit.st)hit.st=o.st; return}}
+    const nw={...(ex||{})}; Object.entries(o).forEach(([k,v])=>{if(k[0]==='_'||v===undefined||v==='')return; if(ex&&(k==='act'||k==='no'||k==='dom'))return; nw[k]=v});
+    if(ex&&!o.st)nw.st=ex.st;
+    const ch=ex?CT_IMP_F.filter(([k,,fn])=>String(fn(ex))!==String(fn(nw))).map(([k,l,fn])=>[l,fn(ex),fn(nw)]):[];
+    const it={o,t,y,q,ex,ch,on:ex?ch.length>0:full}; items.push(it); if(!ex)pend[y+'-'+q].push(it)});
+  items.sort((a,b)=>((a.ex?(a.ch.length?0:2):1)-(b.ex?(b.ch.length?0:2):1)));
+  const nNew=items.filter(x=>!x.ex).length, nUpd=items.filter(x=>x.ex&&x.ch.length).length, nSame=items.filter(x=>x.ex&&!x.ch.length).length;
+  const row=(x,i)=>`<tr class="${x.ex?(x.ch.length?'':'ctImpSame'):'ctImpNew'}"><td><input type="checkbox" data-impi="${i}" ${x.on?'checked':''} ${x.ex&&!x.ch.length?'disabled':''}></td>
+    <td>الربع ${QN[x.q]} ${x.y}</td><td><b>${esc((x.ex&&x.ex.no)||x.o.no||'')}</b></td>
+    <td class="ctAct">${esc(String(x.o.act||'').slice(0,110))}${x.ex&&ctActKey(x.ex.act)!==ctActKey(x.o.act)?`<div class="ctNote">← البند في النظام: ${esc(String(x.ex.act).slice(0,90))}</div>`:''}</td>
+    <td>${x.ex?(x.ch.length?'<span class="ctSt ct-prog">تحديث بند موجود</span>':'<span class="ctSt">مطابق — لا تغيير</span>'):'<span class="ctSt ct-done">بند جديد</span>'}</td>
+    <td class="ctAct"><small>${x.ex?x.ch.map(([l,a,b])=>`<div><b>${esc(l)}:</b> ${esc(String(a||'—'))} ← <b>${esc(String(b||'—'))}</b></div>`).join(''):esc([ctStTxt(x.o),x.o.pub?dmy(x.o.pub):'',x.o.artNo,x.o.notes].filter(Boolean).join(' · '))}</small></td></tr>`;
+  offDrawer('مراجعة الاستيراد قبل الاعتماد',src,`<div class="sec"><div class="in">
+    <p class="hint" style="margin:0 0 8px">طوبق كل صف مع بنود النظام بعنوان «الإجراءات» (ولو كان مختصراً في الملف). حدّد ما توافق عليه ثم «اعتماد المحدد»، أو «إرجاع» فلا يُحفظ شيء.${full?'':' الصفوف التي لا تطابق بنداً غير محددة افتراضياً لأن الملف مختصر.'}</p>
+    <div class="ctImpSum"><span><b>${nUpd}</b> تحديث لبند موجود</span><span><b>${nNew}</b> بند جديد</span><span><b>${nSame}</b> مطابق بلا تغيير</span>
+      <label><input type="checkbox" id="ctImpAll" ${items.every(x=>x.on||(x.ex&&!x.ch.length))?'checked':''}> تحديد الكل</label></div>
+    <div class="ctTW" style="max-height:62vh"><table class="ctT ctImpT"><thead><tr><th></th><th>الربع</th><th>البند</th><th>الإجراءات</th><th>النتيجة</th><th>ما سيُدخَل</th></tr></thead><tbody>${items.map(row).join('')}</tbody></table></div></div></div>`,
+    `<button class="btn btn-p" id="dSave">${icon('check')}اعتماد المحدد</button><button class="btn" id="dCancel">إرجاع (عدم الاستيراد)</button>`);
+  $('#dCancel').onclick=()=>{closeDrawer(); toast('أُرجع الملف — لم يُحفظ شيء')};
+  $('#ctImpAll').onchange=e=>$('#dBody').querySelectorAll('[data-impi]:not(:disabled)').forEach(c=>c.checked=e.target.checked);
+  $('#dSave').onclick=()=>{let a=0,u=0; const sel=new Set([...$('#dBody').querySelectorAll('[data-impi]:checked')].map(c=>+c.dataset.impi)), ords={}, metas=new Set();
+    items.forEach((x,i)=>{if(!sel.has(i))return; const o=x.o;
+      if(x.ex){const ex=x.ex; ['lvl','sched','sec','proc','notes','artNo','artT','readers','pub'].forEach(k=>{if(o[k]!==undefined&&o[k]!=='')ex[k]=o[k]}); if(o.st)ex.st=o.st; if(!ex.dom&&o.dom)ex.dom=o.dom; u++}
+      else{const kq=x.y+'-'+x.q; ords[kq]=ords[kq]??ctRows(x.y,x.q).reduce((s,r)=>Math.max(s,+r.ord||0),0);
+        const rec={id:uid('ct'),led:'ct',y:String(x.y),q:x.q,ord:++ords[kq],at:new Date().toISOString()}; Object.entries(o).forEach(([k,v])=>{if(k[0]!=='_')rec[k]=v}); OFF().tasks.push(rec); a++}
+      if(!ctMetaRec(x.y,x.q)&&!metas.has(x.y+'-'+x.q)){metas.add(x.y+'-'+x.q); OFF().tasks.push({id:`ctq-${x.y}-${x.q}`,led:'ctq',y:String(x.y),q:x.q,pillar:x.t.pillar||CT_PILLAR,mission:x.t.mission||CT_MISSION,period:x.t.period||'',note:CT_NOTE})}});
+    if(!a&&!u){toast('لم يُحدَّد شيء للاعتماد',true);return}
+    sysLog('استيراد خطة مكافحة الإرهاب',`${src}: ${a} جديد، ${u} تحديث (بعد المراجعة)`);
+    const ys=[...new Set(items.filter((x,i)=>sel.has(i)).map(x=>x.y))], qs=[...new Set(items.filter((x,i)=>sel.has(i)).map(x=>x.y+'-'+x.q))];
+    state.cty=ys[ys.length-1]; state.ctq=qs.length===1?String(qs[0].split('-')[1]):'';
+    save(); closeDrawer(); ctRender(); toast(`اعتُمد: ${u} تحديثاً، و${a} بنداً جديداً`)};
 }
 /* ── أعمدة التقرير (الشاشة والطباعة ووورد وإكسل والنموذج الفارغ) ──
    الإجراء: الحالة فقط (أنجز / تحت التنفيذ …)، وكل نص آخر في الملاحظات.
@@ -3422,12 +3550,12 @@ async function ctReadPdf(buf){
     const flush=()=>{if(row&&cur&&cols){cur.rows.push(cols.map(c=>row[c.k].join(c.k==='link'||c.k==='art'?'':' ').trim()).concat(cols.some(c=>c.k==='dom')?[]:['']))} row=null};
     for(let li=0;li<lines.length;li++){const l=lines[li];
       if(!l.t||/تاريخ الطباعة|صفحة\s*\d+\s*من|^وزارة الأوقاف والشؤون الإسلامية\s*—/.test(l.t))continue;
-      const isHead=/ال[إا]جراءات/.test(l.t)&&/رقم/.test(l.t)&&!/عدد ال[إا]جراءات/.test(l.t);
+      const isHead=!/عدد ال[إا]جراءات|^الإحصائية/.test(l.t)&&CT_IF.reduce((n,[,,syn])=>n+(syn.some(x=>x.length>=4&&l.t.includes(x))?1:0),0)>=3;
       if(isHead){flush();
         const heads=segs(l,.45), nx=lines[li+1];
         if(nx&&l.y-nx.y<hMed*1.9&&!/\d/.test(nx.t)&&!/^مجال/.test(nx.t)){segs(nx,.45).forEach(o=>{const h=heads.reduce((b,x)=>Math.abs(x.c-o.c)<Math.abs(b.c-o.c)?x:b,heads[0]);
           if(h&&Math.abs(h.c-o.c)<Math.max(h.w,o.w))h.s+=' '+o.s; else heads.push(o)}); li++}
-        const C=[]; heads.forEach(h=>{const m=CT_HDR.find(([,re])=>re.test(h.s.trim())); if(m&&!C.some(c=>c.k===m[0]))C.push({k:m[0],c:h.c})});
+        const C=[]; heads.forEach(h=>{const k=ctGuessField(h.s); if(k&&!C.some(c=>c.k===k))C.push({k,c:h.c,h:h.s})});
         if(!C.some(c=>c.k==='act')){pre.push(l.t); continue}
         C.sort((a,b)=>b.c-a.c); cols=C; lastY=null;
         /* حدود الأعمدة: من الحافة اليمنى للجدول ومراكز العناوين (المركز = منتصف العمود) */
@@ -3436,7 +3564,7 @@ async function ctReadPdf(buf){
          cols.forEach((c,i)=>{c.lo=ok?E[i+1]:(i===cols.length-1?-Infinity:(c.c+cols[i+1].c)/2)}); cols[cols.length-1].lo=-Infinity}
         const txt=pre.join(' '), q=(txt.match(/الربع\s+(الأول|الاول|الثاني|الثانى|الثالث|الرابع)/)||[])[1], y=(txt.match(/(20\d{2})/)||[])[1];
         if(!cur||q||y){cur={name:`PDF ${sheets.length+1}`,rows:[...pre.map(t=>[t])]}; sheets.push(cur);
-          cur.rows.push([...cols.map(c=>CT_HDR_L[c.k]),...(cols.some(c=>c.k==='dom')?[]:['مجالات المكافحة'])])}
+          cur.rows.push([...cols.map(c=>c.h||CT_HDR_L[c.k]||CT_IFL[c.k]),...(cols.some(c=>c.k==='dom')?[]:['مجالات المكافحة'])])}
         pre=[]; continue}
       if(!cols){pre.push(l.t); if(pre.length>12)pre.shift(); continue}
       if(/^ملحوظة|^الإحصائية الرقمية/.test(l.t)){flush(); cols=null; pre=[l.t]; continue}
