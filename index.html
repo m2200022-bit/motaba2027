@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=dc902f32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=78">
+<link rel="stylesheet" href="theme.css?v=79">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -214,7 +214,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v78</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v79</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -10276,9 +10276,9 @@ window.mailModeReset=()=>{let m='mailto'; try{m=(localStorage.getItem(MAIL_MODE_
 function mailOpen({to,cc,subject,text,html,files}){
   const mob=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
   let mode=null; try{mode=localStorage.getItem(MAIL_MODE_K)}catch(e){}
-  if(!mode)mode='mailto'; /* افتراضياً: تُفتح الرسالة مباشرة في برنامج البريد، والنسخة المنسّقة بالخطوط المعتمدة في الحافظة */
+  mode='mailto'; /* دائماً: تُفتح الرسالة مباشرة في برنامج البريد (بلا تنزيل ملف)، والنسخة المنسّقة في الحافظة */
   to=splitMails(Array.isArray(to)?to.join(','):to); cc=splitMails(Array.isArray(cc)?cc.join(','):(cc||''));
-  if(files&&files.length)mode='eml'; /* المرفقات لا تُحمل إلا في مسودة Outlook */
+  if(files&&files.length&&confirm('الرسالة فيها مرفقات، ولا يمكن إرفاقها إلا بتنزيل ملف رسالة يُفتح في Outlook على الحاسوب.\n\nموافق = تنزيل ملف الرسالة بالمرفقات\nإلغاء = فتح البريد مباشرة وإرفاق الملفات يدوياً'))mode='eml';
   if(mode==='eml'){
     const eml=emlWithFiles({to,cc,subject,text,html:html||mailHtmlFromText(text),files});
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([eml],{type:'message/rfc822'}));
@@ -10585,7 +10585,6 @@ function gsRun(){
       +(mgr?it('quarter','print','التقرير الربعي الشامل','بغلاف وفهرس')+it('noreply','alert','تقرير من لم يرد','الأحد'):'')
       +'<hr>'+it('cal','cal','تقويم الإدارة','كل المواعيد')+(mgr?it('ntf','alert','الإشعارات','ردود الأقسام')+it('dq','check','جودة البيانات','السجلات الناقصة'):'')
       +it('dark','target',document.documentElement.classList.contains('dark')?'الوضع النهاري':'الوضع الليلي','')
-      +it('mailmode','mail','طريقة فتح البريد',(()=>{try{return {eml:'ملف Outlook منسّق',mailto:'فتح مباشر'}[localStorage.getItem(MAIL_MODE_K)||'mailto']}catch(e){return ''}})())
       +(canSeePlan('tasks')?it('commit','chart','التزام الأقسام',''):'')
       +(mgr?'<hr>'+it('trash','trash','سلة المحذوفات','30 يوماً')+it('hist','edit','آخر التغييرات','')+it('impundo','trash','التراجع عن استيرادات اليوم','كل الصفحات')+it('backup','dl','نسخة احتياطية الآن',ledBackupAgo()):'');
     Mn.hidden=!Mn.hidden; R.hidden=true});
