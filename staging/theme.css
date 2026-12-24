@@ -905,3 +905,9 @@ html[data-theme] #vTasks #t_cards .tkCard .tkFoot{margin-top:auto}
 
 /* v92: مطابقة أعمدة الاستيراد */
 .ctMapT td{vertical-align:middle!important}.ctMapT select{min-width:200px}
+
+/* v97: نموذج البند الأساسي ومحدد الإجراء في مراجعة الاستيراد */
+.ctBasic .fg.ctOff{opacity:.45}
+.ctMore{border:1px solid var(--brand-line);border-radius:12px;margin-top:10px}.ctMore>summary{cursor:pointer;padding:10px 14px;font-weight:600;color:var(--primary);display:flex;align-items:center;gap:6px}
+.ctMore>.in{padding:0 14px 12px}
+.ctPlSel{min-width:230px;max-width:300px;font-size:12.5px}
