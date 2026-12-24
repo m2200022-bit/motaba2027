@@ -813,3 +813,6 @@ html[data-theme] #t_cards.taskCards{align-items:stretch!important}
 html[data-theme] #vTasks #t_cards .tkCard{background:#fff!important;border:1px solid var(--tkLn)!important;border-radius:12px!important;height:100%;display:flex;flex-direction:column}
 html[data-theme] #vTasks #t_cards .tkCard h4{font-weight:500!important}
 html[data-theme] #vTasks #t_cards .tkCard .tkFoot{margin-top:auto}
+
+/* v89: مواعيد الرزنامة القادمة */
+.calUpT{width:100%;border-collapse:collapse;font-size:12.5px}.calUpT th{background:var(--soft);color:var(--primary-dark);padding:5px 6px;font-weight:600;text-align:right}.calUpT td{padding:5px 6px;border-bottom:1px solid var(--brand-line)}.calUpT small{color:var(--muted)}

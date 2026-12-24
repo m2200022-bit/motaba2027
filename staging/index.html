@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=dc902f32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=88">
+<link rel="stylesheet" href="theme.css?v=89">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -215,7 +215,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v88</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v89</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -2620,6 +2620,23 @@ const calTaskOf=(c,key)=>{const id=(c.spawned||{})[key]||calTaskId(c,key); retur
 /* الفترة الجارية: أول فترة لم تنتهِ بعد، وإلا آخر فترة */
 const calCurrent=c=>{const per=calPeriods(c); return per.find(p=>p.due>=todayISO())||per[per.length-1]||null};
 /* الفترات التي حان وقت المطالبة بها ولم تُحوَّل بعد (الفترات المنقضية لا تُحوَّل) */
+/* التنفيذ القادم حسب التكرار: الفترات التي لم تنتهِ بعد، بعددٍ محدد (ربع سنوية → كل 3 أشهر من شهر البداية…) */
+function calUpcoming(c,count){
+  count=count||4; const T=todayISO(), st=c.start, en=c.due||c.start; if(!st)return [];
+  const mode=c.mode||'once', out=[];
+  if(mode==='once')return en>=T?[{key:'once',start:st,due:en}]:[];
+  if(mode==='weekly'){const len=Math.max(0,dayDiff(st,en)||0); let k=Math.max(0,Math.floor((dayDiff(st,T)||0)/7)-1);
+    for(;out.length<count&&k<600;k++){const a=addDays(st,7*k), d=addDays(a,len); if(d>=T)out.push({key:a,start:a,due:d})} return out}
+  const step={monthly:1,quarterly:3,yearly:12}[mode]||1, dFrom=+st.slice(8,10), dTo=+en.slice(8,10), span=Math.max(0,dayDiff(st,en)||0);
+  const [sy,sm]=st.split('-').map(Number), [ty,tm]=T.split('-').map(Number);
+  for(let n=Math.max(0,Math.floor(((ty-sy)*12+(tm-sm))/step)-1);out.length<count&&n<400;n++){
+    const mo=(sm-1)+n*step, y=sy+Math.floor(mo/12), m=mo%12+1, start=ymd(y,m,dFrom);
+    let due=span>=31?addDays(start,span):(dTo>=dFrom?ymd(y,m,dTo):ymd(y,m+1,dTo)); if(due<start)due=start;
+    if(due>=T)out.push({key:`${y}-${String(m).padStart(2,'0')}`,start,due})}
+  return out;
+}
+const CAL_LEADS=[['','تلقائي حسب التكرار'],['3','قبل 3 أيام'],['7','قبل أسبوع'],['14','قبل أسبوعين'],['21','قبل 3 أسابيع'],['30','قبل شهر'],['custom','عدد أيام آخر…']];
+const calLeadTxt=c=>calLeadAuto(c)?'تلقائي':((CAL_LEADS.find(x=>x[0]===String(c.lead))||[])[1]||`قبل ${c.lead} يوماً`);
 const calPending=c=>calPeriods(c).filter(p=>!calTaskOf(c,p.key)&&calConvertDate(c,p)<=todayISO()&&p.due>=todayISO());
 function calSpawn(c,p){
   const id=calTaskId(c,p.key); const ex=OFF().tasks.find(t=>t.id===id); if(ex)return ex;
@@ -2679,6 +2696,7 @@ function calRender(){
         <span>التنفيذ: <b>${esc(c.start||'—')} ← ${esc(c.due||c.start||'—')}</b></span>
         <span>الأهمية: <b>${esc(c.prio||'عادية')}</b></span>${
         cur&&c.mode!=='once'?`<span>الفترة الحالية: <b>${esc(cur.start)} ← ${esc(cur.due)}</b></span>`:''}${
+        (()=>{const nx=calUpcoming(c,2).find(p=>!calTaskOf(c,p.key)); return nx?`<span>التنفيذ القادم: <b>${esc(dmy(nx.start))}</b></span><span>التذكير: <b>${esc(dmy(calConvertDate(c,nx)))}</b> <small>(${esc(calLeadTxt(c))})</small></span>`:''})()}${
         tk?`<span>المهمة: <b>${esc(tk.no||'')}</b></span>`:''}</div>
       ${c.det?`<div class="tkDet">${esc(c.det)}</div>`:''}
       <div class="tkMeta">${(c.secs||[]).length?`<span>الأقسام: <b>${esc(c.secs.join(' · '))}</b></span>`:''}</div>
@@ -2715,9 +2733,11 @@ function openCal(id,pre){
     </div>
     <div class="fg"><label>التكرار ${help('أسبوعية: كل 7 أيام من تاريخ البداية. شهرية / ربع سنوية / سنوية: نفس يومي البداية والنهاية كل شهر / 3 أشهر / 12 شهراً. يستمر التكرار حتى يُحذف البند من الرزنامة.')}</label>
       <select data-o="mode" ${dis}>${CAL_MODES.map(([k,l])=>`<option value="${k}" ${k===(c.mode||'once')?'selected':''}>${l}</option>`).join('')}</select></div>
-    <div class="fg"><label>التذكير والتحويل إلى المهام ${help('تلقائي (الخانة فارغة): أسبوعية = السبت بداية الأسبوع · شهرية = قبل نهاية الشهر بعشرة أيام · ربع سنوية = قبل نهاية الربع بأسبوعين · سنوية = قبل نهاية السنة بشهر · مرة واحدة = يوم البداية. أو اكتب عدد أيام قبل بداية الفترة لتجاوز القاعدة.')}</label>
-      <input type="number" min="0" max="90" data-o="lead" value="${calLeadAuto(c)?'':esc(c.lead)}" placeholder="تلقائي حسب نوع التكرار" ${dis}>
-      <p class="hint" style="margin:4px 0 0">${(()=>{const cur=calCurrent(c); return cur?`موعد التحويل للفترة الحالية: ${esc(calConvertDate(c,cur))} — الاستحقاق ${esc(cur.due)}`:'يُحسب بعد الحفظ'})()}</p></div>
+    <div class="fg"><label>التذكير قبل موعد التنفيذ ${help('يُرسَل التذكير وتتحول المهمة إلى «المهام والمتابعات» قبل بداية التنفيذ بالمدة التي تختارها، في كل تكرار. «تلقائي»: أسبوعية = السبت بداية الأسبوع · شهرية = قبل نهاية الشهر بعشرة أيام · ربع سنوية = قبل نهاية الربع بأسبوعين · سنوية = قبل نهاية السنة بشهر.')}</label>
+      <div class="g2"><select data-o="leadSel" ${dis}>${(()=>{const cur=calLeadAuto(c)?'':String(c.lead), has=CAL_LEADS.some(x=>x[0]===cur);
+        return CAL_LEADS.map(([k,l])=>`<option value="${k}" ${(has?k===cur:k==='custom')?'selected':''}>${l}</option>`).join('')})()}</select>
+        <input type="number" min="1" max="120" data-o="lead" value="${calLeadAuto(c)?'':esc(c.lead)}" placeholder="عدد الأيام" ${dis}></div></div>
+    <div class="fg"><label>مواعيد التنفيذ القادمة والتذكير</label><div id="calUp"></div></div>
     <div class="fg"><label>الأقسام المتابع فيها</label>${mgr?secBoxes('csec',secs,memoSecs())
       :`<input type="text" disabled value="${esc(secs.join(' · ')||'—')}">`}</div>
     <div class="fg"><label>تفاصيل المهمة</label><textarea data-o="det" ${dis}>${esc(c.det||'')}</textarea></div>
@@ -2735,6 +2755,16 @@ function openCal(id,pre){
       :`<button class="btn" id="dCancel">إغلاق</button>`);
   $('#dCancel').onclick=closeDrawer;
   wireWeekAfter('start','due');
+  const upPaint=()=>{const ls=$('#dBody [data-o="leadSel"]'), li=$('#dBody [data-o="lead"]'); if(!ls)return;
+    li.hidden=ls.value!=='custom'; if(ls.value!=='custom')li.value=ls.value;
+    const t={mode:fv('mode'),start:fv('start'),due:fv('due')||fv('start'),lead:ls.value===''?'':(+li.value||0)};
+    const U=calUpcoming(t,t.mode==='weekly'?6:4);
+    $('#calUp').innerHTML=U.length?`<table class="calUpT"><thead><tr><th>الفترة</th><th>التنفيذ</th><th>التذكير والتحويل</th></tr></thead><tbody>${
+      U.map(p=>{const r=calConvertDate(t,p); return `<tr><td>${esc(calPeriodLabel({...t,title:''},p).replace(/^\s*—\s*/,'').trim()||'—')}</td><td>${esc(dmy(p.start))}${p.due!==p.start?' ← '+esc(dmy(p.due)):''}</td>
+        <td><b>${esc(dmy(r))}</b> <small>(${Math.max(0,dayDiff(r,p.start)||0)} يوماً قبل التنفيذ)</small></td></tr>`}).join('')}</tbody></table>`
+      :'<p class="hint" style="margin:0">لا مواعيد قادمة — حدِّد تاريخ التنفيذ.</p>'};
+  ['mode','start','due','leadSel','lead'].forEach(k=>{const el=$(`#dBody [data-o="${k}"]`); if(el){el.addEventListener('change',upPaint); el.addEventListener('input',upPaint)}});
+  upPaint();
   if($('#dDel'))$('#dDel').onclick=()=>{
     if(!confirm(`حذف «${c.title}» من الرزنامة؟ (المهام المنشأة منه تبقى) — بحذفه يتوقف التكرار.`))return;
     OFF().tasks=OFF().tasks.filter(x=>x.id!==id);
@@ -2742,7 +2772,7 @@ function openCal(id,pre){
   if($('#dSave'))$('#dSave').onclick=()=>{
     const title=fv('title'); if(!title){toast('اكتب عنوان المهمة',true);return}
     const rec={...c,cal:true,title,kind:fv('kind'),prio:fv('prio'),mode:fv('mode'),det:fv('det'),
-      lead:fv('lead')===''?'':Math.max(0,+fv('lead')||0),secs:readSecs('csec'),spawned:c.spawned||{},rep:c.rep||{}};
+      lead:fv('leadSel')===''?'':(Math.max(0,+(fv('leadSel')==='custom'?fv('lead'):fv('leadSel'))||0)||''),secs:readSecs('csec'),spawned:c.spawned||{},rep:c.rep||{}};
     delete rec.vFrom; delete rec.vTo; delete rec.dFrom; delete rec.dTo; delete rec.ach;
     rec.start=fv('start'); if(!rec.start){toast('حدِّد تاريخ التنفيذ',true);return}
     rec.due=fv('due')||rec.start; if(rec.due<rec.start)rec.due=rec.start;
@@ -3175,17 +3205,17 @@ function tkRecDlg(){
   const {out,covered}=tkRecGroups();
   offDrawer('المهام المتكررة — اقتراحات للرزنامة',`${out.length} مهمة تتكرر ولم تُضف إلى الرزنامة${covered?` · ${covered} موجودة فيها`:''}`,
     out.length?`<p class="hint" style="margin:0 0 var(--s2)">قُرئت عناوين المهام بعد حذف الشهر والربع والسنة والتاريخ منها؛ ما تكرر بفترات منتظمة يظهر هنا. «إضافة إلى الرزنامة» تفتح البند معبأً (العنوان، التكرار، الأقسام، موعد الفترة القادمة) لتراجعه ثم تحفظه، فيتحول إلى مهمة ويُرسَل التذكير للأقسام قبل موعده تلقائياً.</p>`+
-    out.map((r,i)=>{const nx=tkRecNext(r), cd=calConvertDate({mode:r.mode,lead:''},nx);
+    out.map((r,i)=>{const nx=tkRecNext(r);
       return `<div class="tkRecG"><div class="tkRecH"><b>${esc(r.title)}</b><span class="calChip">${esc(CAL_MODE_L[r.mode])}</span><span class="chip">${r.L.length} مرات</span></div>
       <div class="tkRecL">${r.L.map(t=>`<button class="rowbtn" data-off="tasks" data-id="${esc(t.id)}" title="${esc(t.title)}">${esc(t.no||'')} · ${esc(dmy(tkDate(t)))}${t.done?' ✓':''}</button>`).join('')}</div>
-      <div class="tkRecF"><span>الأقسام: <b>${esc(r.secs.join('، ')||'—')}</b></span><span>الموعد القادم: <b>${esc(dmy(nx.due))}</b></span><span>التذكير والتحويل: <b>${esc(dmy(cd))}</b></span>
+      <div class="tkRecF"><span>الأقسام: <b>${esc(r.secs.join('، ')||'—')}</b></span><span>الموعد القادم: <b>${esc(dmy(nx.due))}</b></span><span>التذكير: <b>${esc(dmy(calConvertDate({mode:r.mode,lead:{weekly:'',monthly:7,quarterly:14,yearly:30}[r.mode]},nx)))}</b></span>
         <button class="btn btn-p" data-tkrec="${i}">${icon('cal')}إضافة إلى الرزنامة</button></div></div>`}).join('')
     :`<p class="hint">لم أجد مهاماً تتكرر بعناوين متشابهة خارج الرزنامة${covered?` — ${covered} مهمة متكررة موجودة في الرزنامة بالفعل`:''}.</p>`,
     `<button class="btn" id="dCancel">إغلاق</button>`);
   $('#dCancel').onclick=closeDrawer;
   $('#dBody').onclick=e=>{const b=e.target.closest('[data-tkrec]'); if(!b)return;
     const r=out[+b.dataset.tkrec], nx=tkRecNext(r);
-    openCal('',{title:r.title,mode:r.mode,start:nx.start,due:nx.due,secs:r.secs.length?r.secs:deptList(),
+    openCal('',{title:r.title,mode:r.mode,start:nx.start,due:nx.due,lead:{weekly:'',monthly:7,quarterly:14,yearly:30}[r.mode],secs:r.secs.length?r.secs:deptList(),
       kind:r.last.kind||OFF_KINDS[0],prio:r.last.prio||'عادية',det:r.last.det||''})};
 }
 function tkRecBar(){
