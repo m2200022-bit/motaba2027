@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=dc902f32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=94">
+<link rel="stylesheet" href="theme.css?v=95">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -215,7 +215,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v94</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v95</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -669,7 +669,8 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
     <div class="f" style="min-width:170px"><label for="ct_sec">القسم المختص</label><select id="ct_sec"></select></div>
     <div class="f" style="min-width:150px"><label for="ct_st">الحالة</label><select id="ct_st"></select></div>
     <button class="btn" id="ct_imp" title="من إكسل أو وورد أو PDF أو لصق الصفوف — نموذج الخطة الكامل أو أي نموذج مختصر؛ تُطابَق الأعمدة تلقائياً ثم مراجعة قبل الاعتماد"><svg class="ic"><use href="#i-up"/></svg>استيراد (إكسل / وورد / PDF)</button>
-    <button class="btn" id="ct_copy" title="ينسخ بنود أقرب ربع سابق إلى الربع المختار بلا الإنجاز"><svg class="ic"><use href="#i-plus"/></svg>نسخ بنود ربع سابق</button>
+    <button class="btn" id="ct_plan" title="البنود المرجعية للخطة: منها تُضاف البنود ويُوضع كل صف مستورد في مكانه"><svg class="ic"><use href="#i-target"/></svg>خطة البنود</button>
+    <button class="btn" id="ct_copy" title="يضيف بنود خطة البنود المعتمدة (أو أقرب ربع سابق) إلى الربع المختار بلا الإنجاز"><svg class="ic"><use href="#i-plus"/></svg>إضافة بنود الخطة للربع</button>
     <button class="btn" id="ct_meta" title="الركن والمهمة والفترة أعلى الجدول"><svg class="ic"><use href="#i-edit"/></svg>ترويسة الربع</button>
     <span class="ctBtnW"><button class="btn" id="ct_tpl" title="تنزيل نموذج التعبئة: بنود الربع وأعمدة الإنجاز فارغة، يُرسَل للأقسام ثم يُستورد بعد تعبئته" aria-haspopup="true"><svg class="ic"><use href="#i-dl"/></svg>نموذج للأقسام</button></span>
     <span class="ctBtnW"><button class="btn btn-p" id="ct_out" aria-haspopup="true"><svg class="ic"><use href="#i-print"/></svg>طباعة وتنزيل ▾</button></span>
@@ -2885,7 +2886,7 @@ function ctRender(){
   $('#ct_statsT').textContent=`إحصائية الإنجاز — ${ctPer()}`;
   $('#ct_stats').innerHTML=all.length?ctVisStats(L)+`<details class="cvDet"><summary>الجدول الرقمي التفصيلي لكل بند</summary>${ctStatsHtml(ctStats(L))}</details>`:`<p class="hint" style="margin:0">لا توجد بنود في ${esc(ctPer())}.</p>`;
   const mgr=isManager();
-  $('#ct_add').hidden=!mgr&&!mineDept(); $('#ct_copy').hidden=!mgr; $('#ct_imp').hidden=!mgr; $('#ct_meta').hidden=!mgr||!state.ctq;
+  $('#ct_add').hidden=!mgr&&!mineDept(); $('#ct_copy').hidden=!mgr; if($('#ct_plan'))$('#ct_plan').hidden=!mgr; $('#ct_imp').hidden=!mgr; $('#ct_meta').hidden=!mgr||!state.ctq;
   const qs=state.ctq?[+state.ctq]:[1,2,3,4];
   const out=qs.map(q=>{const R=L.filter(r=>+r.q===q); if(!R.length&&!state.ctq)return '';
     const M=ctMeta(state.cty,q); let dom=null, no=null;
@@ -2915,6 +2916,8 @@ function openCt(id){
   const sel=(k,opts,v)=>`<select data-o="${k}" ${dis}>${opts.map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(v??'')?'selected':''}>${esc(b)}</option>`).join('')}</select>`;
   offDrawer(isNew?'إضافة بند — مكافحة الإرهاب':`البند ${r.no||''} — الربع ${QN[+r.q]} ${r.y}`,CT_TITLE,`
   <div class="sec"><h3>${icon('target')}بيانات البند</h3><div class="in">
+    ${isNew&&can?(()=>{const PL=ctPlan().L; return PL.length?`<div class="fg"><label>اختر من بنود الخطة ${help('يملأ رقم البند والإجراءات والمجال والقسم ومستوى المشاركة من خطة البنود المعتمدة. اختر «بند خارج الخطة» لكتابته يدوياً.')}</label>
+      <select id="ctPick"><option value="">— اختر البند —</option>${PL.map((p,i)=>`<option value="${i}">${esc((p.no?p.no+' — ':'')+ctTopic(p.act).slice(0,90))}</option>`).join('')}<option value="x">بند خارج الخطة (يدوي)</option></select></div>`:''})():''}
     <div class="g2"><div class="fg"><label>السنة</label><input type="number" data-o="y" value="${esc(r.y)}" ${dis}></div>
       <div class="fg"><label>الربع</label>${sel('q',[1,2,3,4].map(q=>[q,'الربع '+QN[q]]),r.q)}</div></div>
     <div class="fg"><label>مجالات المكافحة (الهدف الفرعي)</label><textarea data-o="dom" rows="2" ${dis}>${esc(r.dom||'')}</textarea></div>
@@ -2938,6 +2941,10 @@ function openCt(id){
     can?`<button class="btn btn-p" id="dSave">حفظ</button>${!isNew?`<button class="btn btn-d" id="dDel">${icon('trash')}حذف</button>`:''}<button class="btn" id="dCancel">إلغاء</button>`
       :`<button class="btn" id="dCancel">إغلاق</button>`);
   $('#dCancel').onclick=closeDrawer;
+  if($('#ctPick'))$('#ctPick').onchange=e=>{const v=e.target.value, PL=ctPlan().L; if(v===''||v==='x')return; const p=PL[+v]; if(!p)return;
+    const set=(k,val)=>{const el=$(`#dBody [data-o="${k}"]`); if(el)el.value=val??''};
+    set('dom',p.dom); set('no',p.no); set('act',p.act); set('lvl',p.lvl); set('sec',ctSecNorm(p.sec)); set('sched',p.sched);
+    const ex=ctRows(fv('y'),+fv('q')).find(r=>ctActKey(r.act)===ctActKey(p.act)); if(ex)toast(`هذا البند مسجل في الربع ${QN[+fv('q')]} — افتحه من الجدول لتحديثه`,true)};
   if($('#dDel'))$('#dDel').onclick=()=>{
     if(!confirm(`حذف البند ${r.no||''} «${String(r.act||'').slice(0,60)}»؟ يُحفظ في سلة المحذوفات 30 يوماً.`))return;
     OFF().tasks=OFF().tasks.filter(x=>x.id!==r.id);
@@ -2976,15 +2983,16 @@ function ctMetaDlg(){
 function ctCopyPrev(){
   const y=+state.cty, q=+state.ctq; if(!q){toast('اختر الربع الذي تريد النسخ إليه',true);return}
   let sy=y, sq=q, src=[];
+  if(ctPlanRecs().length){src=ctPlanRecs(); sy='خطة'; sq=0}
   for(let i=0;i<12&&!src.length;i++){sq--; if(sq<1){sq=4; sy--} src=ctRows(sy,sq)}
   if(!src.length){toast('لا يوجد ربع سابق فيه بنود',true);return}
   const cur=ctRows(y,q);
-  if(!confirm(`نسخ ${src.length} بنداً من الربع ${QN[sq]} ${sy} إلى الربع ${QN[q]} ${y}؟${cur.length?`\n(في الربع الحالي ${cur.length} بنداً — تُضاف البنود غير الموجودة فقط)`:''}\nالحالة والإجراء المتخذ وبيانات المقال تُترك فارغة.`))return;
+  if(!confirm(`نسخ ${src.length} بنداً من ${sq?`الربع ${QN[sq]} ${sy}`:'خطة البنود المعتمدة'} إلى الربع ${QN[q]} ${y}؟${cur.length?`\n(في الربع الحالي ${cur.length} بنداً — تُضاف البنود غير الموجودة فقط)`:''}\nالحالة والإجراء المتخذ وبيانات المقال تُترك فارغة.`))return;
   const key=ctKey, have=new Set(cur.map(key));
   let n=0;
   src.forEach(r=>{if(have.has(key(r)))return;
     OFF().tasks.push({id:uid('ct'),led:'ct',y:String(y),q,ord:r.ord,dom:r.dom,no:r.no,act:r.act,lvl:r.lvl,sched:r.sched,sec:r.sec,proc:'',notes:'',st:'',at:new Date().toISOString()}); n++});
-  const sm=ctMetaRec(sy,sq); if(sm&&!ctMetaRec(y,q))OFF().tasks.push({id:`ctq-${y}-${q}`,led:'ctq',y:String(y),q,pillar:sm.pillar,mission:sm.mission,note:sm.note});
+  const sm=sq?ctMetaRec(sy,sq):null; if(sm&&!ctMetaRec(y,q))OFF().tasks.push({id:`ctq-${y}-${q}`,led:'ctq',y:String(y),q,pillar:sm.pillar,mission:sm.mission,note:sm.note});
   sysLog('نسخ بنود مكافحة الإرهاب',`${n} بنداً إلى ${y} ر${q}`); save(); ctRender(); toast(n?`نُسخ ${n} بنداً`:'كل البنود موجودة مسبقاً');
 }
 /* قراءة كل أوراق ملف الإكسل */
@@ -3169,6 +3177,58 @@ async function ctReadAny(f){
   if(/\.(csv|txt)$/i.test(f.name)){const t=new TextDecoder().decode(buf); return [{name:f.name,rows:t.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split(l.includes('\t')?'\t':','))}]}
   return ctReadBook(buf);
 }
+/* ══ خطة البنود المعتمدة: قائمة البنود المرجعية (رقم البند، الإجراءات، المجال، المستوى، القسم) تُحفظ في قاعدة البيانات
+   كسجلات led:'ctplan'. إن لم تُحمَّل بعدُ تُشتق من أحدث ربع فيه بنود. منها تُضاف البنود ويُوضع كل صف مستورد في مكانه ══ */
+const ctPlanRecs=()=>(OFF().tasks||[]).filter(r=>r&&r.led==='ctplan').sort((a,b)=>(+a.ord||0)-(+b.ord||0));
+function ctPlan(){
+  const P=ctPlanRecs(); if(P.length)return {src:'saved',L:P};
+  const last=ctAll().map(r=>`${r.y}-${r.q}`).sort().pop(); if(!last)return {src:'none',L:[]};
+  const [y,q]=last.split('-'), seen=new Set(), L=[];
+  ctRows(y,+q).forEach(r=>{const k=ctActKey(r.act); if(!k||seen.has(k))return; seen.add(k); L.push({id:'d-'+r.id,dom:r.dom,no:r.no,act:r.act,lvl:r.lvl,sec:ctSecNorm(r.sec),sched:r.sched,ord:L.length+1})});
+  return {src:`الربع ${QN[+q]} ${y}`,L};
+}
+/* عنوان البند داخل نص الإجراء: ما بعد «بعنوان» */
+const ctTopic=t=>String(t||'').replace(/^[\s\S]*?بعنوان\s*[:：\-–]?\s*/,'').replace(/^[-–:\s]+/,'').trim()||String(t||'');
+const CT_STOP=new Set(['عدد','تقديم','تنفيذ','عرض','عمل','بعنوان','في','على','من','الى','إلى','عن','مع','كل','ربع','سنه','سنة','برنامج','برامج','مقال','مقالات','الشبكه','الشبكة','الاسلاميه','الإسلامية','محاضره','محاضرة','مقطع','دعوي','و']);
+const ctWords=t=>new Set(impNorm(t||'').replace(/[\u064B-\u0652\u0640]/g,'').split(/[\s\p{P}\p{S}\d]+/u).map(w=>w.replace(/^(وال|بال|كال|فال|لل|ال|و)(?=..)/,'')).filter(w=>w.length>2&&!CT_STOP.has(w)));
+/* مطابقة صف ببند في الخطة: رقم البند إن وُجد يحصر البحث، ثم أكثر البنود اشتراكاً في الكلمات
+   (من الإجراء أو عنوان المقال أو أي نص مُدخل) — تكفي كلمة واحدة مشتركة */
+function ctPlanMatch(o,P){
+  P=P||ctPlan().L; if(!P.length)return null;
+  const txt=[o.act,o.artT,o.proc,o.notes].filter(Boolean).join(' ');
+  const A=ctWords(txt); const k=ctActKey(o.act);
+  let C=P; const no=String(o.no||'').trim(); if(no){const N=P.filter(p=>String(p.no||'').trim()===no); if(N.length)C=N}
+  const exact=C.find(p=>ctActKey(p.act)===k); if(exact)return {p:exact,score:99};
+  const sub=k.length>=6&&C.find(p=>{const e=ctActKey(p.act); return e.includes(k)||k.includes(ctActKey(ctTopic(p.act)))}); if(sub)return {p:sub,score:50};
+  let best=null, bs=0;
+  C.forEach(p=>{const B=ctWords(ctTopic(p.act)), B2=ctWords(p.act); let n=0; A.forEach(w=>{if(B.has(w))n+=2; else if(B2.has(w))n+=1}); if(n>bs){bs=n; best=p}});
+  if(best&&bs>=1)return {p:best,score:bs};
+  return C.length===1&&no?{p:C[0],score:1}:null;
+}
+function ctPlanDlg(){
+  if(!isManager()){toast('للمدير',true);return}
+  const {src,L}=ctPlan();
+  offDrawer('خطة البنود المعتمدة','منها تُضاف البنود، وإليها يُطابَق كل صف مستورد فيوضع في مكانه',`
+  <div class="sec"><div class="in">
+    <p class="hint" style="margin:0 0 8px">${src==='saved'?`الخطة المحفوظة: <b>${L.length}</b> بنداً.`:src==='none'?'لا توجد خطة بعد — حمّل ملف الخطة (مثل ملف الربع الرابع 2026).':`لم تُحمَّل خطة بعد؛ تُستعمل بنود <b>${esc(src)}</b> (${L.length} بنداً). حمّل ملف الخطة لاعتمادها.`}</p>
+    <label class="btn btn-p" style="justify-content:center;cursor:pointer;margin:0 0 10px">${icon('up')}تحميل ملف الخطة (إكسل / وورد / PDF)<input type="file" id="ctpFile" accept=".xlsx,.xlsm,.docx,.pdf" hidden></label>
+    ${src!=='saved'&&src!=='none'?`<button class="btn" id="ctpUse" style="width:100%;justify-content:center;margin:0 0 10px">${icon('check')}اعتماد بنود ${esc(src)} خطةً</button>`:''}
+    <div class="ctTW" style="max-height:55vh"><table class="ctT"><thead><tr><th>رقم البند</th><th>الإجراءات</th><th>القسم المختص</th><th>مستوى المشاركة</th></tr></thead><tbody>${
+      L.map(p=>`<tr><td><span class="ctNo">${esc(p.no||'—')}</span></td><td class="ctAct">${esc(p.act)}</td><td>${esc(ctSecNorm(p.sec))}</td><td>${esc(p.lvl||'')}</td></tr>`).join('')||'<tr><td colspan="4">—</td></tr>'}</tbody></table></div>
+  </div></div>`,`<button class="btn" id="dCancel">إغلاق</button>`);
+  $('#dCancel').onclick=closeDrawer;
+  const saveP=items=>{OFF().tasks=OFF().tasks.filter(r=>!(r&&r.led==='ctplan'));
+    items.forEach((p,i)=>OFF().tasks.push({id:'ctp-'+(i+1)+'-'+Date.now().toString(36),led:'ctplan',ord:i+1,dom:p.dom||'',no:p.no||'',act:p.act,lvl:p.lvl||'',sec:ctSecNorm(p.sec),sched:p.sched||''}));
+    sysLog('خطة بنود مكافحة الإرهاب',`${items.length} بنداً`); save(); ctPlanDlg(); toast(`حُفظت الخطة: ${items.length} بنداً`)};
+  if($('#ctpUse'))$('#ctpUse').onclick=()=>saveP(L);
+  $('#ctpFile').onchange=async ev=>{const f=ev.target.files[0]; if(!f)return;
+    try{const T=(await ctReadAny(f)).map(ctTableInfo).filter(Boolean); const items=[], seen=new Set();
+      T.forEach(t=>{const m={}; t.head.forEach((h,i)=>{const k=ctGuessField(h); if(k)m[i]=k}); ctRowsFrom(t,m,{y:state.cty,q:1}).forEach(o=>{const k=ctActKey(o.act); if(!k||seen.has(k))return; seen.add(k); items.push(o)})});
+      if(!items.length){toast('لم أجد بنوداً في الملف (رأس فيه «رقم البند» و«الإجراءات»)',true);return}
+      if(ctPlanRecs().length&&!confirm(`استبدال الخطة الحالية (${ctPlanRecs().length} بنداً) بخطة الملف (${items.length} بنداً)؟ البنود المسجلة في الأرباع لا تتغير.`))return;
+      saveP(items)}catch(e){toast('تعذّرت القراءة: '+(e.message||e),true)}};
+}
+
 function ctImportDlg(){
   if(!isManager()){toast('الاستيراد للمدير',true);return}
   const ys=ctYears(), y0=String(state.cty||ys[0]), q0=String(state.ctq||Math.ceil((new Date().getMonth()+1)/3));
@@ -3221,7 +3281,15 @@ function ctImportDlg(){
 function ctImportReview(rows,src){
   const full=rows.some(x=>x.o.lvl||x.o.dom);
   const items=[], used=new Set(), pend={};
-  rows.forEach(({o,t})=>{const y=o._y, q=o._q, cur=ctRows(y,q).filter(r=>!used.has(r.id)); const ex=ctMatchFuzzy(cur,o); if(ex)used.add(ex.id);
+  const PL=ctPlan().L;
+  rows.forEach(({o,t})=>{const y=o._y, q=o._q, cur=ctRows(y,q).filter(r=>!used.has(r.id)); let ex=ctMatchFuzzy(cur,o), via=null;
+    /* لا يطابق بنداً مسجلاً في الربع: يُبحث في خطة البنود (الإجراء أو عنوان المقال أو أي نص مُدخل) فيوضع في مكانه */
+    if(!ex){const m=ctPlanMatch(o,PL); if(m){via=m.p; const orig=String(o.act||'').trim();
+      if(ctActKey(orig)!==ctActKey(via.act)){if(o.artNo||ctIsNet(via)){o.artT=o.artT||orig} else if(orig&&!String(o.notes||'').includes(orig))o.notes=[o.notes,'المُدخل: '+orig].filter(Boolean).join(' — ')}
+      o.act=via.act; o.no=via.no||o.no; o.dom=o.dom||via.dom; o.lvl=o.lvl||via.lvl; o.sec=o.sec||ctSecNorm(via.sec); o.sched=o.sched||via.sched;
+      if(o.sec&&!ctIsNet(o)){delete o.artNo; delete o.pub}
+      ex=cur.find(r=>ctActKey(r.act)===ctActKey(via.act))||null}}
+    if(ex)used.add(ex.id);
     /* صف يكرر صفاً جديداً آخر من الملف نفسه (مثل ورقة ملخص المقالات): يُدمج فيه */
     if(!ex){const P=pend[y+'-'+q]=pend[y+'-'+q]||[], hit=ctMatchFuzzy(P.map(x=>x.o).filter(p=>!o.artNo||!p.artNo||p.artNo===o.artNo),o);
       if(hit){if(String(o.act||'').length>String(hit.act||'').length){hit.act=o.act; if(o.no)hit.no=o.no; if(o.dom)hit.dom=o.dom; if(o.lvl)hit.lvl=o.lvl}
@@ -3229,12 +3297,12 @@ function ctImportReview(rows,src){
     const nw={...(ex||{})}; Object.entries(o).forEach(([k,v])=>{if(k[0]==='_'||v===undefined||v==='')return; if(ex&&(k==='act'||k==='no'||k==='dom'))return; nw[k]=v});
     if(ex&&!o.st)nw.st=ex.st;
     const ch=ex?CT_IMP_F.filter(([k,,fn])=>String(fn(ex))!==String(fn(nw))).map(([k,l,fn])=>[l,fn(ex),fn(nw)]):[];
-    const it={o,t,y,q,ex,ch,on:ex?ch.length>0:full}; items.push(it); if(!ex)pend[y+'-'+q].push(it)});
+    const it={o,t,y,q,ex,ch,via,on:ex?ch.length>0:(full||!!via)}; items.push(it); if(!ex)pend[y+'-'+q].push(it)});
   items.sort((a,b)=>((a.ex?(a.ch.length?0:2):1)-(b.ex?(b.ch.length?0:2):1)));
   const nNew=items.filter(x=>!x.ex).length, nUpd=items.filter(x=>x.ex&&x.ch.length).length, nSame=items.filter(x=>x.ex&&!x.ch.length).length;
   const row=(x,i)=>`<tr class="${x.ex?(x.ch.length?'':'ctImpSame'):'ctImpNew'}"><td><input type="checkbox" data-impi="${i}" ${x.on?'checked':''} ${x.ex&&!x.ch.length?'disabled':''}></td>
     <td>الربع ${QN[x.q]} ${x.y}</td><td><b>${esc((x.ex&&x.ex.no)||x.o.no||'')}</b></td>
-    <td class="ctAct">${esc(String(x.o.act||'').slice(0,110))}${x.ex&&ctActKey(x.ex.act)!==ctActKey(x.o.act)?`<div class="ctNote">← البند في النظام: ${esc(String(x.ex.act).slice(0,90))}</div>`:''}</td>
+    <td class="ctAct">${esc(String(x.o.act||'').slice(0,110))}${x.ex&&ctActKey(x.ex.act)!==ctActKey(x.o.act)?`<div class="ctNote">← البند في النظام: ${esc(String(x.ex.act).slice(0,90))}</div>`:''}${x.via?`<div class="ctNote">← وُضع في مكانه من خطة البنود: البند ${esc(x.via.no||'')}${x.o.artT?` · المقال: ${esc(x.o.artT)}`:''}</div>`:(!x.ex?'<div class="ctNote" style="color:#B3261E">لم يطابق أي بند في الخطة</div>':'')}</td>
     <td>${x.ex?(x.ch.length?'<span class="ctSt ct-prog">تحديث بند موجود</span>':'<span class="ctSt">مطابق — لا تغيير</span>'):'<span class="ctSt ct-done">بند جديد</span>'}</td>
     <td class="ctAct"><small>${x.ex?x.ch.map(([l,a,b])=>`<div><b>${esc(l)}:</b> ${esc(String(a||'—'))} ← <b>${esc(String(b||'—'))}</b></div>`).join(''):esc([ctStTxt(x.o),x.o.pub?dmy(x.o.pub):'',x.o.artNo,x.o.notes].filter(Boolean).join(' · '))}</small></td></tr>`;
   offDrawer('مراجعة الاستيراد قبل الاعتماد',src,`<div class="sec"><div class="in">
@@ -3249,7 +3317,7 @@ function ctImportReview(rows,src){
     items.forEach((x,i)=>{if(!sel.has(i))return; const o=x.o;
       if(x.ex){const ex=x.ex; ['lvl','sched','sec','proc','notes','artNo','artT','readers','pub'].forEach(k=>{if(o[k]!==undefined&&o[k]!=='')ex[k]=o[k]}); if(o.st)ex.st=o.st; if(!ex.dom&&o.dom)ex.dom=o.dom; u++}
       else{const kq=x.y+'-'+x.q; ords[kq]=ords[kq]??ctRows(x.y,x.q).reduce((s,r)=>Math.max(s,+r.ord||0),0);
-        const rec={id:uid('ct'),led:'ct',y:String(x.y),q:x.q,ord:++ords[kq],at:new Date().toISOString()}; Object.entries(o).forEach(([k,v])=>{if(k[0]!=='_')rec[k]=v}); OFF().tasks.push(rec); a++}
+        const rec={id:uid('ct'),led:'ct',y:String(x.y),q:x.q,ord:x.via&&+x.via.ord?+x.via.ord:100+(++ords[kq]),at:new Date().toISOString()}; Object.entries(o).forEach(([k,v])=>{if(k[0]!=='_')rec[k]=v}); OFF().tasks.push(rec); a++}
       if(!ctMetaRec(x.y,x.q)&&!metas.has(x.y+'-'+x.q)){metas.add(x.y+'-'+x.q); OFF().tasks.push({id:`ctq-${x.y}-${x.q}`,led:'ctq',y:String(x.y),q:x.q,pillar:x.t.pillar||CT_PILLAR,mission:x.t.mission||CT_MISSION,period:x.t.period||'',note:CT_NOTE})}});
     if(!a&&!u){toast('لم يُحدَّد شيء للاعتماد',true);return}
     sysLog('استيراد خطة مكافحة الإرهاب',`${src}: ${a} جديد، ${u} تحديث (بعد المراجعة)`);
@@ -3611,7 +3679,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(b.id==='ct_out'){ctMenu(b,[['print','طباعة / PDF',()=>ctPdf()],['dl','تنزيل وورد',()=>ctDocx()],['dl','تنزيل إكسل',()=>ctXlsx()]]);return}
   if(b.id==='ct_tpl'){if(!ctView().length){toast('اختر ربعاً فيه بنود — النموذج يُبنى من بنوده',true);return}
     ctMenu(b,[['dl','نموذج تعبئة — إكسل',()=>ctXlsx(true)],['dl','نموذج تعبئة — وورد',()=>ctDocx(true)],['print','نموذج تعبئة — PDF للطباعة',()=>ctPdf(true)]]);return}
-  ({ct_add:()=>openCt(null),ct_copy:ctCopyPrev,ct_meta:ctMetaDlg,ct_imp:ctImportDlg}[b.id]||(()=>{}))()});
+  ({ct_add:()=>openCt(null),ct_copy:ctCopyPrev,ct_meta:ctMetaDlg,ct_imp:ctImportDlg,ct_plan:ctPlanDlg}[b.id]||(()=>{}))()});
 
 /* ══ المهام المتكررة: تُكتشف من عناوين المهام والمتابعات (بعد حذف الشهر والربع والسنة والتاريخ منها)
    وتُقترح إضافتها إلى رزنامة المكتب، فتتحول إلى مهمة وتُذكَّر الأقسام قبل موعدها تلقائياً ══ */
