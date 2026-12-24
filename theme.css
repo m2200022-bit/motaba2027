@@ -842,3 +842,63 @@ html[data-theme] #vTasks #t_cards .tkCard .tkFoot{margin-top:auto}
 #printArea .ctRep table.ctPT tr.ctTotR td,#printArea .ctRep table.ctPT tr.ctTotS td{background:#F8EEF1!important;color:#7A1F2B;font-weight:700}
 #printArea .ctRep .ctNoteP{font-size:10pt;color:#4A3B3F;margin:2mm 0 0}
 #vCt .ctLink{direction:ltr;font-size:11px}
+
+/* v91: مكافحة الإرهاب — تقرير بصندوق المؤسسات، وتمييز «لم ينجز»، والإحصائية المرئية، ومراجعة الاستيراد */
+#printArea .pz.ctRep{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#printArea .pz.ctRep .pblk.ctBox{border:1px solid #8A1538;border-radius:14px;overflow:hidden;margin:0 0 4mm;background:#fff;box-shadow:0 1.2mm 3mm rgba(90,25,45,.12)}
+#printArea .pz.ctRep .pblk.ctBox h3.ptbl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12.5pt}
+#printArea .pz.ctRep .ctPerS{font-size:10.5pt;color:#8C6A1F;font-weight:600}
+#printArea .pz.ctRep .ctMisB{padding:2.5mm 4mm;font-size:10.5pt;color:#3B2A2E;border-bottom:1px solid #EBD5DC}
+#printArea .pz.ctRep table.ctPT{border:none!important}
+#printArea .pz.ctRep table.ctPT th{border:none!important;border-bottom:1px solid #E3C7D0!important;border-inline-start:0.3pt solid #EADCE1!important}
+#printArea .pz.ctRep table.ctPT td{border:none!important;border-bottom:.3pt solid #E3E3E3!important;border-inline-start:0.3pt solid #ECECEC!important;height:auto;padding:3pt 4pt!important;font-size:9.5pt}
+#printArea .pz.ctRep table.ctPT tr>*:first-child{border-inline-start:none!important}
+#printArea .pz.ctRep table.ctPT tr.ctG td{background:#FBF6EC!important}
+#printArea .pz.ctRep table.ctPT tr.ctNot td{background:#BFE5C9!important}
+#printArea .pz.ctRep table.ctPT tr.ctNotR td{background:#EAF6EE!important}
+#printArea .pz.ctRep tr.ptot td.tl{font-size:11pt!important}
+#printArea .pz.ctRep .ctTotI{font-size:10pt;color:#5A1520;margin-inline-start:14px;font-weight:600}
+#printArea .pz.ctRep .ctVisP{padding:3mm 4mm}
+#printArea .pz.ctRep .ctStatBox{break-before:page}
+#printArea .pz.ctRep .ctBox+.ctNoteP{margin-top:-2mm}
+/* الشاشة: «لم ينجز» أخضر حتى يُكتب السبب ثم أخضر خفيف */
+#vCt .ctT tr.ctNot td{background:#BFE5C9}
+#vCt .ctT tr.ctNotR td{background:#EAF6EE}
+/* الإحصائية المرئية (الشاشة والطباعة) */
+.cvWrap{display:flex;flex-direction:column;gap:12px}
+.cvKs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.cvK{background:#fff;border:1px solid #ECE4D8;border-radius:12px;padding:8px 10px;text-align:center}
+.cvK b{display:block;font-size:22px;font-weight:600;color:#7A1F2B;line-height:1.3}.cvK span{font-size:12px;color:#8C8086}
+.cvK.ok b{color:#1E7A46}.cvK.wip b{color:#A8841A}.cvK.bad b{color:#B3261E}
+.cvGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cvBox{background:#fff;border:1px solid #ECE4D8;border-radius:12px;padding:10px 14px;box-shadow:0 2px 8px rgba(90,25,45,.05)}
+.cvBox h4{margin:0 0 8px;font-size:14px;font-weight:600;color:#7A1F2B;display:flex;align-items:center;gap:8px}
+.cvRow{display:grid;grid-template-columns:auto 1fr 46px 64px;align-items:center;gap:8px;margin:5px 0;font-size:12.5px}
+.cvNo{min-width:34px;text-align:center;padding:0 7px;border-radius:999px;background:#F8EEF1;color:#8A1538;font-weight:700;font-size:12px}
+.cvArt{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#3B2A2E}
+.cvBar{display:flex;height:12px;border-radius:999px;overflow:hidden;background:#F1ECE4}
+.cvBar i{display:block;height:100%}.cvBar .g{background:#2E8B57}.cvBar .a{background:#D4A82A}.cvBar .r{background:#C0392B}.cvBar .n{background:#CFC6BB}.cvBar .b{background:#8A1538;border-radius:999px}
+.cvP{font-weight:700;color:#2E2327;text-align:center}.cvS{color:#8C8086;font-size:11px}
+.cvLeg{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:11.5px;color:#6B5A60}.cvLeg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px;vertical-align:-1px}
+.cvLeg .g{background:#2E8B57}.cvLeg .a{background:#D4A82A}.cvLeg .r{background:#C0392B}.cvLeg .n{background:#CFC6BB}
+.cvDepts{display:flex;flex-direction:column;gap:10px}.cvDept{display:flex;align-items:center;gap:12px}.cvDept b{display:block;font-size:13.5px;color:#2E2327}.cvDept small{color:#8C8086;font-size:12px}
+.cvRing{--p:0;width:62px;height:62px;flex:none;border-radius:50%;background:conic-gradient(#2E8B57 calc(var(--p)*1%),#EDE6DA 0);display:grid;place-items:center}
+.cvRing b{width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:13px;color:#1E7A46}
+.cvCols{display:flex;align-items:flex-end;justify-content:space-around;gap:10px;height:150px;padding-top:6px}
+.cvCol{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1}.cvCol b{font-size:13px;color:#2E2327}.cvCol small{font-size:11.5px;color:#8C8086}
+.cvColB{width:38px;height:96px;background:#F1ECE4;border-radius:8px;display:flex;align-items:flex-end;overflow:hidden}.cvColB i{display:block;width:100%;background:#C9A227;border-radius:8px 8px 0 0}
+.cvCol.on .cvColB i{background:#8A1538}.cvCol.on small{color:#8A1538;font-weight:700}
+.cvCnt{background:#8A1538;color:#fff;border-radius:999px;padding:0 9px;font-size:12px}
+.cvList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.cvList li{border:1px solid #ECE4D8;border-radius:10px;padding:6px 10px;font-size:12.5px;line-height:1.7}
+.cvList li .ctSt{margin-inline-end:6px}.cvList li b{margin-inline-end:4px;color:#8A1538}.cvList li small{display:block;color:#6B5A60}
+.cvList li.ctNot{background:#BFE5C9}.cvList li.ctNotR{background:#EAF6EE}
+.cvDet{margin-top:12px}.cvDet summary{cursor:pointer;color:#7A1F2B;font-weight:600;margin-bottom:8px}
+@media screen and (max-width:1100px){.cvKs{grid-template-columns:repeat(4,1fr)}.cvGrid{grid-template-columns:1fr}}
+#printArea .ctRep .cvWrap{gap:3mm}#printArea .ctRep .cvGrid{gap:3mm}
+#printArea .ctRep .cvBox,#printArea .ctRep .cvK{box-shadow:none;break-inside:avoid}
+#printArea .ctRep .cvK b{font-size:15pt}#printArea .ctRep .cvRow{font-size:9.5pt;margin:2pt 0}#printArea .ctRep .cvList li{font-size:9pt;padding:2pt 6pt}
+#printArea .ctRep .cvCols{height:110px}#printArea .ctRep .cvColB{height:70px}
+/* مراجعة الاستيراد */
+.ctImpSum{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:0 0 8px;font-size:13px}.ctImpSum b{color:#7A1F2B;font-size:15px}.ctImpSum label{margin-inline-start:auto}
+.ctImpT td{vertical-align:middle!important}.ctImpT tr.ctImpSame td{color:#9A8F94;background:#FBFAF8}.ctImpT tr.ctImpNew td{background:#F3FAF5}

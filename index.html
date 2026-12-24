@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=dc902f32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=90">
+<link rel="stylesheet" href="theme.css?v=91">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -215,7 +215,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v90</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v91</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -678,7 +678,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </section>
   <div id="ct_content"></div>
   <section class="card" style="margin-top:var(--s3)">
-    <h2 id="ct_statsT">الإحصائية الرقمية لكل بند</h2>
+    <h2 id="ct_statsT">إحصائية الإنجاز</h2>
     <div class="in" id="ct_stats"></div>
   </section>
 </main>
@@ -2861,7 +2861,7 @@ function ctFill(){
   const ys=ctYears(); if(!ys.includes(String(state.cty)))state.cty=ys[0];
   $('#ct_y').innerHTML=ys.map(y=>`<option ${y===String(state.cty)?'selected':''}>${y}</option>`).join('');
   $('#ct_q').innerHTML=`<option value="">السنة كاملة</option>`+[1,2,3,4].map(q=>{const n=ctRows(state.cty,q).length;
-    return `<option value="${q}" ${String(q)===String(state.ctq)?'selected':''}>الربع ${QN[q]}${n?` — ${n} ${n<=10&&n>2?'بنود':'بنداً'}`:''}</option>`}).join('');
+    return `<option value="${q}" ${String(q)===String(state.ctq)?'selected':''}>الربع ${QN[q]}</option>`}).join('');
   const secs=ctSecs(); if(state.ctsec&&!secs.includes(state.ctsec))state.ctsec='';
   $('#ct_sec').innerHTML=`<option value="">كل الأقسام</option>`+secs.map(s=>`<option ${s===state.ctsec?'selected':''}>${esc(s)}</option>`).join('');
   $('#ct_st').innerHTML=`<option value="*">كل الحالات</option>`+CT_ST.map(([k,l])=>`<option value="${k}" ${k===(state.ctst??'*')?'selected':''}>${l}</option>`).join('');
@@ -2870,9 +2870,7 @@ const ctBadge=st=>`<span class="ctSt ct-${st||'none'}">${esc(CT_STL[st||''])}</s
 function ctStatsHtml(S){
   const pct=v=>v===null?'—':`${v}%`;
   const card=(n,l,c)=>`<div class="ctK ${c||''}"><b>${n}</b><span>${l}</span></div>`;
-  return `<div class="ctKs">${card(S.T.n,'إجراء في الخطة')}${card(S.T.ok,'منجز','ok')}${card(S.T.prog+S.T.later,'تحت التنفيذ / مؤجل','wip')}${card(S.T.not,'لم ينجز','bad')}${
-      card(pct(S.T.pct),'نسبة الإنجاز','ok')}${card(S.T.nArt,'مقال منشور')}${card(S.T.readers.toLocaleString('en'),'قراء المقالات')}</div>
-    <div class="ctTW"><table class="ctT ctS"><thead><tr><th>رقم البند</th><th>عدد الإجراءات</th><th>أنجز</th><th>نُفّذ ببديل</th><th>تحت التنفيذ / مؤجل</th><th>لم ينجز</th><th>لم يُحدَّد</th><th>نسبة الإنجاز</th><th>المقالات المنشورة</th><th>قراء المقالات</th></tr></thead><tbody>${
+  return `<div class="ctTW"><table class="ctT ctS"><thead><tr><th>رقم البند</th><th>عدد الإجراءات</th><th>أنجز</th><th>نُفّذ ببديل</th><th>تحت التنفيذ / مؤجل</th><th>لم ينجز</th><th>لم يُحدَّد</th><th>نسبة الإنجاز</th><th>المقالات المنشورة</th><th>قراء المقالات</th></tr></thead><tbody>${
       S.L.map(o=>`<tr><td><span class="ctNo">${esc(o.no)}</span></td><td>${o.n}</td><td>${o.done||'—'}</td><td>${o.alt||'—'}</td><td>${(o.prog+o.later)||'—'}</td><td>${o.not||'—'}</td><td>${o.none||'—'}</td>
         <td>${o.pct===null?'—':`<span class="ctBar"><i style="width:${o.pct}%"></i></span> ${o.pct}%`}</td><td>${o.nArt||'—'}</td><td>${o.readers?o.readers.toLocaleString('en'):'—'}</td></tr>`).join('')
       }<tr class="ctTot"><td>الإجمالي</td><td>${S.T.n}</td><td>${S.T.done}</td><td>${S.T.alt}</td><td>${S.T.prog+S.T.later}</td><td>${S.T.not}</td><td>${S.T.none}</td><td>${pct(S.T.pct)}</td><td>${S.T.nArt}</td><td>${S.T.readers.toLocaleString('en')}</td></tr></tbody></table></div>`;
@@ -2882,8 +2880,8 @@ function ctRender(){
   ctInitSel(); ctFill();
   const L=ctView(), all=ctRows(state.cty,state.ctq);
   $('#ct_cnt').textContent=`${L.length} إجراء`;
-  $('#ct_statsT').textContent=`الإحصائية الرقمية لكل بند — ${ctPer()}`;
-  $('#ct_stats').innerHTML=all.length?ctStatsHtml(ctStats(L)):`<p class="hint" style="margin:0">لا توجد بنود في ${esc(ctPer())}.</p>`;
+  $('#ct_statsT').textContent=`إحصائية الإنجاز — ${ctPer()}`;
+  $('#ct_stats').innerHTML=all.length?ctVisStats(L)+`<details class="cvDet"><summary>الجدول الرقمي التفصيلي لكل بند</summary>${ctStatsHtml(ctStats(L))}</details>`:`<p class="hint" style="margin:0">لا توجد بنود في ${esc(ctPer())}.</p>`;
   const mgr=isManager();
   $('#ct_add').hidden=!mgr&&!mineDept(); $('#ct_copy').hidden=!mgr; $('#ct_imp').hidden=!mgr; $('#ct_meta').hidden=!mgr||!state.ctq;
   const qs=state.ctq?[+state.ctq]:[1,2,3,4];
@@ -2893,7 +2891,7 @@ function ctRender(){
       if((r.dom||'')!==dom){dom=r.dom||''; no=null; h+=`<tr class="ctDom"><td colspan="10">${icon('target')} مجال المكافحة: ${esc(dom||'—')}</td></tr>`}
       const first=r.no!==no; no=r.no;
       const ln=ctIsNet(r)?ctLink(r.artNo):'', nt=ctNoteTxt(r);
-      return h+`<tr class="${first?'ctFirst':''}"><td>${first&&r.no?`<span class="ctNo">${esc(r.no)}</span>`:''}</td><td class="ctAct">${esc(r.act||'')}</td>
+      return h+`<tr class="${first?'ctFirst':''} ${ctNotCls(r)}"><td>${first&&r.no?`<span class="ctNo">${esc(r.no)}</span>`:''}</td><td class="ctAct">${esc(r.act||'')}</td>
         <td>${esc(r.lvl||'')}</td><td>${esc(ctSecNorm(r.sec))}</td><td>${r.st?ctBadge(r.st):''}</td>
         <td>${esc(ctPubTxt(r))}</td><td>${ctArtNo(r)?`<b>${esc(r.artNo)}</b>${r.readers?`<div class="ctNote">${(+r.readers).toLocaleString('en')} قارئ</div>`:''}`:''}</td>
         <td>${ln?`<a class="ctLink" href="${esc(ln)}" target="_blank" rel="noopener">${esc(ln)}</a>`:''}</td>
@@ -3071,31 +3069,58 @@ function ctParseSheet(sh){
     out.push(o)}
   return {y,q,period,pillar,mission,rows:out,name:sh.name};
 }
+/* ── الاستيراد بمراجعة: يُقرأ الملف، ويُطابَق كل صف مع بنود النظام بعنوان «الإجراءات»، ثم يُعرض ما سيُدخَل
+   (تحديث بند موجود أو بند جديد) فيُعتمد المحدد أو يُرجَع الكل ولا يُحفظ شيء ── */
+const ctActKey=t=>impNorm(t||'').replace(/[اأإآلىيةه\s\p{P}\p{S}ـ]/gu,'');
+function ctMatch(cur,o){
+  const k=ctActKey(o.act); if(!k)return null;
+  const same=cur.filter(r=>ctActKey(r.act)===k);
+  return same.find(r=>String(r.no||'').trim()===String(o.no||'').trim())||same[0]||null;
+}
+const CT_IMP_F=[['st','الإجراء',r=>ctStTxt(r)],['pub','تاريخ النشر',r=>r.pub?dmy(r.pub):''],['artNo','رقم المقال',r=>r.artNo||''],['readers','القراء',r=>r.readers??''],
+  ['notes','ملاحظات',r=>[r.proc,r.notes].filter(Boolean).join(' — ')],['sec','القسم',r=>ctSecNorm(r.sec)],['lvl','مستوى المشاركة',r=>r.lvl||'']];
 function ctImportDlg(){
   const inp=document.createElement('input'); inp.type='file'; inp.accept='.xlsx,.docx,.pdf';
   inp.addEventListener('change',async()=>{const f=inp.files&&inp.files[0]; if(!f)return;
-    let P=[]; try{const buf=await f.arrayBuffer(); P=(/\.docx$/i.test(f.name)?await ctReadDocx(buf):/\.pdf$/i.test(f.name)?await ctReadPdf(buf):await ctReadBook(buf)).map(ctParseSheet).filter(Boolean)}catch(e){toast('تعذّرت قراءة الملف: '+e.message,true);return}
+    let P=[]; try{const buf=await f.arrayBuffer(); P=(/\.docx$/i.test(f.name)?await ctReadDocx(buf):/\.pdf$/i.test(f.name)?await ctReadPdf(buf):await ctReadBook(buf)).map(ctParseSheet).filter(Boolean)}
+    catch(e){toast('تعذّرت قراءة الملف: '+e.message,true);return}
     const bad=P.filter(p=>p.err), ok=P.filter(p=>!p.err&&p.rows.length);
-    if(!ok.length){toast(bad[0]?bad[0].err:'لم أجد في الملف جدولاً بنموذج الخطة (رأس فيه «رقم بند» و«الإجراءات»)',true);return}
-    const key=ctKey;
-    const plan=ok.map(p=>{const cur=ctRows(p.y,p.q), m=new Map(cur.map(r=>[key(r),r]));
-      return {...p,add:p.rows.filter(r=>!m.has(key(r))).length,upd:p.rows.filter(r=>m.has(key(r))).length}});
-    offDrawer('استيراد خطة مكافحة الإرهاب',f.name,`<div class="sec"><div class="in">
-      <p class="hint" style="margin:0 0 8px">كل ورقة بنموذج الخطة تُقرأ ربعاً مستقلاً. البند الموجود (نفس الرقم ونص الإجراء) يُحدَّث بما في الملف من إنجاز وبيانات مقال، والجديد يُضاف. لا يُحذف شيء.</p>
-      <table class="ctT"><thead><tr><th>الورقة</th><th>الربع</th><th>البنود</th><th>جديد</th><th>تحديث</th></tr></thead><tbody>${
-        plan.map(p=>`<tr><td>${esc(p.name)}</td><td>الربع ${QN[p.q]} ${p.y}</td><td>${p.rows.length}</td><td>${p.add}</td><td>${p.upd}</td></tr>`).join('')}</tbody></table>
+    if(!ok.length){toast(bad[0]?bad[0].err:'لم أجد في الملف جدولاً بنموذج الخطة (رأس فيه «رقم البند» و«الإجراءات»)',true);return}
+    /* بناء قائمة المراجعة */
+    const items=[];
+    ok.forEach(p=>{const cur=ctRows(p.y,p.q), used=new Set();
+      p.rows.forEach(o=>{let ex=ctMatch(cur.filter(r=>!used.has(r.id)),o); if(ex)used.add(ex.id);
+        const nw={...(ex||{}),...Object.fromEntries(Object.entries(o).filter(([k,v])=>v!==undefined&&v!==''&&k!=='dom'||(k==='dom'&&!ex&&v)))};
+        if(ex&&!o.st)nw.st=ex.st;
+        const ch=ex?CT_IMP_F.filter(([k,,fn])=>String(fn(ex))!==String(fn(nw))).map(([k,l,fn])=>[l,fn(ex),fn(nw)]):[];
+        items.push({p,o,ex,ch,on:!ex||ch.length>0})})});
+    items.sort((a,b)=>((a.ex?(a.ch.length?0:2):1)-(b.ex?(b.ch.length?0:2):1)));
+    const nNew=items.filter(x=>!x.ex).length, nUpd=items.filter(x=>x.ex&&x.ch.length).length, nSame=items.filter(x=>x.ex&&!x.ch.length).length;
+    const row=(x,i)=>`<tr class="${x.ex?(x.ch.length?'':'ctImpSame'):'ctImpNew'}"><td><input type="checkbox" data-impi="${i}" ${x.on?'checked':''} ${x.ex&&!x.ch.length?'disabled':''}></td>
+      <td>الربع ${QN[x.p.q]} ${x.p.y}</td><td><b>${esc(x.o.no||'')}</b></td><td class="ctAct">${esc(String(x.o.act||'').slice(0,120))}</td>
+      <td>${x.ex?(x.ch.length?'<span class="ctSt ct-prog">تحديث بند موجود</span>':'<span class="ctSt">مطابق — لا تغيير</span>'):'<span class="ctSt ct-done">بند جديد</span>'}</td>
+      <td class="ctAct"><small>${x.ex?x.ch.map(([l,a,b])=>`<div><b>${esc(l)}:</b> ${esc(String(a||'—'))} ← <b>${esc(String(b||'—'))}</b></div>`).join(''):esc([ctStTxt(x.o),x.o.pub?dmy(x.o.pub):'',x.o.artNo].filter(Boolean).join(' · '))}</small></td></tr>`;
+    offDrawer('مراجعة الاستيراد قبل الاعتماد',f.name,`<div class="sec"><div class="in">
+      <p class="hint" style="margin:0 0 8px">قُرئ الملف وطوبق كل صف مع بنود النظام بعنوان «الإجراءات». حدّد ما توافق عليه ثم «اعتماد المحدد»، أو «إرجاع» فلا يُحفظ شيء.</p>
+      <div class="ctImpSum"><span><b>${nUpd}</b> تحديث لبند موجود</span><span><b>${nNew}</b> بند جديد</span><span><b>${nSame}</b> مطابق بلا تغيير</span>
+        <label><input type="checkbox" id="ctImpAll" checked> تحديد الكل</label></div>
+      <div class="ctTW" style="max-height:60vh"><table class="ctT ctImpT"><thead><tr><th></th><th>الربع</th><th>البند</th><th>الإجراءات</th><th>النتيجة</th><th>ما سيُدخَل</th></tr></thead><tbody>${items.map(row).join('')}</tbody></table></div>
       ${bad.length?`<p class="hint" style="color:var(--st-bad)">${bad.map(b=>esc(b.err)).join('<br>')}</p>`:''}</div></div>`,
-      `<button class="btn btn-p" id="dSave">استيراد</button><button class="btn" id="dCancel">إلغاء</button>`);
-    $('#dCancel').onclick=closeDrawer;
+      `<button class="btn btn-p" id="dSave">${icon('check')}اعتماد المحدد</button><button class="btn" id="dCancel">إرجاع (عدم الاستيراد)</button>`);
+    $('#dCancel').onclick=()=>{closeDrawer(); toast('أُرجع الملف — لم يُحفظ شيء')};
+    $('#ctImpAll').onchange=e=>$('#dBody').querySelectorAll('[data-impi]:not(:disabled)').forEach(c=>c.checked=e.target.checked);
     $('#dSave').onclick=()=>{let a=0,u=0;
-      plan.forEach(p=>{const cur=ctRows(p.y,p.q), m=new Map(cur.map(r=>[key(r),r])); let ord=cur.reduce((s,x)=>Math.max(s,+x.ord||0),0);
-        p.rows.forEach(o=>{const ex=m.get(key(o));
-          if(ex){['dom','lvl','sched','sec','proc','notes','artNo','artT','readers','pub'].forEach(k=>{if(o[k]!==undefined&&o[k]!=='')ex[k]=o[k]}); if(o.st)ex.st=o.st; u++}
-          else{OFF().tasks.push({id:uid('ct'),led:'ct',y:String(p.y),q:p.q,ord:++ord,...o,at:new Date().toISOString()}); a++}});
-        if(!ctMetaRec(p.y,p.q))OFF().tasks.push({id:`ctq-${p.y}-${p.q}`,led:'ctq',y:String(p.y),q:p.q,pillar:p.pillar||CT_PILLAR,mission:p.mission||CT_MISSION,period:p.period,note:CT_NOTE})});
-      sysLog('استيراد خطة مكافحة الإرهاب',`${f.name}: ${a} جديد، ${u} تحديث`);
-      const p0=plan[plan.length-1]; state.cty=String(p0.y); state.ctq=plan.length>1&&plan.every(p=>p.y===p0.y)?'':String(p0.q);
-      save(); closeDrawer(); ctRender(); toast(`استُورد: ${a} بنداً جديداً، و${u} تحديثاً`)};
+      const sel=new Set([...$('#dBody').querySelectorAll('[data-impi]:checked')].map(c=>+c.dataset.impi));
+      const ords={};
+      items.forEach((x,i)=>{if(!sel.has(i))return; const o=x.o, p=x.p;
+        if(x.ex){const ex=x.ex; ['lvl','sched','sec','proc','notes','artNo','artT','readers','pub'].forEach(k=>{if(o[k]!==undefined&&o[k]!=='')ex[k]=o[k]}); if(o.st)ex.st=o.st; if(!ex.dom&&o.dom)ex.dom=o.dom; u++}
+        else{const kq=p.y+'-'+p.q; ords[kq]=ords[kq]??ctRows(p.y,p.q).reduce((s,r)=>Math.max(s,+r.ord||0),0);
+          OFF().tasks.push({id:uid('ct'),led:'ct',y:String(p.y),q:p.q,ord:++ords[kq],...o,at:new Date().toISOString()}); a++}});
+      ok.forEach(p=>{if(!ctMetaRec(p.y,p.q)&&items.some((x,i)=>x.p===p&&sel.has(i)))OFF().tasks.push({id:`ctq-${p.y}-${p.q}`,led:'ctq',y:String(p.y),q:p.q,pillar:p.pillar||CT_PILLAR,mission:p.mission||CT_MISSION,period:p.period,note:CT_NOTE})});
+      if(!a&&!u){toast('لم يُحدَّد شيء للاعتماد',true);return}
+      sysLog('استيراد خطة مكافحة الإرهاب',`${f.name}: ${a} جديد، ${u} تحديث (بعد المراجعة)`);
+      const p0=ok[ok.length-1]; state.cty=String(p0.y); state.ctq=ok.length>1&&ok.every(p=>p.y===p0.y)?'':String(p0.q);
+      save(); closeDrawer(); ctRender(); toast(`اعتُمد: ${u} تحديثاً، و${a} بنداً جديداً`)};
   });
   inp.click();
 }
@@ -3123,7 +3148,32 @@ function ctGroups(L){
     return {q,M,rows:out,S:ctStats(R).T}}).filter(Boolean);
 }
 const ctFileBase=()=>`${CT_TITLE} - ${ctPer()}${state.ctsec?' - '+state.ctsec:''}`.replace(/[\\/:*?"<>|]/g,'-');
-/* ── PDF (الطباعة) ── */
+/* ── لون البند الذي «لم ينجز»: أخضر واضح حتى يُكتب سبب عدم الإنجاز في الملاحظات، ثم أخضر خفيف ── */
+const ctNotCls=r=>r&&r.st==='not'?(ctNoteTxt(r)?'ctNotR':'ctNot'):'';
+const CT_NOT_FILL={ctNot:'BFE5C9',ctNotR:'EAF6EE'};
+/* ── إحصائية مرئية: الإنجاز حسب البند وحسب القسم وعبر الأرباع، والبنود التي تحتاج متابعة، وقراءات المقالات ── */
+function ctVisStats(L){
+  const S=ctStats(L), T=S.T, pct=v=>v===null?'—':v+'%';
+  const seg=o=>{const n=o.n||1, w=x=>(x/n*100).toFixed(1);
+    return `<div class="cvBar"><i class="g" style="width:${w(o.done+o.alt)}%"></i><i class="a" style="width:${w(o.prog+o.later)}%"></i><i class="r" style="width:${w(o.not)}%"></i><i class="n" style="width:${w(o.none)}%"></i></div>`};
+  const ring=p=>`<div class="cvRing" style="--p:${p||0}"><b>${p===null?'—':p+'%'}</b></div>`;
+  const cards=`<div class="cvKs">${[[T.n,'إجراء في الخطة',''],[T.ok,'منجز','ok'],[T.prog+T.later,'تحت التنفيذ / مؤجل','wip'],[T.not,'لم ينجز','bad'],
+    [pct(T.pct),'نسبة الإنجاز','ok'],[T.nArt,'مقال منشور',''],[T.readers.toLocaleString('en'),'قراء المقالات','']].map(([n,l,c])=>`<div class="cvK ${c}"><b>${n}</b><span>${l}</span></div>`).join('')}</div>`;
+  const byItem=`<div class="cvBox"><h4>الإنجاز حسب البند</h4>${S.L.map(o=>`<div class="cvRow"><span class="cvNo">${esc(o.no)}</span>${seg(o)}<span class="cvP">${pct(o.pct)}</span><small class="cvS">${o.ok} من ${o.n-o.none}</small></div>`).join('')}
+    <div class="cvLeg"><span><i class="g"></i>منجز</span><span><i class="a"></i>تحت التنفيذ / مؤجل</span><span><i class="r"></i>لم ينجز</span><span><i class="n"></i>لم يُحدَّد</span></div></div>`;
+  const D=CT_SECS.map(sec=>{const R=L.filter(r=>ctSecNorm(r.sec)===sec); return R.length?{sec,S:ctStats(R).T}:null}).filter(Boolean);
+  const byDept=`<div class="cvBox"><h4>الإنجاز حسب القسم</h4><div class="cvDepts">${D.map(d=>`<div class="cvDept">${ring(d.S.pct)}<div><b>${esc(d.sec)}</b><small>${d.S.ok} منجز من ${d.S.n-d.S.none}${d.S.not?` · ${d.S.not} لم ينجز`:''}${d.S.nArt?` · ${d.S.nArt} مقال · ${d.S.readers.toLocaleString('en')} قارئ`:''}</small></div></div>`).join('')}</div></div>`;
+  const Q=[1,2,3,4].map(q=>{const R=ctRows(state.cty,q).filter(r=>!state.ctsec||ctSecNorm(r.sec)===state.ctsec); return {q,p:R.length?ctStats(R).T.pct:null,has:R.length>0}});
+  const byQ=`<div class="cvBox"><h4>تطور الإنجاز عبر أرباع ${esc(state.cty)}</h4><div class="cvCols">${Q.map(x=>`<div class="cvCol${+state.ctq===x.q?' on':''}"><div class="cvColB"><i style="height:${x.p||0}%"></i></div><b>${x.has&&x.p!==null?x.p+'%':'—'}</b><small>الربع ${QN[x.q]}</small></div>`).join('')}</div></div>`;
+  const TT={}; ctAll().forEach(r=>{if(r.artNo&&r.artT)TT[r.artNo]=r.artT});
+  const A=new Map(); L.forEach(r=>{if(r.artNo&&ctIsNet(r)){const o=A.get(r.artNo)||{n:r.artNo,t:'',rd:0}; o.t=o.t||r.artT||TT[r.artNo]||''; o.rd=Math.max(o.rd,+r.readers||0); A.set(r.artNo,o)}});
+  const AL=[...A.values()].sort((a,b)=>b.rd-a.rd).slice(0,8), mx=Math.max(1,...AL.map(a=>a.rd));
+  const arts=AL.length?`<div class="cvBox"><h4>قراءات مقالات الشبكة الإسلامية</h4>${AL.map(a=>`<div class="cvRow"><span class="cvArt" title="${esc(a.t)}">${esc(a.t||('مقال '+a.n))}</span><div class="cvBar"><i class="b" style="width:${(a.rd/mx*100).toFixed(1)}%"></i></div><span class="cvP">${a.rd.toLocaleString('en')}</span></div>`).join('')}</div>`:'';
+  const F=L.filter(r=>r.st==='not'||r.st==='prog'||r.st==='later');
+  const fol=`<div class="cvBox cvFol"><h4>بنود تحتاج متابعة <span class="cvCnt">${F.length}</span></h4>${F.length?`<ul class="cvList">${F.map(r=>`<li class="${ctNotCls(r)}"><span class="ctSt ct-${r.st}">${esc(CT_STL[r.st])}</span><b>${esc(r.no||'')}</b> ${esc(String(r.act||'').slice(0,110))}${String(r.act||'').length>110?'…':''}<small>${esc(ctNoteTxt(r)||(r.st==='not'?'لم يُذكر سبب عدم الإنجاز':''))}</small></li>`).join('')}</ul>`:'<p class="hint" style="margin:0">لا توجد — كل البنود منجزة.</p>'}</div>`;
+  return `<div class="cvWrap">${cards}<div class="cvGrid">${byItem}${byDept}${byQ}${arts}</div>${fol}</div>`;
+}
+/* ── PDF: نفس تصميم تقرير المؤسسات العقابية — صندوق بحواف ناعمة وظل خفيف لكل ربع ── */
 function ctPrintHtml(L,blank){
   const G=ctGroups(L); if(!G.length)return '';
   const cg=`<colgroup>${CT_COLS.map(c=>`<col style="width:${c[2]}%">`).join('')}</colgroup>`;
@@ -3131,15 +3181,18 @@ function ctPrintHtml(L,blank){
   let out='';
   G.forEach(g=>{
     const body=g.rows.map(x=>x.dom!==undefined?`<tr class="ctG"><td colspan="${CT_COLS.length}">مجالات المكافحة (الهدف الفرعي): ${esc(x.dom)}</td></tr>`
-      :`<tr>${CT_COLS.map(([k])=>{const v=blank&&CT_FILL.has(k)?'':k==='no'&&!x.first?'':ctCell(x.r,k);
-        return `<td class="c-${k}">${k==='link'&&v?`<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>`:k==='no'&&v?`<b>${esc(v)}</b>`:esc(v)}</td>`}).join('')}</tr>`).join('');
-    out+=`<section class="ctQb">${g.M.pillar?`<div class="ctPil">${esc(g.M.pillar)}</div>`:''}${g.M.mission?`<div class="ctMisP">${esc(g.M.mission)}</div>`:''}
-      <div class="ctPerP">${esc(g.M.period)}</div><table class="ctPT">${cg}${th}<tbody>${body}${blank?'':`<tr class="ctTotR"><td colspan="${CT_COLS.length}">إجمالي الإجراءات: <b>${g.S.n}</b> · المنجز: <b>${g.S.ok}</b>${g.S.pct!==null?` · نسبة الإنجاز: <b>${g.S.pct}%</b>`:''}</td></tr>`}</tbody></table>
-      ${g.M.note?`<p class="ctNoteP">ملحوظة: ${esc(g.M.note)}</p>`:''}</section>`});
+      :`<tr class="${blank?'':ctNotCls(x.r)}">${CT_COLS.map(([k])=>{const v=blank&&CT_FILL.has(k)?'':k==='no'&&!x.first?'':ctCell(x.r,k);
+        return `<td class="c-${k}">${k==='link'&&v?`<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>`:k==='no'&&v?`<span class="rn">${esc(v)}</span>`:k==='st'&&v?`<span class="kch">${esc(v)}</span>`:esc(v)}</td>`}).join('')}</tr>`).join('');
+    out+=`<div class="pblk ctBox"><h3 class="ptbl">${esc(g.M.pillar||`الربع ${QN[g.q]} ${state.cty}`)}<span class="ctPerS">${esc(g.M.period)}</span></h3>
+      ${g.M.mission?`<div class="ctMisB">${esc(g.M.mission)}</div>`:''}
+      <table class="ctPT">${cg}${th}<tbody>${body}${blank?'':`<tr class="ptot"><td colspan="${CT_COLS.length}" class="tl">إجمالي الإجراءات<span class="tpl">${g.S.n}</span><span class="ctTotI">المنجز: <b>${g.S.ok}</b>${g.S.pct!==null?` · نسبة الإنجاز: <b>${g.S.pct}%</b>`:''}</span></td></tr>`}</tbody></table></div>
+      ${g.M.note?`<p class="ctNoteP">ملحوظة: ${esc(g.M.note)}</p>`:''}`});
   if(!blank){const S=ctStats(L), pct=v=>v===null?'—':v+'%';
-    out+=`<section class="ctQb ctStatB"><div class="ctPil">الإحصائية الرقمية لكل بند — ${esc(ctPer())}</div><table class="ctPT ctPS"><thead><tr>${
+    out+=`<div class="pblk ctBox ctStatBox"><h3 class="ptbl">إحصائية الإنجاز — ${esc(ctPer())}</h3><div class="ctVisP">${ctVisStats(L)}</div></div>
+      <div class="pblk ctBox pKeep"><h3 class="ptbl">الجدول الرقمي لكل بند</h3><table class="ctPT ctPS"><thead><tr>${
       ['رقم البند','عدد الإجراءات','أنجز','نُفّذ ببديل','تحت التنفيذ / مؤجل','لم ينجز','نسبة الإنجاز','المقالات المنشورة','قراء المقالات'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${
-      [...S.L,S.T].map((o,i,a)=>`<tr${i===a.length-1?' class="ctTotS"':''}><td><b>${esc(o.no)}</b></td><td>${o.n}</td><td>${o.done}</td><td>${o.alt}</td><td>${o.prog+o.later}</td><td>${o.not}</td><td>${pct(o.pct)}</td><td>${o.nArt}</td><td>${o.readers.toLocaleString('en')}</td></tr>`).join('')}</tbody></table></section>`}
+      S.L.map(o=>`<tr><td><span class="rn">${esc(o.no)}</span></td><td>${o.n}</td><td>${o.done}</td><td>${o.alt}</td><td>${o.prog+o.later}</td><td>${o.not}</td><td>${pct(o.pct)}</td><td>${o.nArt}</td><td>${o.readers.toLocaleString('en')}</td></tr>`).join('')}
+      <tr class="ptot"><td>الإجمالي</td><td>${S.T.n}</td><td>${S.T.done}</td><td>${S.T.alt}</td><td>${S.T.prog+S.T.later}</td><td>${S.T.not}</td><td>${pct(S.T.pct)}</td><td>${S.T.nArt}</td><td>${S.T.readers.toLocaleString('en')}</td></tr></tbody></table></div>`}
   return out;
 }
 function ctPdf(blank){
@@ -3150,54 +3203,64 @@ function ctPdf(blank){
     ${body}</div>`;
   printWithPage(`@page:first{margin-top:8mm}@page{size:A4 landscape;margin:10mm 8mm 13mm 8mm;@bottom-center{content:"وزارة الأوقاف والشؤون الإسلامية — إدارة الدعوة والإرشاد الديني · صفحة " counter(page) " من " counter(pages);font-family:"Sakkal Majalla",serif;font-size:10pt;color:#4A5A6B;direction:rtl}}`);
 }
-/* ── وورد: مستند مستقل بنفس تصميم PDF (حدود رفيعة جداً، ورابط المقال قابل للنقر) ── */
+/* ── وورد: تصميم تقرير المؤسسات (إطار عنابي، عنوان الجدول بخلفية وردية، صفوف متناوبة، خطوط داخلية رفيعة جداً) ── */
 async function ctDocx(blank){
   const L=ctView(), G=ctGroups(L); if(!G.length){toast('لا توجد بنود للتصدير',true);return}
   const logo=await logoPng(792,336).catch(()=>null);
-  const F='Sakkal Majalla', W=16838-2*454, links=[];
+  const F='Sakkal Majalla', W=16838-2*454, links=[], WINE='8A1538';
   const rp=(o={})=>`<w:rPr><w:rFonts w:ascii="${F}" w:hAnsi="${F}" w:cs="${F}"/>${o.b?'<w:b/><w:bCs/>':''}${o.color?`<w:color w:val="${o.color}"/>`:''}${o.u?'<w:u w:val="single"/>':''}<w:sz w:val="${o.sz||21}"/><w:szCs w:val="${o.sz||21}"/>${o.ltr?'':'<w:rtl/>'}</w:rPr>`;
   const run=(t,o)=>`<w:r>${rp(o)}<w:t xml:space="preserve">${xe(t)}</w:t></w:r>`;
   const P=(inner,o={})=>`<w:p><w:pPr>${o.keep?'<w:keepNext/>':''}${o.ltr?'':'<w:bidi/>'}<w:jc w:val="${o.jc||'right'}"/><w:spacing w:before="${o.bf??20}" w:after="${o.af??20}"/></w:pPr>${inner}</w:p>`;
-  const link=url=>{const id='rIdL'+(links.length+1); links.push([id,url]);
-    return `<w:hyperlink r:id="${id}" w:history="1">${run(url,{color:'1F5C99',u:true,sz:17,ltr:true})}</w:hyperlink>`};
-  const bd='w:val="single" w:sz="2" w:space="0" w:color="D9CFC4"';
+  const link=url=>{const id='rIdL'+(links.length+1); links.push([id,url]); return `<w:hyperlink r:id="${id}" w:history="1">${run(url,{color:'1F5C99',u:true,sz:17,ltr:true})}</w:hyperlink>`};
+  const thin='w:val="single" w:sz="2" w:space="0" w:color="E3E3E3"', out_=`w:val="single" w:sz="8" w:space="0" w:color="${WINE}"`;
   const tbl=(cols,rowsXml)=>`<w:tbl><w:tblPr><w:tblW w:w="${W}" w:type="dxa"/><w:bidiVisual/><w:jc w:val="center"/><w:tblLayout w:type="fixed"/>
-    <w:tblBorders><w:top ${bd}/><w:left ${bd}/><w:bottom ${bd}/><w:right ${bd}/><w:insideH ${bd}/><w:insideV ${bd}/></w:tblBorders>
-    <w:tblCellMar><w:top w:w="35" w:type="dxa"/><w:left w:w="70" w:type="dxa"/><w:bottom w:w="35" w:type="dxa"/><w:right w:w="70" w:type="dxa"/></w:tblCellMar></w:tblPr>
-    <w:tblGrid>${cols.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rowsXml}</w:tbl>`;
+    <w:tblBorders><w:top ${out_}/><w:left ${out_}/><w:bottom ${out_}/><w:right ${out_}/><w:insideH ${thin}/><w:insideV ${thin}/></w:tblBorders>
+    <w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr>
+    <w:tblGrid>${cols.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rowsXml}</w:tbl>`+P('',{af:80,bf:0});
   const tc=(w,inner,o={})=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.span>1?`<w:gridSpan w:val="${o.span}"/>`:''}${o.fill?`<w:shd w:val="clear" w:color="auto" w:fill="${o.fill}"/>`:''}<w:vAlign w:val="center"/></w:tcPr>${inner}</w:tc>`;
+  const fullRow=(txt,o)=>`<w:tr><w:trPr>${o.head?'<w:tblHeader/>':''}<w:cantSplit/></w:trPr>${tc(W,P(run(txt,{b:o.b!==false,color:o.color||WINE,sz:o.sz||24}),{jc:'right'}),{span:o.span,fill:o.fill})}</w:tr>`;
   const gw=CT_COLS.map(c=>Math.round(W*c[2]/100));
-  const head=`<w:tr><w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>${CT_COLS.map((c,i)=>tc(gw[i],P(run(c[1],{b:true,color:'7A1F2B',sz:20}),{jc:'center'}),{fill:'F4E4E9'})).join('')}</w:tr>`;
+  const head=`<w:tr><w:trPr><w:tblHeader/><w:cantSplit/><w:trHeight w:val="400"/></w:trPr>${CT_COLS.map((c,i)=>tc(gw[i],P(run(c[1],{b:true,color:WINE,sz:20}),{jc:'center'}),{fill:'F4E4E9'})).join('')}</w:tr>`;
   let body='';
-  /* الترويسة: الشعار يميناً، والعنوان (متوسط) ثم «إدارة الدعوة» أسفله */
   const pic=logo?`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="1512000" cy="641455"/><wp:docPr id="1" name="logo"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="1" name="logo.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdLogo"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1512000" cy="641455"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`:'';
   const c1=Math.round(W*.2), c2=W-2*c1, nb='<w:tcBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/></w:tcBorders>';
-  body+=`<w:tbl><w:tblPr><w:tblW w:w="${W}" w:type="dxa"/><w:bidiVisual/><w:jc w:val="center"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="single" w:sz="6" w:space="0" w:color="C9A227"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders></w:tblPr>
+  body+=`<w:tbl><w:tblPr><w:tblW w:w="${W}" w:type="dxa"/><w:bidiVisual/><w:jc w:val="center"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="single" w:sz="6" w:space="0" w:color="C9A961"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders></w:tblPr>
     <w:tblGrid><w:gridCol w:w="${c1}"/><w:gridCol w:w="${c2}"/><w:gridCol w:w="${c1}"/></w:tblGrid><w:tr>
     <w:tc><w:tcPr><w:tcW w:w="${c1}" w:type="dxa"/>${nb}<w:vAlign w:val="center"/></w:tcPr>${P(pic,{jc:'center'})}</w:tc>
-    <w:tc><w:tcPr><w:tcW w:w="${c2}" w:type="dxa"/>${nb}<w:vAlign w:val="center"/></w:tcPr>${P(run(CT_TITLE,{b:true,color:'7A1F2B',sz:32}),{jc:'center',af:10})}${
-      P(run('إدارة الدعوة والإرشاد الديني',{b:true,color:'8C6A1F',sz:24}),{jc:'center',af:10})}${P(run((blank?'نموذج تعبئة — ':'')+ctPer()+(state.ctsec?' · '+state.ctsec:''),{sz:22,color:'4A3B3F'}),{jc:'center',af:40})}</w:tc>
-    <w:tc><w:tcPr><w:tcW w:w="${c1}" w:type="dxa"/>${nb}</w:tcPr><w:p/></w:tc></w:tr></w:tbl>`+P('',{af:60});
+    <w:tc><w:tcPr><w:tcW w:w="${c2}" w:type="dxa"/>${nb}<w:vAlign w:val="center"/></w:tcPr>${P(run(CT_TITLE,{b:true,color:WINE,sz:32}),{jc:'center',af:10})}${
+      P(run('إدارة الدعوة والإرشاد الديني',{b:true,color:'B08D3C',sz:24}),{jc:'center',af:10})}${P(run((blank?'نموذج تعبئة — ':'')+ctPer()+(state.ctsec?' · '+state.ctsec:''),{sz:22,color:'4A3B3F'}),{jc:'center',af:40})}</w:tc>
+    <w:tc><w:tcPr><w:tcW w:w="${c1}" w:type="dxa"/>${nb}</w:tcPr><w:p/></w:tc></w:tr></w:tbl>`+P('',{af:80});
   G.forEach((g,gi)=>{
     if(gi)body+=`<w:p><w:r><w:br w:type="page"/></w:r></w:p>`;
-    if(g.M.pillar)body+=P(run(g.M.pillar,{b:true,color:'7A1F2B',sz:26}),{keep:true,af:10});
-    if(g.M.mission)body+=P(run(g.M.mission,{sz:22,color:'3B2A2E'}),{keep:true,af:10});
-    body+=P(run(g.M.period,{b:true,color:'8C6A1F',sz:22}),{keep:true,af:60});
-    const rows=g.rows.map(x=>x.dom!==undefined
-      ?`<w:tr><w:trPr><w:cantSplit/></w:trPr>${tc(W,P(run('مجالات المكافحة (الهدف الفرعي): '+x.dom,{b:true,color:'5A1520',sz:21})),{span:CT_COLS.length,fill:'FBF6EC'})}</w:tr>`
-      :`<w:tr><w:trPr><w:cantSplit/></w:trPr>${CT_COLS.map(([k],i)=>{const v=blank&&CT_FILL.has(k)?'':k==='no'&&!x.first?'':ctCell(x.r,k);
-        const inner=k==='link'&&v?P(link(v),{jc:'left',ltr:true}):P(v?run(v,{sz:k==='notes'?19:20,b:k==='no'}):'',{jc:k==='act'||k==='notes'?'right':'center'});
-        return tc(gw[i],inner)}).join('')}</w:tr>`).join('');
-    const tot=blank?'':`<w:tr>${tc(W,P(run(`إجمالي الإجراءات: ${g.S.n} · المنجز: ${g.S.ok}${g.S.pct!==null?` · نسبة الإنجاز: ${g.S.pct}%`:''}`,{b:true,color:'7A1F2B',sz:21})),{span:CT_COLS.length,fill:'F8EEF1'})}</w:tr>`;
-    body+=tbl(gw,head+rows+tot);
-    if(g.M.note)body+=P(run('ملحوظة: '+g.M.note,{sz:20,color:'4A3B3F'}),{bf:60});
+    let bi=0;
+    const rows=fullRow([g.M.pillar||`الربع ${QN[g.q]} ${state.cty}`,g.M.period].filter(Boolean).join('   —   '),{span:CT_COLS.length,fill:'F8EEF1',head:true})
+      +(g.M.mission?fullRow(g.M.mission,{span:CT_COLS.length,fill:'FFFFFF',b:false,color:'3B2A2E',sz:21,head:true}):'')+head
+      +g.rows.map(x=>{if(x.dom!==undefined)return fullRow('مجالات المكافحة (الهدف الفرعي): '+x.dom,{span:CT_COLS.length,fill:'FBF6EC',color:'5A1520',sz:21});
+        const nc=blank?'':ctNotCls(x.r), fill=nc?CT_NOT_FILL[nc]:(bi++%2?'FAFAFA':'');
+        return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${CT_COLS.map(([k],i)=>{const v=blank&&CT_FILL.has(k)?'':k==='no'&&!x.first?'':ctCell(x.r,k);
+          const inner=k==='link'&&v?P(link(v),{jc:'left',ltr:true}):P(v?run(v,{sz:k==='notes'?19:20,b:k==='no'||k==='st',color:k==='no'||k==='st'?WINE:''}):'',{jc:k==='act'||k==='notes'?'right':'center'});
+          return tc(gw[i],inner,{fill})}).join('')}</w:tr>`}).join('')
+      +(blank?'':fullRow(`إجمالي الإجراءات: ${g.S.n}   ·   المنجز: ${g.S.ok}${g.S.pct!==null?`   ·   نسبة الإنجاز: ${g.S.pct}%`:''}`,{span:CT_COLS.length,fill:'F8EEF1'}));
+    body+=tbl(gw,rows);
+    if(g.M.note)body+=P(run('ملحوظة: '+g.M.note,{sz:20,color:'4A3B3F'}),{bf:0,af:60});
   });
   if(!blank){const S=ctStats(L), pct=v=>v===null?'—':v+'%', H=['رقم البند','عدد الإجراءات','أنجز','نُفّذ ببديل','تحت التنفيذ / مؤجل','لم ينجز','نسبة الإنجاز','المقالات المنشورة','قراء المقالات'];
     const sw=H.map(()=>Math.round(W/H.length));
-    body+=P(run('الإحصائية الرقمية لكل بند — '+ctPer(),{b:true,color:'7A1F2B',sz:26}),{keep:true,bf:200,af:60});
-    body+=tbl(sw,`<w:tr><w:trPr><w:tblHeader/></w:trPr>${H.map((h,i)=>tc(sw[i],P(run(h,{b:true,color:'7A1F2B',sz:20}),{jc:'center'}),{fill:'F4E4E9'})).join('')}</w:tr>`+
+    body+=`<w:p><w:r><w:br w:type="page"/></w:r></w:p>`;
+    body+=tbl(sw,fullRow('إحصائية الإنجاز — '+ctPer(),{span:H.length,fill:'F8EEF1',head:true})+`<w:tr><w:trPr><w:tblHeader/></w:trPr>${H.map((h,i)=>tc(sw[i],P(run(h,{b:true,color:WINE,sz:20}),{jc:'center'}),{fill:'F4E4E9'})).join('')}</w:tr>`+
       [...S.L,S.T].map((o,i,a)=>{const last=i===a.length-1; return `<w:tr>${[o.no,o.n,o.done,o.alt,o.prog+o.later,o.not,pct(o.pct),o.nArt,o.readers.toLocaleString('en')]
-        .map((v,j)=>tc(sw[j],P(run(String(v),{b:last||j===0,color:last?'7A1F2B':'',sz:20}),{jc:'center'}),{fill:last?'F8EEF1':''})).join('')}</w:tr>`}).join(''))}
+        .map((v,j)=>tc(sw[j],P(run(String(v),{b:last||j===0,color:last||j===0?WINE:'',sz:20}),{jc:'center'}),{fill:last?'F8EEF1':i%2?'FAFAFA':''})).join('')}</w:tr>`}).join(''));
+    /* حسب القسم */
+    const D=CT_SECS.map(sec=>{const R=L.filter(r=>ctSecNorm(r.sec)===sec); return R.length?[sec,ctStats(R).T]:null}).filter(Boolean);
+    if(D.length){const dw=[Math.round(W*.34),...Array(5).fill(Math.round(W*.132))];
+      body+=tbl(dw,fullRow('الإنجاز حسب القسم',{span:6,fill:'F8EEF1'})+`<w:tr>${['القسم','الإجراءات','المنجز','لم ينجز','نسبة الإنجاز','المقالات'].map((h,i)=>tc(dw[i],P(run(h,{b:true,color:WINE,sz:20}),{jc:'center'}),{fill:'F4E4E9'})).join('')}</w:tr>`+
+        D.map(([sec,t])=>`<w:tr>${[sec,t.n,t.ok,t.not,pct(t.pct),t.nArt].map((v,j)=>tc(dw[j],P(run(String(v),{b:j===0,sz:20}),{jc:j?'center':'right'}))).join('')}</w:tr>`).join(''))}
+    /* بنود تحتاج متابعة */
+    const Fl=L.filter(r=>r.st==='not'||r.st==='prog'||r.st==='later');
+    if(Fl.length){const fw=[Math.round(W*.07),Math.round(W*.13),Math.round(W*.45),Math.round(W*.35)];
+      body+=tbl(fw,fullRow(`بنود تحتاج متابعة (${Fl.length})`,{span:4,fill:'F8EEF1'})+`<w:tr>${['البند','الحالة','الإجراءات','الملاحظات / سبب عدم الإنجاز'].map((h,i)=>tc(fw[i],P(run(h,{b:true,color:WINE,sz:20}),{jc:'center'}),{fill:'F4E4E9'})).join('')}</w:tr>`+
+        Fl.map(r=>{const nc=ctNotCls(r), fill=nc?CT_NOT_FILL[nc]:''; return `<w:tr>${[r.no||'',CT_STL[r.st],r.act||'',ctNoteTxt(r)||(r.st==='not'?'لم يُذكر السبب':'')].map((v,j)=>tc(fw[j],P(run(String(v),{sz:19,b:j<2}),{jc:j>1?'right':'center'}),{fill})).join('')}</w:tr>`}).join(''))}
+  }
   const NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
   const fld=n=>`<w:r>${rp({sz:18})}<w:fldChar w:fldCharType="begin"/></w:r><w:r>${rp({sz:18})}<w:instrText xml:space="preserve"> ${n} </w:instrText></w:r><w:r>${rp({sz:18})}<w:fldChar w:fldCharType="end"/></w:r>`;
   const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${body}<w:sectPr><w:footerReference w:type="default" r:id="rIdF"/><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="567" w:right="454" w:bottom="737" w:left="454" w:header="284" w:footer="284" w:gutter="0"/><w:bidi/></w:sectPr></w:body></w:document>`;
@@ -3214,23 +3277,32 @@ async function ctDocx(blank){
   const nm=(blank?'نموذج تعبئة - ':'')+ctFileBase()+'.docx';
   dl(new Blob([zip(files)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),nm); toast('نُزّل ملف وورد: '+nm);
 }
-/* ── إكسل: مصنف مستقل مرتب ومسطّر بنفس تصميم PDF (اتجاه يمين، عناوين مدمجة، حدود رفيعة جداً، روابط قابلة للنقر) ── */
+/* ── إكسل: تصميم تقرير المؤسسات (عنوان الجدول بخلفية وردية وإطار عنابي أعلاه وأسفله، رأس وردي، صفوف متناوبة، خطوط رفيعة جداً) ── */
 function ctXlsxBook(sheets){
   const col=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
-  const hair=`<left style="hair"><color rgb="FFC9BCAE"/></left><right style="hair"><color rgb="FFC9BCAE"/></right><top style="hair"><color rgb="FFC9BCAE"/></top><bottom style="hair"><color rgb="FFC9BCAE"/></bottom><diagonal/>`;
+  const hair='<left style="hair"><color rgb="FFD9D2CA"/></left><right style="hair"><color rgb="FFD9D2CA"/></right>';
   const A=(h,v,w)=>`<alignment horizontal="${h}" vertical="${v||'center'}"${w?' wrapText="1"':''} readingOrder="2"/>`;
-  /* 0 عادي · 1 رأس · 2 عنوان · 3 إدارة · 4 مجال · 5 وسط · 6 رابط · 7 ركن · 8 إجمالي · 9 فترة · 10 رقم بند */
-  const xf=[[0,0,0,A('right','top',1)],[1,1,1,A('center','center',1)],[2,0,0,A('center','center',1)],[3,0,0,A('center','center',1)],[4,2,1,A('right','center',1)],
-    [0,0,1,A('center','center',1)],[5,0,1,A('left','center',1)],[6,0,0,A('right','center',1)],[4,3,1,A('center','center',1)],[3,0,0,A('right','center',1)],[4,0,1,A('center','center',1)]];
+  /* الأنماط: [خط، تعبئة، حدود، محاذاة]
+     الخطوط: 0 عادي · 1 عنابي عريض · 2 عنوان 16 · 3 ذهبي 12 · 4 مجال · 5 رابط · 6 عنابي 13
+     التعبئة: 0 لا · 2 وردي رأس · 3 عاجي مجال · 4 وردي فاتح · 5 أخضر واضح · 6 أخضر خفيف · 7 رمادي متناوب
+     الحدود: 0 لا · 1 رفيعة جداً · 2 إطار عنابي أعلى · 3 إطار عنابي أسفل */
+  const base={body:[0,0,1,A('right','top',1)],head:[1,2,1,A('center','center',1)],title:[2,0,0,A('center','center',1)],sub:[3,0,0,A('center','center',1)],
+    dom:[4,3,1,A('right','center',1)],ctr:[0,0,1,A('center','center',1)],link:[5,0,1,A('left','center',1)],box:[6,4,2,A('right','center',1)],
+    tot:[1,4,3,A('center','center',1)],mis:[0,0,1,A('right','center',1)],no:[1,0,1,A('center','center',1)],stv:[1,0,1,A('center','center',1)]};
+  const KEYS=Object.keys(base), FILLV={'':null,g:5,l:6,a:7};
+  const xfs=[], xid={};
+  KEYS.forEach(k=>Object.keys(FILLV).forEach(fv=>{const [f,fl,b,al]=base[k]; xid[k+'|'+fv]=xfs.length; xfs.push([f,FILLV[fv]??fl,b,al])}));
   const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-<fonts count="7"><font><sz val="11"/><name val="Sakkal Majalla"/><color rgb="FF2E2327"/></font><font><b/><sz val="11"/><name val="Sakkal Majalla"/><color rgb="FF7A1F2B"/></font>
-<font><b/><sz val="16"/><name val="Sakkal Majalla"/><color rgb="FF7A1F2B"/></font><font><b/><sz val="12"/><name val="Sakkal Majalla"/><color rgb="FF8C6A1F"/></font>
-<font><b/><sz val="11"/><name val="Sakkal Majalla"/><color rgb="FF5A1520"/></font><font><u/><sz val="10"/><name val="Calibri"/><color rgb="FF1F5C99"/></font><font><b/><sz val="13"/><name val="Sakkal Majalla"/><color rgb="FF7A1F2B"/></font></fonts>
-<fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF4E4E9"/><bgColor indexed="64"/></patternFill></fill>
-<fill><patternFill patternType="solid"><fgColor rgb="FFFBF6EC"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF8EEF1"/><bgColor indexed="64"/></patternFill></fill></fills>
-<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>${hair}</border></borders>
+<fonts count="7"><font><sz val="11"/><name val="Sakkal Majalla"/><color rgb="FF2E2327"/></font><font><b/><sz val="11"/><name val="Sakkal Majalla"/><color rgb="FF8A1538"/></font>
+<font><b/><sz val="16"/><name val="Sakkal Majalla"/><color rgb="FF8A1538"/></font><font><b/><sz val="12"/><name val="Sakkal Majalla"/><color rgb="FFB08D3C"/></font>
+<font><b/><sz val="11"/><name val="Sakkal Majalla"/><color rgb="FF5A1520"/></font><font><u/><sz val="10"/><name val="Calibri"/><color rgb="FF1F5C99"/></font><font><b/><sz val="13"/><name val="Sakkal Majalla"/><color rgb="FF8A1538"/></font></fonts>
+<fills count="8"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${['F4E4E9','FBF6EC','F8EEF1','BFE5C9','EAF6EE','FAFAFA'].map(c=>`<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/><bgColor indexed="64"/></patternFill></fill>`).join('')}</fills>
+<borders count="4"><border><left/><right/><top/><bottom/><diagonal/></border>
+<border>${hair}<top style="hair"><color rgb="FFD9D2CA"/></top><bottom style="hair"><color rgb="FFD9D2CA"/></bottom><diagonal/></border>
+<border>${hair}<top style="medium"><color rgb="FF8A1538"/></top><bottom style="hair"><color rgb="FFD9D2CA"/></bottom><diagonal/></border>
+<border>${hair}<top style="hair"><color rgb="FFD9D2CA"/></top><bottom style="medium"><color rgb="FF8A1538"/></bottom><diagonal/></border></borders>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-<cellXfs count="${xf.length}">${xf.map(([f,fl,b,al],i)=>`<xf numFmtId="0" fontId="${f}" fillId="${i===1?2:i===4?3:i===8?4:fl===3?4:0}" borderId="${i===2||i===3||i===7||i===9?0:1}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${al}</xf>`).join('')}</cellXfs>
+<cellXfs count="${xfs.length}">${xfs.map(([f,fl,b,al])=>`<xf numFmtId="0" fontId="${f}" fillId="${fl}" borderId="${b}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${al}</xf>`).join('')}</cellXfs>
 <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
   const files=[
     {name:'[Content_Types].xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`},
@@ -3240,16 +3312,17 @@ function ctXlsxBook(sheets){
     {name:'xl/styles.xml',data:styles}];
   sheets.forEach((s,si)=>{
     const links=[], merges=[], nC=s.w.length;
+    const sid=c=>xid[(c.s||'body')+'|'+(c.f||'')]??0;
     const rowsXml=s.rows.map((r,ri)=>{const R=ri+1;
-      if(r.merge){merges.push(`A${R}:${col(nC-1)}${R}`); r=[r.merge]}
+      if(r.merge){merges.push(`A${R}:${col(nC-1)}${R}`); const m=r.merge; r=[m,...Array(nC-1).fill({v:'',s:m.s,f:m.f})]; r.h=r.h||s.rows[ri].h}
       let lines=1;
-      const cells=r.map((c,ci)=>{if(c==null)return ''; const ref=col(ci)+R, st=c.s||0;
-        if(c.link){links.push([ref,c.link])}
+      const cells=r.map((c,ci)=>{if(c==null)return ''; const ref=col(ci)+R, st=sid(c);
+        if(c.link)links.push([ref,c.link]);
         const txt=c.n!==undefined?String(c.n):String(c.v??'');
-        const wch=r.length===1?s.w.reduce((a,b)=>a+b,0):(s.w[ci]||12); lines=Math.max(lines,Math.ceil((txt.length*1.05)/Math.max(4,wch))||1);
+        const wch=s.rows[ri].merge?s.w.reduce((a,b)=>a+b,0):(s.w[ci]||12); lines=Math.max(lines,Math.ceil((txt.length*1.05)/Math.max(4,wch))||1);
         if(c.n!==undefined&&c.n!=='')return `<c r="${ref}" s="${st}"><v>${+c.n}</v></c>`;
         return `<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${xe(txt)}</t></is></c>`}).join('');
-      const ht=r.h||Math.min(300,Math.max(20,lines*16));
+      const ht=s.rows[ri].h||Math.min(300,Math.max(20,lines*16));
       return `<row r="${R}" ht="${ht}" customHeight="1">${cells}</row>`}).join('');
     const dv=s.dv?`<dataValidations count="1"><dataValidation type="list" allowBlank="1" showDropDown="0" sqref="${s.dv.ref}"><formula1>"${xe(s.dv.list.join(','))}"</formula1></dataValidation></dataValidations>`:'';
     const xml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>
@@ -3267,27 +3340,36 @@ function ctXlsx(blank){
   const L=ctView(), G=ctGroups(L); if(!G.length){toast('لا توجد بنود للتصدير',true);return}
   const W=[9,52,12,18,14,14,12,34,40], sheets=[];
   G.forEach(g=>{
-    const rows=[{merge:{v:CT_TITLE,s:2},h:28},{merge:{v:'إدارة الدعوة والإرشاد الديني',s:3},h:22},{merge:{v:(blank?'نموذج تعبئة — ':'')+`الربع ${QN[g.q]} ${state.cty}`+(state.ctsec?' · '+state.ctsec:''),s:3}},[null],
-      ...(g.M.pillar?[{merge:{v:g.M.pillar,s:7},h:22}]:[]),...(g.M.mission?[{merge:{v:g.M.mission,s:0}}]:[]),{merge:{v:g.M.period,s:9}},
-      CT_COLS.map(c=>({v:c[1],s:1}))];
-    const freeze=rows.length;
-    const first=rows.length+1;
-    g.rows.forEach(x=>{if(x.dom!==undefined){rows.push({merge:{v:'مجالات المكافحة (الهدف الفرعي): '+x.dom,s:4}}); return}
+    const rows=[{merge:{v:CT_TITLE,s:'title'},h:30},{merge:{v:'إدارة الدعوة والإرشاد الديني',s:'sub'},h:22},{merge:{v:(blank?'نموذج تعبئة — ':'')+`الربع ${QN[g.q]} ${state.cty}`+(state.ctsec?' · '+state.ctsec:''),s:'sub'}},[null],
+      {merge:{v:[g.M.pillar||`الربع ${QN[g.q]} ${state.cty}`,g.M.period].filter(Boolean).join('   —   '),s:'box'},h:26},...(g.M.mission?[{merge:{v:g.M.mission,s:'mis'},h:22}]:[]),
+      CT_COLS.map(c=>({v:c[1],s:'head'}))];
+    const freeze=rows.length, first=rows.length+1; let bi=0;
+    g.rows.forEach(x=>{if(x.dom!==undefined){rows.push({merge:{v:'مجالات المكافحة (الهدف الفرعي): '+x.dom,s:'dom'},h:22}); return}
+      const nc=blank?'':ctNotCls(x.r), f=nc==='ctNot'?'g':nc==='ctNotR'?'l':(bi++%2?'a':'');
       rows.push(CT_COLS.map(([k])=>{const v=blank&&CT_FILL.has(k)?'':k==='no'&&!x.first?'':ctCell(x.r,k);
-        return k==='link'&&v?{v,s:6,link:v}:{v,s:k==='act'||k==='notes'?0:k==='no'?10:5}}))});
+        return k==='link'&&v?{v,s:'link',link:v,f}:{v,s:k==='act'||k==='notes'?'body':k==='no'?'no':k==='st'?'stv':'ctr',f}}))});
     const last=rows.length;
-    if(!blank)rows.push({merge:{v:`إجمالي الإجراءات: ${g.S.n} · المنجز: ${g.S.ok}${g.S.pct!==null?` · نسبة الإنجاز: ${g.S.pct}%`:''}`,s:8}});
-    if(g.M.note){rows.push([null]); rows.push({merge:{v:'ملحوظة: '+g.M.note,s:0}})}
+    rows.push(blank?{merge:{v:'',s:'tot'},h:8}:{merge:{v:`إجمالي الإجراءات: ${g.S.n}   ·   المنجز: ${g.S.ok}${g.S.pct!==null?`   ·   نسبة الإنجاز: ${g.S.pct}%`:''}`,s:'tot'},h:24});
+    if(g.M.note){rows.push([null]); rows.push({merge:{v:'ملحوظة: '+g.M.note,s:'mis'}})}
     sheets.push({name:`الربع ${QN[g.q]} ${state.cty}`,rows,w:W,freeze,dv:blank?{ref:`E${first}:E${last}`,list:CT_ST.filter(x=>x[0]).map(x=>x[1])}:null});
   });
   if(!blank){const S=ctStats(L), pct=v=>v===null?'—':v+'%';
-    sheets.push({name:'الإحصائية لكل بند',w:[14,14,10,12,16,10,14,16,16],freeze:5,rows:[{merge:{v:CT_TITLE,s:2},h:28},{merge:{v:'إدارة الدعوة والإرشاد الديني',s:3}},{merge:{v:'الإحصائية الرقمية لكل بند — '+ctPer(),s:7}},[null],
-      ['رقم البند','عدد الإجراءات','أنجز','نُفّذ ببديل','تحت التنفيذ / مؤجل','لم ينجز','نسبة الإنجاز','المقالات المنشورة','قراء المقالات'].map(h=>({v:h,s:1})),
-      ...[...S.L,S.T].map((o,i,a)=>{const s=i===a.length-1?8:5; return [{v:o.no,s:i===a.length-1?8:10},{n:o.n,s},{n:o.done,s},{n:o.alt,s},{n:o.prog+o.later,s},{n:o.not,s},{v:pct(o.pct),s},{n:o.nArt,s},{n:o.readers,s}]})]})}
+    const rows=[{merge:{v:CT_TITLE,s:'title'},h:30},{merge:{v:'إدارة الدعوة والإرشاد الديني',s:'sub'}},[null],{merge:{v:'إحصائية الإنجاز — '+ctPer(),s:'box'},h:26},
+      ['رقم البند','عدد الإجراءات','أنجز','نُفّذ ببديل','تحت التنفيذ / مؤجل','لم ينجز','نسبة الإنجاز','المقالات المنشورة','قراء المقالات'].map(h=>({v:h,s:'head'})),
+      ...S.L.map((o,i)=>{const f=i%2?'a':''; return [{v:o.no,s:'no',f},{n:o.n,s:'ctr',f},{n:o.done,s:'ctr',f},{n:o.alt,s:'ctr',f},{n:o.prog+o.later,s:'ctr',f},{n:o.not,s:'ctr',f},{v:pct(o.pct),s:'ctr',f},{n:o.nArt,s:'ctr',f},{n:o.readers,s:'ctr',f}]}),
+      [{v:'الإجمالي',s:'tot'},{n:S.T.n,s:'tot'},{n:S.T.done,s:'tot'},{n:S.T.alt,s:'tot'},{n:S.T.prog+S.T.later,s:'tot'},{n:S.T.not,s:'tot'},{v:pct(S.T.pct),s:'tot'},{n:S.T.nArt,s:'tot'},{n:S.T.readers,s:'tot'}]];
+    const D=CT_SECS.map(sec=>{const R=L.filter(r=>ctSecNorm(r.sec)===sec); return R.length?[sec,ctStats(R).T]:null}).filter(Boolean);
+    if(D.length){rows.push([null],{merge:{v:'الإنجاز حسب القسم',s:'box'},h:24},['القسم','الإجراءات','المنجز','لم ينجز','نسبة الإنجاز','المقالات','القراء','',''].map(h=>({v:h,s:'head'})),
+      ...D.map(([sec,t])=>[{v:sec,s:'no'},{n:t.n,s:'ctr'},{n:t.ok,s:'ctr'},{n:t.not,s:'ctr'},{v:pct(t.pct),s:'ctr'},{n:t.nArt,s:'ctr'},{n:t.readers,s:'ctr'},{v:'',s:'ctr'},{v:'',s:'ctr'}]),{merge:{v:'',s:'tot'},h:6})}
+    const Fl=L.filter(r=>r.st==='not'||r.st==='prog'||r.st==='later');
+    if(Fl.length){rows.push([null],{merge:{v:`بنود تحتاج متابعة (${Fl.length})`,s:'box'},h:24},['البند','الحالة','الإجراءات','','','','','','الملاحظات / سبب عدم الإنجاز'].map(h=>({v:h,s:'head'})),
+      ...Fl.map(r=>{const nc=ctNotCls(r), f=nc==='ctNot'?'g':nc==='ctNotR'?'l':''; return [{v:r.no||'',s:'no',f},{v:CT_STL[r.st],s:'stv',f},{v:r.act||'',s:'body',f},{v:'',s:'body',f},{v:'',s:'body',f},{v:'',s:'body',f},{v:'',s:'body',f},{v:'',s:'body',f},{v:ctNoteTxt(r)||(r.st==='not'?'لم يُذكر السبب':''),s:'body',f}]}),{merge:{v:'',s:'tot'},h:6})}
+    sheets.push({name:'الإحصائية',w:[30,14,12,12,16,12,14,16,40],freeze:0,rows})}
   const nm=(blank?'نموذج تعبئة - ':'')+ctFileBase()+'.xlsx';
   dl(new Blob([zip(ctXlsxBook(sheets))],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),nm);
   toast(blank?'نُزّل نموذج التعبئة: '+nm:`صُدِّر ${L.length} بنداً`);
 }
+
 /* ── قراءة PDF: قارئ pdf.js من cdnjs عند الحاجة، ثم إعادة بناء الجدول من مواضع النصوص ── */
 async function ctPdfLib(){
   if(window.pdfjsLib)return window.pdfjsLib;
