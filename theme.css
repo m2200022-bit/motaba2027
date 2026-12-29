@@ -917,3 +917,25 @@ html[data-theme] #vTasks #t_cards .tkCard .tkFoot{margin-top:auto}
 #printArea .ctRep table.ctPT td.c-link a{direction:ltr;unicode-bidi:embed;display:inline-block;text-align:left}
 #printArea .pz.ctRep table.ctPT td{border-inline-start:.4pt solid #E4E4E4!important}
 #printArea .pz.ctRep table.ctPT tr>*:first-child{border-inline-start:none!important}
+
+/* ══ v100: مؤشرات المهام صغيرة في سطر «المهام والمتابعات | رزنامة المكتب» ══ */
+html[data-theme] #vTasks .tkTopRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+html[data-theme] #vTasks .tkTopRow>.tTabs{margin:0!important}
+html[data-theme] #vTasks .tkTopRow .tkStats{display:flex!important;flex-wrap:wrap;gap:6px!important;margin:0 auto 0 0!important;grid-template-columns:none!important;align-items:center}
+html[data-theme] #vTasks .tkTopRow .tkStat{min-height:0!important;height:36px!important;padding:0 10px!important;gap:6px!important;border-radius:10px!important;width:auto!important;flex:0 0 auto}
+html[data-theme] #vTasks .tkTopRow .tkStat .ico{width:22px!important;height:22px!important;min-width:22px!important;border-radius:7px!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
+html[data-theme] #vTasks .tkTopRow .tkStat .ico .ic{width:13px!important;height:13px!important}
+html[data-theme] #vTasks .tkTopRow .tkStat>span:last-child{display:flex!important;align-items:baseline;gap:5px}
+html[data-theme] #vTasks .tkTopRow .tkStat .l{font-size:12px!important;margin:0!important;white-space:nowrap}
+html[data-theme] #vTasks .tkTopRow .tkStat .n{font-size:15px!important;line-height:1!important;display:inline!important;margin:0!important}
+html[data-theme] #vTasks .tkTopRow .tkStat .n small{font-size:11px!important}
+html[data-theme] #vTasks .tkTopRow .tkStat::before,html[data-theme] #vTasks .tkTopRow .tkStat::after{display:none!important}
+@media screen and (max-width:900px){html[data-theme] #vTasks .tkTopRow .tkStats{margin:4px 0 0!important;width:100%}}
+/* رقم المهمة في نافذة البريد */
+.mNoBar{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:9px 12px;border-radius:12px;background:#FBF4F6;border:1px solid #EFD9E0;color:#4A1425}
+.mNoBar .ic{width:16px;height:16px;color:var(--brand,#7A1F3D)}
+.mNoBar b{font-size:18px;color:var(--brand,#7A1F3D);letter-spacing:.5px}
+.mNoBar em{font-style:normal;color:#6b5a60;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+/* إبراز بطاقة المهمة عند البحث برقمها */
+#vTasks .tkC.tkHit{box-shadow:0 0 0 3px #C9A227,0 8px 22px rgba(122,31,61,.18)!important;transition:box-shadow .3s}
+.prdBox .g2{margin-top:6px}

@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=dc902f32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=99">
+<link rel="stylesheet" href="theme.css?v=100">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -215,7 +215,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v99</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v100</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -467,7 +467,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   <section class="card tkBar">
     <div class="tkRow">
       <div class="f tkSearch"><label for="t_q" class="sr">بحث</label><svg class="ic"><use href="#i-search"/></svg>
-        <input type="text" id="t_q" placeholder="ابحث عن مهمة أو جهة…"></div>
+        <input type="text" id="t_q" placeholder="ابحث برقم المهمة أو العنوان أو الجهة…"></div>
       <div class="f" id="t_fDeptWrap" style="min-width:140px;max-width:190px"><label for="t_fDept">الجهة</label><select id="t_fDept"></select></div>
       <div class="f" style="min-width:120px;max-width:160px"><label for="t_fKind">النوع</label><select id="t_fKind"></select></div>
       <div class="f" style="min-width:120px;max-width:160px"><label for="t_fSt">الحالة</label><select id="t_fSt">
@@ -1686,16 +1686,23 @@ function tkCloseOld(id){
   o.updates.unshift({at:new Date().toISOString(),by:me.name||me.u,txt:'أُغلقت بعد إنشاء المهمة المكرَّرة التالية'});
 }
 /* إنجاز وإغلاق المهمة مباشرة من صفحة المهام والمتابعات (أو إعادة فتحها) */
+/* إنجاز المهمة ونقلها إلى المنجزات (بعد الموافقة) */
+function tkFinish(t){
+  t.done=true; t.doneAt=todayISO(); t.updates=t.updates||[];
+  t.updates.unshift({at:new Date().toISOString(),by:me.name||me.u,txt:'أُنجزت وأُغلقت المهمة'});
+  {const m=t.memoId&&(OFF().memos||[]).find(x=>x.id===t.memoId); if(m&&!m.done){m.done=true; m.replyDate=m.replyDate||todayISO(); m.doneNo=m.doneNo||t.no||''}}
+  const nx=tkSpawn(t); sysLog('إنجاز مهمة',(t.title||'')+(nx?` · أُنشئت التالية ${nx.due}`:''));
+  return nx;
+}
 function tkToggleDone(id){
   const t=OFF().tasks.find(x=>x.id===id); if(!t)return;
   if(!offCanEdit('tasks',t)){toast('لا تملك صلاحية إغلاق هذه المهمة',true);return}
   if(!t.done){
-    if(!tkAsstOk(t)){toast(`الإنجاز والإغلاق يتطلب اعتماد ${TK_ASST} (منجز ومعتمد) في ردود الجهات`,true); tkGoReps(t.id,TK_ASST); return}
-    if(!confirm(`إنجاز وإغلاق المهمة «${t.title||''}»؟${t.repeat?'\nستُنشأ النسخة التالية تلقائياً.':''}`))return;
-    t.done=true; t.doneAt=todayISO(); t.updates=t.updates||[];
-    t.updates.unshift({at:new Date().toISOString(),by:me.name||me.u,txt:'أُنجزت وأُغلقت المهمة'});
-    {const m=t.memoId&&(OFF().memos||[]).find(x=>x.id===t.memoId); if(m&&!m.done){m.done=true; m.replyDate=m.replyDate||todayISO(); m.doneNo=m.doneNo||t.no||''}}
-    const nx=tkSpawn(t); sysLog('إنجاز مهمة',(t.title||'')+(nx?` · أُنشئت التالية ${nx.due}`:''));
+    const canAsst=isManager()||mineDept()===TK_ASST;
+    if(!tkAsstOk(t)&&!canAsst){toast(`الإنجاز والإغلاق يتطلب اعتماد ${TK_ASST} (منجز ومعتمد) في ردود الجهات`,true); tkGoReps(t.id,TK_ASST); return}
+    if(!confirm(`هل تريد إنجاز المهمة «${t.title||''}»؟${tkAsstOk(t)?'':`\nيُسجَّل اعتماد ${TK_ASST} (منجز ومعتمد).`}\nتُخفى من متابعة المهام وتُنقل إلى المنجزات.${t.repeat?'\nستُنشأ النسخة التالية تلقائياً.':''}`))return;
+    if(!tkAsstOk(t)){t.rep=t.rep||{}; const o=repOf(t,TK_ASST); t.rep[TK_ASST]={...o,done:true,date:o.date||todayISO(),by:me.name||me.u,apBy:me.name||me.u,apAt:todayISO()}}
+    const nx=tkFinish(t); if(0)sysLog('إنجاز مهمة',(t.title||'')+(nx?` · أُنشئت التالية ${nx.due}`:''));
     save(); tRender(); toast(`نُقلت «${(t.title||'').slice(0,30)}» إلى المنجزات${nx?' وأُنشئت التالية بموعد '+nx.due:''}`);
   }else{
     if(!isManager()){toast('إعادة الفتح للمدير فقط',true);return}
@@ -2071,6 +2078,8 @@ const TK_ASST='مكتب المساعد';
 /* مكتب المساعد لا يُحسب ضمن الجهات المطلوب منها الرد؛ اعتماده (منجز ومعتمد) شرط للإنجاز والإغلاق */
 const tkReq=t=>repSecs('tasks',t).filter(d=>d!==TK_ASST);
 const tkPendReq=t=>tkPend(t).filter(d=>d!==TK_ASST);
+/* رقم المهمة للعرض بلا «م-» (يبقى المخزَّن كما هو) */
+const tkNoTxt=t=>String((t&&t.no)||'').replace(/^م\s*-\s*/,'');
 const tkAsstOk=t=>!!((t.rep||{})[TK_ASST]&&(t.rep||{})[TK_ASST].done);
 const tkAsstOnly=t=>!t.done&&tkReq(t).length>0&&!tkPendReq(t).length&&!tkAsstOk(t);
 /* تاريخ إرسال المهمة: تاريخ البداية، وإلا تاريخ تسجيلها */
@@ -2267,6 +2276,7 @@ function tStats(){
     <span class="ico">${ic}</span><span><span class="l">${l}</span><span class="n tnum" style="display:block">${n}</span></span></button>`;
   const svg=d=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   $('#t_stats').innerHTML=
+    (()=>{const st=$('#t_stats'), tb=$('#t_tabs'); if(st&&tb&&!st.closest('.tkTopRow')){const r=document.createElement('div'); r.className='tkTopRow'; tb.parentNode.insertBefore(r,tb); r.appendChild(tb); r.appendChild(st)} return ''})()+
     tile('c-all','all','إجمالي المهام',A.length,svg('<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h4"/>'),'كل المهام المسجَّلة')+
     tile('c-late','late','متأخرة',c('late'),svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),'تجاوزت تاريخ الاستحقاق')+
     tile('c-today','near','تستحق اليوم',nToday,svg('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>'),`تستحق اليوم ${nToday} — والتسليم خلال يوم ${c('near')}`)+
@@ -2363,7 +2373,10 @@ function tTable(){
   const q=$('#t_q').value.trim(), k=$('#t_fKind').value, s=$('#t_fSt').value,
         d=isManager()?$('#t_fDept').value:'', mode=$('#t_view').value;
   const scope=$('#t_scope')?$('#t_scope').value:'open';
+  /* رقم مهمة في البحث (045 أو م-045): تظهر بطاقتها مباشرة ولو كانت منجزة */
+  const qNo=/^(?:م\s*-?\s*)?\d{1,5}$/.test(q)?+q.replace(/\D/g,''):null;
   tView=offAll('tasks').filter(t=>{
+    if(qNo!==null)return +tkNoTxt(t).replace(/\D/g,'')===qNo;
     if(scope==='open'&&t.done)return false;      /* المنجز يغادر المتابعة إلى المنجزات */
     if(scope==='done'&&!t.done)return false;
     if(k&&t.kind!==k)return false;
@@ -2410,7 +2423,7 @@ function tTable(){
       const team=t.secs.length?t.secs.join(' · '):(t.entity||'—');
       return gHd+`<article class="tkC s-${s2.k}${asst?' tkAsst':''} tg${g}">
         <div class="task-ring-row">${progressRing(pct,dn,secs.length)}<div class="task-ring-body">
-        <div class="hd"><span><span class="no tnum">${esc(t.no||'')}</span><span class="kd">· ${esc(t.kind||'')}${t.prio&&t.prio!=='عادية'?' · '+esc(t.prio):''}</span></span>
+        <div class="hd"><span><span class="no tnum">${t.no?'رقم المهمة '+esc(tkNoTxt(t)):''}</span><span class="kd">· ${esc(t.kind||'')}${t.prio&&t.prio!=='عادية'?' · '+esc(t.prio):''}</span></span>
           <span class="tkPill p-${pk}" title="${esc(s2.t)}">${pIc}${esc(pl[0])}</span></div>
         <h4>${esc(t.title||'—')}</h4>
         ${t.fromCal||asst?`<div class="tkBadges">${t.fromCal?'<span class="calChip">من الرزنامة</span>':''}${asst?`<span class="tkAsstTag" title="ردّت الأقسام كلها ولم يبقَ إلا ${TK_ASST}">بقي ${TK_ASST}</span>`:''}</div>`:''}
@@ -3865,7 +3878,10 @@ function openTaskMail(id){
   if(!(t.mail&&t.mail.body)){const tpl=mailTplOf(t); if(tpl)t.mail={...(t.mail||{}),...Object.fromEntries(MAIL_TPL_KEYS.filter(k=>tpl[k]!==undefined).map(k=>[k,tpl[k]]))}}
   const m=t.mail||{}, def=taskMailDefaults(t,true), doneS=taskDoneSecs(t);
   const missing=(t.secs||[]).filter(d=>!doneS.includes(d)&&!splitMails((mailReg()[d]||{}).to).length);
-  offDrawer(`رسالة بريد · ${t.no||''}`,t.title||'',`
+  const noTag=t.no?` (مهمة رقم ${tkNoTxt(t)})`:'';
+  const withNo=v=>{v=String(v||'').trim(); return !noTag||v.includes(`مهمة رقم ${tkNoTxt(t)}`)?v:(v+noTag).trim()};
+  offDrawer(`رسالة بريد · مهمة رقم ${tkNoTxt(t)}`,t.title||'',`
+  ${t.no?`<div class="mNoBar">${icon('tasks')}<span>رقم المهمة</span><b class="tnum">${esc(tkNoTxt(t))}</b><em>${esc(t.title||'')}</em></div>`:''}
   <div class="sec"><h3>${icon('user')}المستلمون</h3><div class="in">
     ${missing.length?`<p class="hint" style="margin:0 0 var(--s2);color:#8c1d18">لا يوجد بريد معتمد لـ: ${esc(missing.join(' · '))}${isManager()?' — أضفه من زر «بريد الأقسام».':''}</p>`:''}
     ${doneS.length?`<div class="fg"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="mSkipDone" checked style="width:auto">
@@ -3878,7 +3894,7 @@ function openTaskMail(id){
         <div class="fg"><label>نسخة (دائماً)</label><input type="text" dir="ltr" style="text-align:left" data-o="mxcc" value="${esc(m.extraCc||'')}"></div>
       </div>
       <p class="hint" style="margin:0">يُحفظ مع هذه المهمة فقط ويُضاف تلقائياً في كل إرسال قادم، ولا يُستبعد عند إنجاز الأقسام.</p></details>
-    <div class="fg"><label>عنوان الرسالة</label><input type="text" data-o="msub" value="${esc(m.subject||t.title||'')}"></div>
+    <div class="fg"><label>عنوان الرسالة</label><input type="text" data-o="msub" value="${esc(withNo(m.subject||t.title||''))}"></div>
   </div></div>
   <div class="sec"><h3>${icon('edit')}نص الرسالة ${help('يُحفظ النص مع هذه المهمة فقط ويظهر جاهزاً في الإرسال القادم. اكتب {الرابط} داخل أي جملة ليحلّ الرابط مكانها.')}</h3><div class="in">
     <div class="mEdBar" id="mEdBar">
@@ -3926,7 +3942,7 @@ function openTaskMail(id){
   const fl=()=>{const tot=FILES.reduce((a,f)=>a+f.size,0); $('#mFileL').innerHTML=FILES.map((f,i)=>`<span class="mFile">${esc(f.name)} <small>${(f.size/1048576).toFixed(f.size<1048576?2:1)} م.ب</small><button type="button" data-rmf="${i}" title="إزالة">×</button></span>`).join('')+(FILES.length?`<small class="hint" style="${tot>20*1048576?'color:#B42318':''}">المجموع ${(tot/1048576).toFixed(1)} م.ب${tot>20*1048576?' — قد يرفضه البريد (الحد غالباً 20–25 م.ب)':''}</small>`:'');
     $('#mFileL').querySelectorAll('[data-rmf]').forEach(b=>b.onclick=()=>{FILES.splice(+b.dataset.rmf,1); fl()})};
   $('#mFiles').addEventListener('change',async e=>{const L=[...(e.target.files||[])]; if(!L.length)return; for(const f of L){const b64=await new Promise(res=>{const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]||''); r.readAsDataURL(f)}); FILES.push({name:f.name,type:f.type,size:f.size,b64})} e.target.value=''; fl()});
-  const read=()=>({to:fv('mto'),cc:fv('mcc'),subject:fv('msub'),body:(ED.innerText||'').replace(/\u00a0/g,' ').replace(/\n{3,}/g,'\n\n').trim(),bodyHtml:mailSanitize(ED.innerHTML),link:fv('mlink'),linkTxt:fv('mlinkTxt'),extraTo:fv('mxto'),extraCc:fv('mxcc')});
+  const read=()=>({to:fv('mto'),cc:fv('mcc'),subject:withNo(fv('msub')),body:(ED.innerText||'').replace(/\u00a0/g,' ').replace(/\n{3,}/g,'\n\n').trim(),bodyHtml:mailSanitize(ED.innerHTML),link:fv('mlink'),linkTxt:fv('mlinkTxt'),extraTo:fv('mxto'),extraCc:fv('mxcc')});
   /* الرابط: يحلّ مكان {الرابط} داخل الجملة، وإلا يُلحق في آخر الرسالة */
   const plainBody=r=>{if(!r.link)return r.body; const tok=r.linkTxt?`${r.linkTxt}: ${r.link}`:r.link;
     return /\{الرابط\}/.test(r.body)?r.body.replace(/\{الرابط\}/g,r.linkTxt?`${r.linkTxt} (${r.link})`:r.link):`${r.body}\n\n${tok}`};
@@ -5559,7 +5575,10 @@ function openReplies(kind,id){
   document.querySelectorAll('#dBody .repFile').forEach(b=>b.addEventListener('click',e=>{e.preventDefault(); e.stopPropagation(); b.closest('.repCard').classList.toggle('open')}));
   const ct=$('#dBody [data-o="adminTxt"]'), cc=$('#dBody [data-o="closeMemo"]');
   if(ct&&cc)ct.addEventListener('input',()=>{if(ct.value.trim())cc.checked=true});
+  let finishTask=false;
   document.querySelectorAll('#dBody [data-rd]').forEach(cb=>cb.addEventListener('change',()=>{
+    /* علامة صح في «مكتب المساعد»: سؤال الإنجاز — «نعم» تحفظ وتُنجز المهمة فتُخفى من المتابعة */
+    if(!isM&&cb.checked&&cb.dataset.rd===TK_ASST&&!o.done&&confirm(`هل تريد إنجاز المهمة «${o.title||''}»؟\nتُخفى من متابعة المهام وتُعتبر منجزة.`)){finishTask=true; setTimeout(()=>$('#dSave').click(),0)}
     const c=cb.closest('.repCard'); c.classList.toggle('on',cb.checked); if(cb.checked)c.classList.remove('open');   /* المنجز والمعتمد يُطوى لتوفير المساحة */
     const b=c.querySelector('.badge'), tx=c.querySelector('[data-rx]');
     b.outerHTML=repBadge(cb.checked,tx&&tx.value);
@@ -5591,6 +5610,7 @@ function openReplies(kind,id){
           o.updates.unshift({at:new Date().toISOString(),by:d,txt:sig})});
     }
     /* ردود الأقسام لا تُنجز المذكرة؛ الإنجاز برد إدارة الدعوة إلى الجهة الطالبة (من هنا أو من التحرير) */
+    if(!isM&&finishTask&&repOf(o,TK_ASST).done&&!o.done){const nx=tkFinish(o); toast(`أُنجزت المهمة ${tkNoTxt(o)} ونُقلت إلى المنجزات${nx?' وأُنشئت التالية':''}`)}
     if(!isM&&req.length&&req.every(d=>repOf(o,d).done)&&repOf(o,TK_ASST).done)o.done=true;
     if(isM&&isManager()&&$('#dBody [data-o="closeMemo"]')){
       const txt=$('#dBody [data-o="adminTxt"]').value.trim(), date=$('#dBody [data-o="adminDate"]').value, no=$('#dBody [data-o="adminNo"]').value.trim();
@@ -5697,6 +5717,36 @@ function schRangeList(R){
     &&(!d||s.dept===d)&&(!dom||schDomain(s)===dom));
 }
 /* قسم نطاق التقرير: الشهر المعروض / ربع / فترة أشهر */
+/* اختيار فترة الطباعة الموحَّد (المهام، الأرشيف، طباعة الأقسام) */
+function prdHTML(p,years){
+  const t=todayISO(), y=+t.slice(0,4), m=+t.slice(5,7), q=Math.ceil(m/3);
+  const Y=[...new Set([y,...(years||[]).map(Number).filter(v=>v>2000&&v<2100)])].sort((a,b)=>b-a);
+  const pad=n=>String(n).padStart(2,'0');
+  return `<div class="prdBox" data-prd="${p}">
+    <div class="fg"><label for="${p}K">فترة الطباعة</label><select id="${p}K">
+      <option value="">الكل — دون تحديد فترة</option><option value="month">حسب الشهر</option><option value="quarter">حسب الربع</option><option value="dates">من تاريخ إلى تاريخ</option></select></div>
+    <div class="g2" id="${p}YM" hidden><div class="fg"><label for="${p}Y">السنة</label><select id="${p}Y">${Y.map(v=>`<option${v===y?' selected':''}>${v}</option>`).join('')}</select></div>
+      <div class="fg" id="${p}Mw"><label for="${p}M">الشهر</label><select id="${p}M">${[1,2,3,4,5,6,7,8,9,10,11,12].map(v=>`<option value="${v}"${v===m?' selected':''}>${MN[v]}</option>`).join('')}</select></div>
+      <div class="fg" id="${p}Qw"><label for="${p}Q">الربع</label><select id="${p}Q">${[1,2,3,4].map(v=>`<option value="${v}"${v===q?' selected':''}>الربع ${QN[v]}</option>`).join('')}</select></div></div>
+    <div class="g2" id="${p}D" hidden><div class="fg"><label for="${p}A">من تاريخ</label><input type="date" id="${p}A" value="${y}-${pad(m)}-01"></div>
+      <div class="fg"><label for="${p}B">إلى تاريخ</label><input type="date" id="${p}B" value="${t}"></div></div>
+    <div class="fieldErr" id="${p}E"></div></div>`;
+}
+function prdWire(p,root){
+  const g=id=>(root||document).querySelector('#'+p+id); const k=g('K'); if(!k)return;
+  const sync=()=>{const v=k.value; g('YM').hidden=v!=='month'&&v!=='quarter'; g('Mw').hidden=v!=='month'; g('Qw').hidden=v!=='quarter'; g('D').hidden=v!=='dates'; g('E').textContent=''};
+  k.onchange=sync; sync();
+}
+/* يعيد null للكل، أو {from,to,label}، أو {err} */
+function prdRead(p,root){
+  const g=id=>(root||document).querySelector('#'+p+id); const k=g('K'); if(!k||!k.value)return null;
+  const pad=n=>String(n).padStart(2,'0'), last=(yy,mm)=>new Date(yy,mm,0).getDate(), y=+g('Y').value;
+  if(k.value==='month'){const m=+g('M').value; return {from:`${y}-${pad(m)}-01`,to:`${y}-${pad(m)}-${last(y,m)}`,label:`شهر ${MN[m]} ${y}`}}
+  if(k.value==='quarter'){const q=+g('Q').value; return {from:`${y}-${pad(q*3-2)}-01`,to:`${y}-${pad(q*3)}-${last(y,q*3)}`,label:`الربع ${QN[q]} ${y} (${monthsOfQ(q).map(m=>MN[m]).join(' · ')})`}}
+  let a=g('A').value, b=g('B').value; if(!a||!b){g('E').textContent='اختر تاريخي البداية والنهاية'; return {err:1}}
+  if(a>b)[a,b]=[b,a]; return {from:a,to:b,label:a===b?`يوم ${dmy(a)}`:`الفترة من ${dmy(a)} إلى ${dmy(b)}`};
+}
+const prdIn=(d,R)=>!R||(!!d&&String(d).slice(0,10)>=R.from&&String(d).slice(0,10)<=R.to);
 function offRangeHTML(page,kind){
   const y=page==='prisons'?ZY():HY(), cm=page==='prisons'?ZM():HM(), q=Math.ceil(cm/3);
   const mA=`${y}-${String(cm).padStart(2,'0')}-01`, mB=`${y}-${String(cm).padStart(2,'0')}-${String(new Date(+y,cm,0).getDate()).padStart(2,'0')}`;
@@ -5862,8 +5912,12 @@ function offReport(page,kind){
   const T={dir:'تقرير الدليل',tasks:'تقرير المهام',arch:'تقرير الأرشيف',schools:'تقرير فعاليات المدارس',
     prisons:'الإحصائية الشهرية للمؤسسات الإصلاحية والعقابية'}[page];
   const ranged=page==='schools'||page==='prisons';
-  offDrawer(T,ranged?'شهر أو ربع أو فترة — طباعة (PDF) أو وورد':'المعروض حالياً بعد التصفية',`
+  const dated=page==='tasks'||page==='arch';
+  const dOf=page==='tasks'?(t=>tkSent(t)||t.due):(m=>m.date);
+  offDrawer(T,ranged?'شهر أو ربع أو فترة — طباعة (PDF) أو وورد':dated?'المعروض بعد التصفية — للكل أو لشهر أو ربع أو فترة':'المعروض حالياً بعد التصفية',`
   ${ranged?offRangeHTML(page,kind):''}
+  ${dated?`<div class="sec"><h3>${icon('cal')}الفترة</h3><div class="in">${prdHTML('opd',(page==='tasks'?tView:aView).map(x=>String(dOf(x)||'').slice(0,4)))}
+    <p class="hint" style="margin:6px 0 0">${page==='tasks'?'تُحسب المهمة في الفترة بتاريخ إرسالها (تاريخ البداية، وإلا تاريخ تسجيلها).':'تُحسب المذكرة في الفترة بتاريخها.'}</p></div></div>`:''}
   <div class="sec"><h3>${icon('print')}صيغة التقرير</h3><div class="in">
     <p class="hint" style="margin:0 0 var(--s3)">${ranged?'الطباعة تُصدر PDF من نافذة الطباعة (حفظ بصيغة PDF)، ووورد ملفاً قابلاً للتعديل. في نطاق الربع أو الفترة تُجمع سجلات كل أشهره.':'يشمل التقرير الصفوف المعروضة الآن بعد التصفية.'}</p>
     <div class="g2">
@@ -5881,6 +5935,21 @@ function offReport(page,kind){
       $('#orErr').textContent=''};
     $('#orKind').onchange=sync; sync()}
   /* النطاق المختار، أو null للشهر المعروض؛ false عند خطأ في التاريخ */
+  if(dated)prdWire('opd');
+  /* فترة المهام/الأرشيف: تُصفّى القائمة المعروضة مؤقتاً ويُكتب اسم الفترة في رأس التقرير */
+  const withPrd=(fn,later)=>{const R=prdRead('opd'); if(R&&R.err)return;
+    if(!signsRead(reportDept()))return; schRepRead();
+    if(!R){closeDrawer(); fn();return}
+    const sv=page==='tasks'?tView:aView, L=sv.filter(x=>prdIn(dOf(x),R));
+    if(!L.length){toast('لا توجد سجلات في '+R.label,true);return}
+    closeDrawer(); if(page==='tasks')tView=L; else aView=L; offRange={from:R.from,to:R.to,label:R.label};
+    const back=()=>{if(page==='tasks')tView=sv; else aView=sv; offRange=null};
+    try{fn()}finally{later?setTimeout(back,400):back()}};
+  if(dated){
+    $('#oPrint').onclick=()=>withPrd(()=>offPrint(page),true);
+    $('#oXls').onclick=()=>withPrd(()=>offXlsx(page));
+    return;
+  }
   const getR=()=>{if(!ranged)return null; const R=offRangeRead(page);
     if(R&&R.err){$('#orErr').textContent=R.err; return false} return R};
   const withRange=(R,fn)=>{offRange=R; try{fn()}finally{offRange=null}};
@@ -6469,7 +6538,7 @@ function offPrint(page,mode){
     return;
   }
   if(!rows.length){toast('لا توجد صفوف في التقرير',true);return}
-  $('#printArea').innerHTML=pHead('إدارة الدعوة والإرشاد الديني',sub,`${rows.length} سجلاً · ${who}`)+stats+
+  $('#printArea').innerHTML=pHead('إدارة الدعوة والإرشاد الديني',sub,`${(page==='tasks'||page==='arch')&&offRange&&offRange.label?esc(offRange.label)+' · ':''}${rows.length} سجلاً · ${who}`)+stats+
     `<table${cls}>${widths?`<colgroup>${widths.map(w=>`<col style="width:${w}">`).join('')}</colgroup>`:''}
      <thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${
       rows.map(r=>`<tr>${r.map((c,j)=>`<td class="${page==='tasks'&&j!==1&&j!==6&&j!==7?'n':''}">${esc(c==null?'':c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
@@ -6577,7 +6646,9 @@ function offWire(){
   on('#d_imp','click',()=>openImport('dir'));
   on('#d_all','change',e=>document.querySelectorAll('.dPick').forEach(x=>x.checked=e.target.checked));
   /* المهام */
-  on('#t_q','input',tTable);
+  on('#t_q','input',()=>{tPg.p=1; tTable(); const q=$('#t_q').value.trim();
+    if(/^(?:م\s*-?\s*)?\d{1,5}$/.test(q)&&tView.length===1){const c=document.querySelector(`#t_cards [data-id="${CSS.escape(tView[0].id)}"]`); const a=c&&c.closest('.tkC');
+      if(a){a.scrollIntoView({behavior:'smooth',block:'center'}); a.classList.add('tkHit'); setTimeout(()=>a.classList.remove('tkHit'),1600)}}});
   ['#t_scope','#t_fKind','#t_fSt','#t_fDept','#t_view'].forEach(s=>on(s,'change',tTable));
   on('#t_clear','click',()=>{$('#t_q').value='';$('#t_fKind').value='';$('#t_fSt').value='';
     $('#t_fDept').value='';$('#t_scope').value='open';tTable()});
@@ -11289,10 +11360,10 @@ function tkMorning(){
 /* ══════════ تذكير الأقسام: رسالة واحدة لكل قسم بكل مهامه المتأخرة ══════════ */
 /* ══════════ طباعة مهام الأقسام: كل قسم على حدة (المهمة · التاريخ · الرد · التأخر) بنفس شكل تقرير المؤسسات ══════════ */
 function tkDeptPrint(o={}){
-  const T=offAll('tasks').filter(t=>t&&!t.done), mine=!isManager()&&mineDept();
+  const T=offAll('tasks').filter(t=>t&&!t.done&&prdIn(tkSent(t)||t.due,o.R)), mine=!isManager()&&mineDept();
   const G={}; T.forEach(t=>repSecs('tasks',t).forEach(d=>{if(d===TK_ASST||(mine&&d!==mine)||(o.dept&&d!==o.dept)||(o.pend&&!tkPend(t).includes(d)))return; (G[d]=G[d]||[]).push(t)}));
   const order=[...deptList(),...Object.keys(G).sort((a,b)=>a.localeCompare(b,'ar'))].filter((d,i,a)=>G[d]&&a.indexOf(d)===i);
-  if(!order.length){toast(o.pend?'لا توجد مهام لم يرد عليها '+(o.dept?'هذا القسم':'أي قسم'):'لا توجد مهام مفتوحة لطباعتها',true);return}
+  if(!order.length){toast((o.pend?'لا توجد مهام لم يرد عليها '+(o.dept?'هذا القسم':'أي قسم'):'لا توجد مهام مفتوحة لطباعتها')+(o.R?' في '+o.R.label:''),true);return}
   const late=(t,d)=>tkPend(t).includes(d)?tkLateDays(t):0, replied=(t,d)=>!tkPend(t).includes(d);
   const SUM=[]; let body='';
   order.forEach((d,di)=>{
@@ -11302,7 +11373,7 @@ function tkDeptPrint(o={}){
     const rows=L.map((t,i)=>{const lt=late(t,d), rp=replied(t,d), n=daysTo(t.due);
       const st=rp?'<span class="tdOk">تم الرد</span>':'<span class="tdNo">لم يرد</span>';
       const dl=rp?'—':lt>0?`<b class="tdLate">${lt} يوم</b>`:(n===null?'بلا موعد':n===0?'اليوم':`باقٍ ${n} يوم`);
-      return `<tr><td class="n">${i+1}</td><td class="n">${esc(t.no||'—')}</td><td class="w rt">${esc(t.title||'')}</td>
+      return `<tr><td class="n">${i+1}</td><td class="n">${esc(tkNoTxt(t)||'—')}</td><td class="w rt">${esc(t.title||'')}</td>
         <td class="n">${esc(dmy(t.start)||'—')}</td><td class="n">${esc(dmy(t.due)||'—')}</td><td class="n">${st}</td><td class="n">${tkRemCount(t,d)||'—'}</td><td class="n">${dl}</td></tr>`}).join('');
     body+=`<div class="pblk${L.length<=12?' pKeep':''}"><h3 class="ptbl">${di+1}. ${esc(d)} — ${L.length} ${L.length===1?'مهمة':L.length===2?'مهمتان':L.length<11?'مهام':'مهمة'}${nL?` · متأخرة: ${nL}`:''}</h3>
       <table><thead><tr><th class="n">م</th><th class="n">رقم المهمة</th><th class="w">المهمة</th><th class="n">تاريخ الإرسال</th><th class="n">تاريخ الاستحقاق</th><th class="n">الرد</th><th class="n">التذكيرات</th><th class="n">التأخر</th></tr></thead>
@@ -11317,7 +11388,7 @@ function tkDeptPrint(o={}){
     <div class="pzHead"><img class="wmark wimg" src="${WZ_LOGO}" alt="وزارة الأوقاف والشؤون الإسلامية">
       <div class="pt"><h1>إدارة الدعوة والإرشاد الديني</h1>
       <h2>مهام ومتابعات الأقسام</h2>
-      <div class="per">${o.pend?'المهام التي لم يرد عليها القسم':'المهام المفتوحة'} حتى ${dmy(todayISO())} — ${o.dept?esc(o.dept):mine?esc(mine):'كل قسم على حدة'}</div></div><div class="wsp"></div></div>
+      <div class="per">${o.pend?'المهام التي لم يرد عليها القسم':'المهام المفتوحة'} ${o.R?esc(o.R.label):'حتى '+dmy(todayISO())} — ${o.dept?esc(o.dept):mine?esc(mine):'كل قسم على حدة'}</div></div><div class="wsp"></div></div>
     ${body}
     <div class="pzFoot">وزارة الأوقاف والشؤون الإسلامية — إدارة الدعوة والإرشاد الديني · تاريخ الطباعة: ${dmy(todayISO())}</div>
   </div>`;
@@ -11328,40 +11399,43 @@ function tkDeptPrint(o={}){
 /* اختيار نطاق الطباعة: كل الأقسام أو قسم بعينه */
 function tkPrintPick(kind){
   const titles={tbl:'طباعة مهام الأقسام — لم يرد',cards:'طباعة بطاقات الأقسام — لم يرد',all:'طباعة بطاقات الأقسام — تم الرد ولم يرد'};
-  const run=dept=>{const o={dept:dept||'',pend:kind!=='all'}; kind==='tbl'?tkDeptPrint(o):tkDeptCardsPrint(o)};
-  const mine=!isManager()&&mineDept(); if(mine){run(mine);return}
+  const run=(dept,R)=>{const o={dept:dept||'',pend:kind!=='all',R:R||null}; kind==='tbl'?tkDeptPrint(o):tkDeptCardsPrint(o)};
+  const mine=!isManager()&&mineDept();
   const T=offAll('tasks').filter(t=>t&&!t.done), C={};
   T.forEach(t=>repSecs('tasks',t).forEach(d=>{if(d===TK_ASST)return; if(kind!=='all'&&!tkPend(t).includes(d))return; C[d]=(C[d]||0)+1}));
   const D=[...deptList(),...Object.keys(C).sort((a,b)=>a.localeCompare(b,'ar'))].filter((d,i,a)=>C[d]&&a.indexOf(d)===i);
-  if(!D.length){toast(kind==='all'?'لا توجد مهام مفتوحة لطباعتها':'لا توجد مهام لم يرد عليها أي قسم',true);return}
+  if(!D.length&&!mine){toast(kind==='all'?'لا توجد مهام مفتوحة لطباعتها':'لا توجد مهام لم يرد عليها أي قسم',true);return}
   let w=document.getElementById('tkAsk'); if(w)w.remove();
   w=document.createElement('div'); w.id='tkAsk';
   w.style.cssText='position:fixed;inset:0;background:rgba(40,10,20,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
   w.innerHTML=`<div style="background:#fff;border-radius:16px;max-width:440px;width:100%;padding:20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.25);border-top:5px solid var(--brand,#7A1F3D);direction:rtl">
     <h3 style="margin:0 0 12px;color:var(--brand,#7A1F3D);font-size:18px">${icon('print')} ${titles[kind]}</h3>
-    <div class="fg"><label for="tpD">الأقسام</label><select id="tpD"><option value="">كل الأقسام (${D.length})</option>${D.map(d=>`<option value="${esc(d)}">${esc(d)} — ${C[d]} ${C[d]===1?'مهمة':C[d]===2?'مهمتان':C[d]<11?'مهام':'مهمة'}</option>`).join('')}</select></div>
+    ${mine?`<p class="hint" style="margin:0 0 8px">القسم: <b>${esc(mine)}</b></p>`:`<div class="fg"><label for="tpD">الأقسام</label><select id="tpD"><option value="">كل الأقسام (${D.length})</option>${D.map(d=>`<option value="${esc(d)}">${esc(d)} — ${C[d]} ${C[d]===1?'مهمة':C[d]===2?'مهمتان':C[d]<11?'مهام':'مهمة'}</option>`).join('')}</select></div>`}
+    ${prdHTML('tpp',T.map(t=>String(tkSent(t)||'').slice(0,4)))}
+    <p class="hint" style="margin:4px 0 0">الفترة بتاريخ إرسال المهمة.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn btn-p" id="tpOk">${icon('print')}طباعة</button><button class="btn" id="tpNo">${icon('close')}إلغاء</button></div></div>`;
   document.body.appendChild(w);
   w.querySelector('#tpNo').onclick=()=>w.remove(); w.onclick=e=>{if(e.target===w)w.remove()};
-  w.querySelector('#tpOk').onclick=()=>{const d=w.querySelector('#tpD').value; w.remove(); run(d)};
+  prdWire('tpp',w);
+  w.querySelector('#tpOk').onclick=()=>{const R=prdRead('tpp',w); if(R&&R.err)return; const d=mine||w.querySelector('#tpD').value; w.remove(); run(d,R)};
 }
 /* ══════════ طباعة بطاقات الأقسام: بطاقة لكل قسم فيها مهامه المفتوحة والمتأخر منها (الأكثر تأخراً أولاً) ══════════ */
 function tkDeptCardsPrint(o={}){
-  const T=offAll('tasks').filter(t=>t&&!t.done), mine=!isManager()&&mineDept();
+  const T=offAll('tasks').filter(t=>t&&!t.done&&prdIn(tkSent(t)||t.due,o.R)), mine=!isManager()&&mineDept();
   const G={}; T.forEach(t=>repSecs('tasks',t).forEach(d=>{if(d===TK_ASST||(mine&&d!==mine)||(o.dept&&d!==o.dept)||(o.pend&&!tkPend(t).includes(d)))return; (G[d]=G[d]||[]).push(t)}));
   const late=(t,d)=>tkPend(t).includes(d)?tkLateDays(t):0, rep=(t,d)=>!tkPend(t).includes(d);
   const S=Object.keys(G).map(d=>{const L=G[d].slice().sort((a,b)=>late(b,d)-late(a,d)||String(a.due||'9').localeCompare(String(b.due||'9')));
     return {d,L,nL:L.filter(t=>late(t,d)>0).length,nP:L.filter(t=>!rep(t,d)).length,mx:Math.max(0,...L.map(t=>late(t,d))),nr:L.reduce((a,t)=>a+tkRemCount(t,d),0)}})
     .sort((a,b)=>b.nL-a.nL||b.mx-a.mx||b.nP-a.nP||a.d.localeCompare(b.d,'ar'));
-  if(!S.length){toast(o.pend?'لا توجد مهام لم يرد عليها '+(o.dept?'هذا القسم':'أي قسم'):'لا توجد مهام مفتوحة لطباعتها',true);return}
+  if(!S.length){toast((o.pend?'لا توجد مهام لم يرد عليها '+(o.dept?'هذا القسم':'أي قسم'):'لا توجد مهام مفتوحة لطباعتها')+(o.R?' في '+o.R.label:''),true);return}
   const W=n=>n===1?'مهمة':n===2?'مهمتان':n<11?'مهام':'مهمة';
   const cards=S.map(x=>{
     const st=x.nL?'late':x.nP?'pend':'ok';
     const rows=x.L.map((t,i)=>{const lt=late(t,x.d), r=rep(t,x.d), n=daysTo(t.due), rc=tkRemCount(t,x.d);
       const tag=r?'<span class="dcT ok">تم الرد</span>':lt>0?`<span class="dcT late">متأخر ${lt} يوم</span>`:`<span class="dcT pend">${n===null?'بلا موعد':n===0?'اليوم':'باقٍ '+n+' يوم'}</span>`;
-      return `<tr${lt>0?' class="isLate"':''}><td class="n">${i+1}</td><td class="n">${esc(t.no||'—')}</td><td class="tt">${esc(t.title||'')}</td><td class="n">${esc(dmy(t.due)||'—')}</td><td class="n">${rc?`✉ ${rc}`:'—'}</td><td class="n">${tag}</td></tr>`}).join('');
+      return `<tr${lt>0?' class="isLate"':''}><td class="n">${i+1}</td><td class="n">${esc(tkNoTxt(t)||'—')}</td><td class="tt">${esc(t.title||'')}</td><td class="n">${esc(dmy(t.due)||'—')}</td><td class="n">${rc?`✉ ${rc}`:'—'}</td><td class="n">${tag}</td></tr>`}).join('');
     return `<div class="dCard ${st}"><div class="dcH"><b>${esc(x.d)}</b><span class="dcS">${x.L.length} ${W(x.L.length)}${x.nL?` · <em>متأخرة ${x.nL}</em> · أقصى تأخر ${x.mx} يوم`:x.nP?` · بانتظار الرد ${x.nP}`:' · تم الرد على الكل'}${x.nr?` · تذكيرات ${x.nr}`:''}</span></div>
-      <table><thead><tr><th class="n">م</th><th class="n">الرقم</th><th>المهمة</th><th class="n">الاستحقاق</th><th class="n">تذكير</th><th class="n">الحالة</th></tr></thead><tbody>${rows}</tbody></table></div>`}).join('');
+      <table><thead><tr><th class="n">م</th><th class="n">رقم المهمة</th><th>المهمة</th><th class="n">الاستحقاق</th><th class="n">تذكير</th><th class="n">الحالة</th></tr></thead><tbody>${rows}</tbody></table></div>`}).join('');
   const tot={n:S.length,l:S.filter(x=>x.nL).length,t:S.reduce((a,x)=>a+x.nL,0)};
   $('#printArea').innerHTML=`<style>
     #printArea .dcGrid{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin:0 8mm}
@@ -11380,13 +11454,13 @@ function tkDeptCardsPrint(o={}){
     #printArea .dCard tr.isLate td{background:#FDF3F1!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     #printArea .dcT{display:inline-block;padding:.4mm 2mm;border-radius:3mm;font-weight:700;font-size:8.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     #printArea .dcT.late{background:#FDE7E4!important;color:#B42318!important}#printArea .dcT.ok{background:#E3F3EA!important;color:#1E7B4F!important}#printArea .dcT.pend{background:#FFF4DE!important;color:#8A5A00!important}
-    #printArea .dcSum{margin:0 8mm 4mm;font-size:10.5pt;color:#4A1425}
+    #printArea .dcBox{margin:2mm 8mm 0;padding:5mm;border:1px solid #E6D8C2;border-radius:5mm;background:#FFFDF9!important;box-shadow:0 1.2mm 3.5mm rgba(74,20,37,.10);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    #printArea .dcBox .dcGrid{margin:0}
   </style><div class="pz pzX tkD">
     <div class="pzHead"><img class="wmark wimg" src="${WZ_LOGO}" alt="وزارة الأوقاف والشؤون الإسلامية">
       <div class="pt"><h1>إدارة الدعوة والإرشاد الديني</h1><h2>بطاقات الأقسام — المهام والمتأخر منها</h2>
-      <div class="per">${o.pend?'المهام التي لم يرد عليها القسم':'كل المهام المفتوحة: تم الرد ولم يرد'} حتى ${dmy(todayISO())} — ${o.dept?esc(o.dept):mine?esc(mine):'بطاقة لكل قسم'}</div></div><div class="wsp"></div></div>
-    <div class="dcSum">${tot.n===1?'قسم واحد':tot.n===2?'قسمان':tot.n+' '+(tot.n<11?'أقسام':'قسماً')} — ${tot.n===1?(tot.l?'عليه':'ليس عليه'):'منها <b>'+tot.l+'</b> عليها'} مهام متأخرة (مجموع المتأخر ${tot.t})، مرتبة من الأكثر تأخراً.</div>
-    <div class="dcGrid"${S.length===1?' style="grid-template-columns:1fr"':''}>${cards}</div>
+      <div class="per">${o.pend?'المهام التي لم يرد عليها':'كل المهام المفتوحة: تم الرد ولم يرد'} حتى تاريخ ${dmy(todayISO())} — ${o.dept?esc(o.dept):mine?esc(mine):S.length===1?esc(S[0].d):'كل الأقسام'}${o.R?' · مهام '+esc(o.R.label):''}</div></div><div class="wsp"></div></div>
+    <div class="dcBox"><div class="dcGrid"${S.length===1?' style="grid-template-columns:1fr"':''}>${cards}</div></div>
     <div class="pzFoot">وزارة الأوقاف والشؤون الإسلامية — إدارة الدعوة والإرشاد الديني · تاريخ الطباعة: ${dmy(todayISO())}</div>
   </div>`;
   const t0=document.title; document.title=`بطاقات الأقسام - ${dmy(todayISO())}`;
