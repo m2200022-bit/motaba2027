@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=dc902f32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=101">
+<link rel="stylesheet" href="theme.css?v=102">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -215,7 +215,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v101</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v102</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -474,6 +474,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
         <option value="">كل الحالات</option><option value="late">متأخرة</option>
         <option value="near">التسليم خلال يوم</option>
         <option value="soon">قاربت على الاستحقاق</option><option value="track">ضمن الوقت</option></select></div>
+      <label class="tkFolSw" title="إخفاء المهام التي غرضها «للمتابعة» من القائمة (تبقى محفوظة وتظهر عند إلغاء الإخفاء)"><input type="checkbox" id="t_hideFol"><span><svg class="ic"><use href="#i-search"/></svg>إخفاء «للمتابعة» <b id="t_folN" class="tnum"></b></span></label>
       <button class="btn" id="t_clear"><svg class="ic"><use href="#i-close"/></svg>إعادة ضبط</button>
       <button class="btn tkIco" data-ttab="cal" title="رزنامة المكتب"><svg class="ic"><use href="#i-cal"/></svg></button>
       <button class="btn tkIco" id="t_report" title="تقرير المهام (طباعة / PDF)"><svg class="ic"><use href="#i-print"/></svg></button>
@@ -1869,6 +1870,11 @@ function offInit(){
   if(!(o.tasks||[]).some(r=>r&&r.led==='flag'&&r.k==='archZero')){
     o.memos=[]; (o.tasks=o.tasks||[]).push({id:'zflag-archzero',led:'flag',k:'archZero',at:new Date().toISOString()});
   }
+  /* مرة واحدة (طلب المستخدم 29-12-2026): كل المهام الحالية «لإجراء اللازم» عدا المهمة 065 «للمتابعة» */
+  if(!(o.tasks||[]).some(r=>r&&r.led==='flag'&&r.k==='purp065')){
+    (o.tasks||[]).forEach(t=>{if(t&&!t.led&&!t.cal&&!t.mailReg&&!t.pagesReg&&+String(t.no||'').replace(/\D/g,'')===65)t.purp='follow'});
+    (o.tasks=o.tasks||[]).push({id:'zflag-purp065',led:'flag',k:'purp065',at:new Date().toISOString()});
+  }
   const m0=+state.hm; if(!(m0>=1&&m0<=12))state.hm=(state.m>=1&&state.m<=12)?state.m:1;
   o.contacts.forEach((c,i)=>{if(!c.id)c.id=uid('c');
     if(c.unit===undefined)c.unit=''; if(c.sec===undefined)c.sec='';});
@@ -2375,8 +2381,11 @@ function tTable(){
   const scope=$('#t_scope')?$('#t_scope').value:'open';
   /* رقم مهمة في البحث (045 أو م-045): تظهر بطاقتها مباشرة ولو كانت منجزة */
   const qNo=/^(?:م\s*-?\s*)?\d{1,5}$/.test(q)?+q.replace(/\D/g,''):null;
+  const hideFol=!!($('#t_hideFol')&&$('#t_hideFol').checked);
+  {const n=offAll('tasks').filter(t=>t.purp==='follow'&&(scope!=='open'||!t.done)).length, el=$('#t_folN'); if(el)el.textContent=n?`(${n})`:''}
   tView=offAll('tasks').filter(t=>{
     if(qNo!==null)return +tkNoTxt(t).replace(/\D/g,'')===qNo;
+    if(hideFol&&t.purp==='follow')return false;
     if(scope==='open'&&t.done)return false;      /* المنجز يغادر المتابعة إلى المنجزات */
     if(scope==='done'&&!t.done)return false;
     if(k&&t.kind!==k)return false;
@@ -2426,7 +2435,7 @@ function tTable(){
         <div class="hd"><span><span class="no tnum" title="رقم المهمة"><b>${esc(tkNoTxt(t))}</b></span><span class="kd">· ${esc(t.kind||'')}${t.prio&&t.prio!=='عادية'?' · '+esc(t.prio):''}</span></span>
           <span class="tkPill p-${pk}" title="${esc(s2.t)}">${pIc}${esc(pl[0])}</span></div>
         <h4>${esc(t.title||'—')}</h4>
-        ${t.fromCal||asst?`<div class="tkBadges">${t.fromCal?'<span class="calChip">من الرزنامة</span>':''}${asst?`<span class="tkAsstTag" title="ردّت الأقسام كلها ولم يبقَ إلا ${TK_ASST}">بقي ${TK_ASST}</span>`:''}</div>`:''}
+        ${t.fromCal||asst||t.purp==='follow'?`<div class="tkBadges">${t.purp==='follow'?'<span class="tkFolTag">للمتابعة</span>':''}${t.fromCal?'<span class="calChip">من الرزنامة</span>':''}${asst?`<span class="tkAsstTag" title="ردّت الأقسام كلها ولم يبقَ إلا ${TK_ASST}">بقي ${TK_ASST}</span>`:''}</div>`:''}
         <div class="ds">${esc(t.det||t.entity||'')}</div></div></div>
         ${secs.length?`<div class="tkRepL"><span>الردود <b class="tnum">${dn} من ${secs.length}</b></span><span class="tkDue">${icon('cal')}<b class="tnum">${esc(t.due||'—')}</b></span></div>
         <div class="tkIdx" title="مؤشر إنجاز ردود الأقسام: ${pct} من 100"><span class="br"><i style="width:${pct}%;background:${pct>=100?'#3B6D11':pct>=50?'var(--primary,#8A1538)':'#C9A227'}"></i></span><b class="tnum">${pct}<small>/100</small></b></div>
@@ -2455,7 +2464,7 @@ function tTable(){
     $('#t_tbody').innerHTML=PV.length?PV.map((t,i0)=>{const i=P0+i0;
       const s2=taskStatus(t);
       return `<tr${tkAsstOnly(t)?' class="tkAsst"':''}><td class="tnum">${i+1}</td><td class="tnum">${esc(tkNoTxt(t)||'')}</td>
-      <td>${esc(t.title||'')}${tkAsstOnly(t)?`<span class="tkAsstTag">بقي ${TK_ASST}</span>`:''}</td><td>${esc(t.kind||'')}</td>
+      <td>${esc(t.title||'')}${t.purp==='follow'?' <span class="tkFolTag">للمتابعة</span>':''}${tkAsstOnly(t)?`<span class="tkAsstTag">بقي ${TK_ASST}</span>`:''}</td><td>${esc(t.kind||'')}</td>
       <td class="tnum">${esc(t.start||'')}</td><td class="tnum">${esc(t.due||'')}</td>
       <td>${esc(t.prio||'')}</td><td>${esc(t.entity||'')}</td><td>${esc(t.secs.join(' · '))}</td>
       <td class="tnum"><button class="rowbtn" data-reps="tasks:${esc(t.id)}">${icon('edit')}الردود ${repCount(t,'tasks')}</button>${
@@ -2494,6 +2503,8 @@ function openTask(id,opts){
       <div class="fg"><label>الأهمية</label><select data-o="prio" ${mgr?'':'disabled'}>${OFF_PRIOS.map(x=>
         `<option ${x===t.prio?'selected':''} value="${esc(x)}">${esc(x)}</option>`).join('')}</select></div>
     </div>
+    <div class="fg"><label>الغرض من المهمة</label><div class="tkPurp">${[['','لإجراء اللازم'],['follow','للمتابعة']].map(([k,l])=>
+      `<label><input type="radio" name="tkPurp" data-purp="${k}" ${(t.purp||'')===k?'checked':''} ${mgr?'':'disabled'}><span>${l}</span></label>`).join('')}</div></div>
     <div class="g2">
       <div class="fg"><label>تاريخ البداية</label><input type="date" data-o="start" value="${esc(t.start||'')}" ${mgr?'':'disabled'}></div>
       <div class="fg"><label>تاريخ الاستحقاق</label><input type="date" data-o="due" value="${esc(t.due||'')}" ${mgr?'':'disabled'}></div>
@@ -2549,6 +2560,7 @@ function openTask(id,opts){
       secs:mgr?readSecs('tsec'):t.secs,
       repeat:mgr?fv('repeat'):(t.repeat||''),
       repAuto:mgr?!!($('#dBody [data-o="repAuto"]')||{}).checked:!!t.repAuto,
+      purp:mgr?((document.querySelector('#dBody [data-purp]:checked')||{}).dataset||{}).purp||'':(t.purp||''),
       done:!!$('#dBody [data-o="done"]').checked,
       updates:(base.updates||[]).slice()};
     if(upd)rec.updates.unshift({at:new Date().toISOString(),by:me.name||me.u,txt:upd});
@@ -6650,6 +6662,9 @@ function offWire(){
     if(/^(?:م\s*-?\s*)?\d{1,5}$/.test(q)&&tView.length===1){const c=document.querySelector(`#t_cards [data-id="${CSS.escape(tView[0].id)}"]`); const a=c&&c.closest('.tkC');
       if(a){a.scrollIntoView({behavior:'smooth',block:'center'}); a.classList.add('tkHit'); setTimeout(()=>a.classList.remove('tkHit'),1600)}}});
   ['#t_scope','#t_fKind','#t_fSt','#t_fDept','#t_view'].forEach(s=>on(s,'change',tTable));
+  /* إخفاء مهام «للمتابعة»: يُحفظ لكل مستخدم على هذا الجهاز */
+  {const hk=()=>KEY+'_hideFol_'+((typeof me!=='undefined'&&me&&me.u)||''); const c=$('#t_hideFol');
+    if(c){c.checked=store.get(hk())==='1'; on('#t_hideFol','change',()=>{store.set(hk(),c.checked?'1':'0'); tPg.p=1; tTable()})}}
   on('#t_clear','click',()=>{$('#t_q').value='';$('#t_fKind').value='';$('#t_fSt').value='';
     $('#t_fDept').value='';$('#t_scope').value='open';tTable()});
   on('#t_add','click',()=>openTask(''));

@@ -953,3 +953,18 @@ html[data-theme] .view .pgChips .l{font-size:12px!important;margin:0!important;w
 html[data-theme] .view .pgChips .ki{width:20px!important;height:20px!important;min-width:20px!important;border-radius:6px!important;padding:0!important;order:-1}
 html[data-theme] .view .pgChips .ki svg,html[data-theme] .view .pgChips .ki .ic{width:12px!important;height:12px!important}
 html[data-theme] .view .pgChips>.annStat::before,html[data-theme] .view .pgChips>.kpi::before,html[data-theme] .view .pgChips>.annStat::after,html[data-theme] .view .pgChips>.kpi::after{display:none!important}
+
+/* ══ v102: الغرض من المهمة (لإجراء اللازم / للمتابعة) ══ */
+.tkPurp{display:flex;gap:8px;flex-wrap:wrap}
+.tkPurp label{display:inline-flex;align-items:center;cursor:pointer;margin:0}
+.tkPurp input{position:absolute;opacity:0;width:1px;height:1px}
+.tkPurp span{display:inline-block;padding:7px 16px;border-radius:999px;border:1px solid #E3D3D8;background:#fff;font-weight:600;font-size:13px;color:#4A1425}
+.tkPurp input:checked+span{background:var(--brand,#7A1F3D);border-color:var(--brand,#7A1F3D);color:#fff}
+.tkPurp input:focus-visible+span{outline:2px solid #C9A227;outline-offset:2px}
+.tkFolTag{display:inline-block;padding:1px 9px;border-radius:999px;background:#E8F0FB;color:#1F4E8C;font-size:11.5px;font-weight:700;border:1px solid #C9DAF2}
+.tkFolSw{display:inline-flex;align-items:center;cursor:pointer;margin:0;align-self:flex-end}
+.tkFolSw input{position:absolute;opacity:0;width:1px;height:1px}
+.tkFolSw span{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;border-radius:10px;border:1px solid #E3D3D8;background:#fff;font-size:13px;font-weight:600;color:#4A1425;white-space:nowrap}
+.tkFolSw span .ic{width:14px;height:14px}
+.tkFolSw input:checked+span{background:#1F4E8C;border-color:#1F4E8C;color:#fff}
+.tkFolSw input:focus-visible+span{outline:2px solid #C9A227;outline-offset:2px}
