@@ -968,3 +968,75 @@ html[data-theme] .view .pgChips>.annStat::before,html[data-theme] .view .pgChips
 .tkFolSw span .ic{width:14px;height:14px}
 .tkFolSw input:checked+span{background:#1F4E8C;border-color:#1F4E8C;color:#fff}
 .tkFolSw input:focus-visible+span{outline:2px solid #C9A227;outline-offset:2px}
+
+/* ══ v103: نافذة «مهمة جديدة» — التصميم المعتمد (عنابي #7A1E3A وذهبي #C9A24F، Tajawal للعناوين وLusail للنص) ══ */
+html[data-theme] .drawer.tkModal{left:50%;top:50%;bottom:auto;right:auto;width:min(1040px,96vw);max-height:92vh;border-radius:14px;overflow:hidden;
+  transform:translate(-50%,-48%) scale(.98);opacity:0;pointer-events:none;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .18s;box-shadow:0 24px 70px rgba(40,10,20,.35);background:#FBF8F3}
+html[data-theme] .drawer.tkModal.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}
+html[data-theme] .drawer.tkModal .dhead{background:linear-gradient(90deg,#7A1E3A,#5E1630)!important;border-bottom:3px solid #C9A24F;padding:12px 18px;align-items:center}
+html[data-theme] .drawer.tkModal .dhead h2{color:#fff!important;font-family:'Tajawal',sans-serif!important;font-size:20px;font-weight:800}
+html[data-theme] .drawer.tkModal .dhead .sub{color:#F1E3C4!important}
+html[data-theme] .drawer.tkModal .dhead .sub:empty{display:none}
+html[data-theme] .drawer.tkModal #dClose{background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)}
+html[data-theme] .drawer.tkModal .dbody{padding:0;background:#FBF8F3}
+html[data-theme] .drawer.tkModal .dbody>.stBox,html[data-theme] .drawer.tkModal .dbody>.sec{margin:12px 18px}
+html[data-theme] .drawer.tkModal .dfoot{justify-content:flex-start;background:#F6F1EA;border-top:1px solid #E8DCCB;padding:12px 18px}
+html[data-theme] .drawer.tkModal .dfoot #dSave{background:#7A1E3A!important;border-color:#7A1E3A!important;color:#fff!important;font-family:'Tajawal',sans-serif;font-weight:800;font-size:15px;padding:10px 26px;border-radius:10px;box-shadow:0 2px 0 #C9A24F}
+html[data-theme] .drawer.tkModal .dfoot #dCancel{font-family:'Tajawal',sans-serif;font-weight:700;padding:10px 22px;border-radius:10px;background:#fff}
+.tkF{display:grid;grid-template-columns:minmax(0,1fr) 300px;font-family:'Lusail',var(--font),sans-serif}
+.tkFMain{padding:16px 18px 10px;min-width:0}
+.tkF label,.tkSideH b{font-family:'Tajawal',sans-serif;font-weight:700;color:#2B1A20}
+.tkF .fg>label{font-size:13.5px;margin-bottom:5px;display:block}
+.tkF .req{color:#B42318;font-style:normal}
+.tkF input[type=text],.tkF input[type=date],.tkF select,.tkF textarea{border:1px solid #E2D6CC;border-radius:10px;background:#fff;min-height:42px;font-family:'Lusail',var(--font),sans-serif;font-size:14px;color:#2B1A20}
+.tkF input:focus,.tkF select:focus,.tkF textarea:focus{outline:none;border-color:#7A1E3A;box-shadow:0 0 0 3px rgba(122,30,58,.12)}
+.tkR1,.tkR2{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-bottom:10px}
+.tkR1>.fg,.tkR2>.fg{flex:0 0 auto;margin:0}
+.tkR1 input[type=date]{width:152px}
+.tkR1 select,.tkR2 select{width:auto;min-width:118px}
+.tkNoF input{width:72px!important;text-align:center;background:#F3ECE4!important;color:#7A1E3A!important;font-weight:700;border-style:dashed!important;cursor:default}
+.tkDays{display:inline-flex;align-items:center;height:42px;padding:0 12px;border-radius:10px;background:#F6E9EE;color:#7A1E3A;font-family:'Tajawal',sans-serif;font-weight:800;font-size:13.5px;white-space:nowrap}
+.tkDays.bad{background:#FDECEA;color:#B42318}
+.tkDays[hidden]{display:none}
+.tkAuto{display:flex!important;align-items:center;gap:7px;font-size:13px;font-weight:500!important;margin:-2px 0 12px;cursor:pointer}
+.tkAuto[hidden]{display:none!important}
+.tkAuto input{width:16px;height:16px;accent-color:#7A1E3A}
+.tkR2 #tkMemo{width:130px;border-color:#C98AA0}
+.tkTitleBox{position:relative;display:flex;align-items:center}
+.tkTitleBox input{height:52px!important;font-size:17px!important;font-weight:600;padding-inline-end:150px!important;width:100%}
+.tkMemoBadge{position:absolute;inset-inline-end:10px;background:#7A1E3A;color:#fff;font-family:'Tajawal',sans-serif;font-weight:700;font-size:12.5px;padding:5px 11px;border-radius:8px;white-space:nowrap;pointer-events:none}
+.tkMemoBadge[hidden]{display:none}
+.tkPrev{margin-top:6px;font-size:12.5px;color:#6B5A60}
+.tkPrev b{color:#7A1E3A}
+.tkPrev[hidden]{display:none}
+.tkR4{display:flex;flex-wrap:wrap;gap:12px 28px;margin:6px 0 12px;align-items:flex-end}
+.tkR4>.fg{margin:0}
+.tkTabs{display:flex;gap:2px;border-bottom:2px solid #E8DCCB}
+.tkTab{margin:0!important;cursor:pointer}
+.tkTab input{position:absolute;opacity:0;width:1px;height:1px}
+.tkTab span{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;font-family:'Tajawal',sans-serif;font-weight:700;font-size:14px;color:#6B5A60;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tkTab span i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.tkTab input:checked+span{color:#7A1E3A;border-bottom-color:#7A1E3A}
+.tkTab input:focus-visible+span{outline:2px solid #C9A24F;outline-offset:2px;border-radius:6px}
+.tkTab input:disabled+span{cursor:default;opacity:.75}
+.tkR5{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:10px;margin-bottom:10px}
+.tkR5>.fg{margin:0}
+.tkF textarea{min-height:90px;resize:vertical}
+.tkF .tkErr{border-color:#B42318!important;box-shadow:0 0 0 3px rgba(180,35,24,.15)!important}
+.tkFSide{border-inline-start:1px solid #E8DCCB;background:#F7F2EC;padding:14px 14px 16px;display:flex;flex-direction:column;min-height:0}
+.tkSideH{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tkSideH b{font-size:15px}
+.tkCnt{background:#7A1E3A;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;font-family:'Tajawal',sans-serif;white-space:nowrap}
+.tkSideA{display:flex;gap:14px;margin:8px 0}
+.tkSideA .lnk{background:none;border:0;padding:0;color:#7A1E3A;font-family:'Tajawal',sans-serif;font-weight:700;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.tkDeptL{background:#fff;border:1px solid #E2D6CC;border-radius:12px;overflow:auto;max-height:58vh}
+.tkDeptL label{display:flex!important;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #EFE6DC;margin:0!important;cursor:pointer;font-size:13.5px;font-weight:700}
+.tkDeptL label:last-child{border-bottom:0}
+.tkDeptL label.on{background:#FBF1F4}
+.tkDeptL input{width:18px;height:18px;flex:0 0 18px;accent-color:#7A1E3A}
+.tkF #tkSmart{margin:-4px 0 10px!important}
+@media (max-width:820px){.tkF{grid-template-columns:1fr}.tkFSide{border-inline-start:0;border-top:1px solid #E8DCCB}.tkR5{grid-template-columns:1fr}}
+/* بطاقات الأقسام: عمود نوع الإجراء */
+#printArea .dCard td.tkAct{white-space:nowrap;font-size:9pt}
+html[data-theme] .drawer.tkModal{z-index:2001!important}
+html[data-theme] #ov.tkModalOv{z-index:2000!important;background:rgba(30,10,18,.45)!important;backdrop-filter:blur(2px)}
