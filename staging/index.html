@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=dc902f32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=100">
+<link rel="stylesheet" href="theme.css?v=101">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -215,7 +215,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v100</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v101</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -2163,7 +2163,7 @@ function tkRemManual(id,d,after){
   const opt=secs.map(x=>`<option${x===d?' selected':''}>${esc(x)}</option>`).join('');
   w.innerHTML=`<div style="background:#fff;border-radius:16px;max-width:480px;width:100%;padding:20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.25);border-top:5px solid var(--brand,#7A1F3D);direction:rtl">
     <h3 style="margin:0 0 4px;color:var(--brand,#7A1F3D);font-size:18px">${icon('mail')} إضافة تذكير على قسم</h3>
-    <p class="hint" style="margin:0 0 12px">${esc((t.no?t.no+' — ':'')+(t.title||''))}</p>
+    <p class="hint" style="margin:0 0 12px">${esc((t.no?tkNoTxt(t)+' — ':'')+(t.title||''))}</p>
     <div class="fg"><label for="trmD">القسم</label><select id="trmD">${opt}</select></div>
     <div class="g2"><div class="fg"><label for="trmV">طريقة التذكير</label><select id="trmV">${TK_REM_VIA.map(v=>`<option>${v}</option>`).join('')}</select></div>
       <div class="fg"><label for="trmT">التاريخ والوقت</label><input id="trmT" type="datetime-local" value="${now}" max="${now}"></div></div>
@@ -2194,7 +2194,7 @@ function tkTaskRemLog(id){
   const t=offAll('tasks').find(x=>x.id===id); if(!t)return;
   const D=Object.entries(t.remind||{}).filter(([d,L])=>L&&L.length);
   const tot=D.reduce((a,[d,L])=>a+L.length,0);
-  offDrawer('سجل التذكيرات',`${t.no?t.no+' — ':''}${t.title||''} · ${tot} تذكير`,
+  offDrawer('سجل التذكيرات',`${t.no?tkNoTxt(t)+' — ':''}${t.title||''} · ${tot} تذكير`,
     D.length?D.map(([d,L])=>`<div class="sec"><h3>${icon('user')}${esc(d)} — أُرسل ${L.length} مرة · آخرها ${tkLbl(L.length)}
       <button type="button" class="btn tkGo" data-tkgo="${esc(t.id)}|${esc(d)}" title="فتح رد ${esc(d)} لتعديل الإنجاز">${icon('edit')}رد القسم — إجراء اللازم</button>${offCanEdit('tasks',t)?`<button type="button" class="btn" data-tkadd="${esc(t.id)}|${esc(d)}" data-from="log" title="تسجيل تذكير جديد على ${esc(d)}">${icon('plus')}تذكير</button>`:''}</h3><div class="in"><div class="remDept" style="margin:0"><table>
       <thead><tr><th>الإرسال</th><th>التاريخ والوقت</th><th>الطريقة</th><th>بواسطة</th></tr></thead><tbody>${
@@ -2360,7 +2360,7 @@ function tkDupDlg(){
   offDrawer('المهام المكررة',`${G.length} ${G.length===1?'مجموعة':'مجموعات'} بنفس العنوان — يُقترح إبقاء المهمة التي عليها ردود وتذكيرات أكثر وحذف الباقي (يذهب إلى سلة المحذوفات 30 يوماً)`,
     G.map(L=>{const best=L.slice().sort((a,b)=>score(b)-score(a))[0];
       return `<div class="sec"><h3>${icon('tasks')}${esc(L[0].title)} <span class="note">${L.length} نسخ</span></h3><div class="in"><table class="gridT"><thead><tr><th>الرقم</th><th>الإرسال</th><th>الاستحقاق</th><th>الردود</th><th>التذكيرات</th><th></th></tr></thead><tbody>${
-        L.map(t=>`<tr${t===best?' style="background:#EEF7F1"':''}><td class="tnum">${esc(t.no||'—')}</td><td class="tnum">${esc(dmy(t.start)||'—')}</td><td class="tnum">${esc(dmy(t.due)||'—')}</td>
+        L.map(t=>`<tr${t===best?' style="background:#EEF7F1"':''}><td class="tnum">${esc(tkNoTxt(t)||'—')}</td><td class="tnum">${esc(dmy(t.start)||'—')}</td><td class="tnum">${esc(dmy(t.due)||'—')}</td>
           <td class="tnum">${esc(repCount(t,'tasks'))}</td><td class="tnum">${Object.values(t.remind||{}).reduce((a,R)=>a+(R||[]).length,0)}</td>
           <td>${t===best?'<span class="chip" style="background:#1E7B4F;color:#fff">يُقترح إبقاؤها</span> ':''}<button type="button" class="rowbtn" data-tkdupdel="${esc(t.id)}" style="color:#B42318">${icon('trash')}حذف</button></td></tr>`).join('')}</tbody></table></div></div>`}).join(''),
     `<button class="btn" id="dCancel">إغلاق</button>`);
@@ -2423,7 +2423,7 @@ function tTable(){
       const team=t.secs.length?t.secs.join(' · '):(t.entity||'—');
       return gHd+`<article class="tkC s-${s2.k}${asst?' tkAsst':''} tg${g}">
         <div class="task-ring-row">${progressRing(pct,dn,secs.length)}<div class="task-ring-body">
-        <div class="hd"><span><span class="no tnum">${t.no?'رقم المهمة '+esc(tkNoTxt(t)):''}</span><span class="kd">· ${esc(t.kind||'')}${t.prio&&t.prio!=='عادية'?' · '+esc(t.prio):''}</span></span>
+        <div class="hd"><span><span class="no tnum" title="رقم المهمة"><b>${esc(tkNoTxt(t))}</b></span><span class="kd">· ${esc(t.kind||'')}${t.prio&&t.prio!=='عادية'?' · '+esc(t.prio):''}</span></span>
           <span class="tkPill p-${pk}" title="${esc(s2.t)}">${pIc}${esc(pl[0])}</span></div>
         <h4>${esc(t.title||'—')}</h4>
         ${t.fromCal||asst?`<div class="tkBadges">${t.fromCal?'<span class="calChip">من الرزنامة</span>':''}${asst?`<span class="tkAsstTag" title="ردّت الأقسام كلها ولم يبقَ إلا ${TK_ASST}">بقي ${TK_ASST}</span>`:''}</div>`:''}
@@ -2454,7 +2454,7 @@ function tTable(){
   }else{
     $('#t_tbody').innerHTML=PV.length?PV.map((t,i0)=>{const i=P0+i0;
       const s2=taskStatus(t);
-      return `<tr${tkAsstOnly(t)?' class="tkAsst"':''}><td class="tnum">${i+1}</td><td class="tnum">${esc(t.no||'')}</td>
+      return `<tr${tkAsstOnly(t)?' class="tkAsst"':''}><td class="tnum">${i+1}</td><td class="tnum">${esc(tkNoTxt(t)||'')}</td>
       <td>${esc(t.title||'')}${tkAsstOnly(t)?`<span class="tkAsstTag">بقي ${TK_ASST}</span>`:''}</td><td>${esc(t.kind||'')}</td>
       <td class="tnum">${esc(t.start||'')}</td><td class="tnum">${esc(t.due||'')}</td>
       <td>${esc(t.prio||'')}</td><td>${esc(t.entity||'')}</td><td>${esc(t.secs.join(' · '))}</td>
@@ -2767,7 +2767,7 @@ function openCal(id,pre){
       style="justify-content:center" ${isNew?'disabled':''}>${icon('edit')}ردود الأقسام (${repCount(calCurrent(c)&&calTaskOf(c,calCurrent(c).key)||c,'tasks')})</button></div>
     ${Object.keys(c.spawned||{}).length?`<p class="hint">المهام المنشأة من هذا البند: ${
       Object.entries(c.spawned).map(([k,tid])=>{const t=OFF().tasks.find(x=>x.id===tid);
-        return t?`<button class="rowbtn" data-off="tasks" data-id="${esc(t.id)}">${esc(t.no||'')}${t.done?' ✓':''}</button>`:''}).join(' ')}</p>`:''}
+        return t?`<button class="rowbtn" data-off="tasks" data-id="${esc(t.id)}">${esc(tkNoTxt(t)||'')}${t.done?' ✓':''}</button>`:''}).join(' ')}</p>`:''}
   </div></div>`,
     mgr?`<button class="btn btn-p" id="dSave">حفظ</button>${!isNew?
       `<button class="btn btn-d" id="dDel">${icon('trash')}حذف</button>`:''}<button class="btn" id="dCancel">إلغاء</button>`
@@ -3797,7 +3797,7 @@ function tkRecDlg(){
     out.length?`<p class="hint" style="margin:0 0 var(--s2)">قُرئت عناوين المهام بعد حذف الشهر والربع والسنة والتاريخ منها؛ ما تكرر بفترات منتظمة يظهر هنا. «إضافة إلى الرزنامة» تفتح البند معبأً (العنوان، التكرار، الأقسام، موعد الفترة القادمة) لتراجعه ثم تحفظه، فيتحول إلى مهمة ويُرسَل التذكير للأقسام قبل موعده تلقائياً.</p>`+
     out.map((r,i)=>{const nx=tkRecNext(r);
       return `<div class="tkRecG"><div class="tkRecH"><b>${esc(r.title)}</b><span class="calChip">${esc(CAL_MODE_L[r.mode])}</span><span class="chip">${r.L.length} مرات</span></div>
-      <div class="tkRecL">${r.L.map(t=>`<button class="rowbtn" data-off="tasks" data-id="${esc(t.id)}" title="${esc(t.title)}">${esc(t.no||'')} · ${esc(dmy(tkDate(t)))}${t.done?' ✓':''}</button>`).join('')}</div>
+      <div class="tkRecL">${r.L.map(t=>`<button class="rowbtn" data-off="tasks" data-id="${esc(t.id)}" title="${esc(t.title)}">${esc(tkNoTxt(t)||'')} · ${esc(dmy(tkDate(t)))}${t.done?' ✓':''}</button>`).join('')}</div>
       <div class="tkRecF"><span>الأقسام: <b>${esc(r.secs.join('، ')||'—')}</b></span><span>الموعد القادم: <b>${esc(dmy(nx.due))}</b></span><span>التذكير: <b>${esc(dmy(calConvertDate({mode:r.mode,lead:{weekly:'',monthly:7,quarterly:14,yearly:30}[r.mode]},nx)))}</b></span>
         <button class="btn btn-p" data-tkrec="${i}">${icon('cal')}إضافة إلى الرزنامة</button></div></div>`}).join('')
     :`<p class="hint">لم أجد مهاماً تتكرر بعناوين متشابهة خارج الرزنامة${covered?` — ${covered} مهمة متكررة موجودة في الرزنامة بالفعل`:''}.</p>`,
@@ -6671,7 +6671,7 @@ function offWire(){
   on('#t_report','click',()=>offReport('tasks'));
   on('#t_deptRep','click',()=>tkPrintPick('tbl'));
   on('#t_deptCards','click',()=>tkPrintPick('cards'));
-  on('#t_deptAll','click',()=>tkPrintPick('all'));
+  on('#t_deptAll','click',()=>tkPrintPick('stats'));
   on('#t_morning','click',tkMorning);
   on('#t_remind','click',tkRemindDlg);
   on('#t_remLog','click',tkRemLog);
@@ -10737,7 +10737,17 @@ function paintHead(){
     <small>${esc(isManager()?'كل الأقسام':(me.dept||me.name))}</small>`;
 }
 const firstPage=()=>PAGES.map(x=>x[0]).find(canSeePlan)||null;
+/* المؤشرات الرقمية في كل الصفحات: شرائح صغيرة في سطر التبويبات (مرة واحدة؛ لا تتغير البيانات) */
+function pgChipsInit(){
+  if(window.__pgChips)return; window.__pgChips=1;
+  const row=(a,b)=>{const A=$(a),B=$(b); if(!A||!B)return; const w=document.createElement('div'); w.className='tabStatRow';
+    A.parentNode.insertBefore(w,A); w.appendChild(A); w.appendChild(B); B.style.marginTop='0'};
+  row('#m_months','#m_stats'); row('#v_months','#v_stats');
+  {const mw=$('#h_months')&&$('#h_months').closest('.mWrap'); if(mw&&$('#h_stats')){mw.id=mw.id||'h_mWrap'; row('#'+mw.id,'#h_stats')}}
+  ['#m_stats','#v_stats','#h_stats','#a_stats','#z_stats','#d_stats'].forEach(k=>{const e=$(k); if(e)e.classList.add('pgChips')});
+}
 function setView(v){
+  try{pgChipsInit()}catch(e){}
   if(!canSeePlan(v))v=firstPage();
   if(!v){                                   /* لا صفحة مفتوحة لهذا الحساب */
     document.querySelectorAll('.view').forEach(m=>m.hidden=true);
@@ -10994,10 +11004,8 @@ const vtMenuHide=()=>{const M=$('#vtMenu'); if(M)M.hidden=true};
       {k:'cards',l:'عرض بطاقات',id:'t_vGrid',on:()=>($('#t_view')||{}).value!=='table'},
       {k:'list',l:'عرض قائمة',id:'t_vList',on:()=>($('#t_view')||{}).value==='table'},
       {sep:1},
-      {k:'print',l:'طباعة تقرير المهام (PDF)',id:'t_report'},
-      {k:'bld',l:'طباعة مهام الأقسام — جدول لكل قسم',id:'t_deptRep'},
       {k:'cards',l:'طباعة بطاقات الأقسام',id:'t_deptCards'},
-      {k:'chart',l:'الإحصاءات — كل البطاقات (تم الرد / لم يرد)',id:'t_deptAll'},
+      {k:'chart',l:'الإحصاءات — المهام التي لم يرد عليها مع إحصائية',id:'t_deptAll'},
       {sep:1},
       {k:'cal',l:'رزنامة المكتب',sel:'[data-ttab="cal"].tkIco'}]]];
   /* الأزرار الأصلية: مخبأ داخل الشريط نفسه (تبقى عناصر الصفحة بمعرّفاتها) */
@@ -11336,7 +11344,7 @@ function tkMorning(){
   const tbl=`<h2 class="psec">أولاً: المهام المفتوحة</h2>
     <table class="evT mrT"><colgroup><col style="width:3%"><col style="width:6%"><col style="width:17%"><col style="width:27%"><col style="width:8%"><col style="width:8%"><col style="width:10%"><col style="width:21%"></colgroup>
     <thead><tr><th>م</th><th>رقم المهمة</th><th>المهمة</th><th>نبذة مختصرة</th><th>تاريخ الإرسال</th><th>الاستحقاق</th><th>الحالة</th><th>الأقسام التي لم ترد</th></tr></thead><tbody>${
-    A.map((t,i)=>`<tr${tkAsstOnly(t)?' class="mrY"':''}><td class="n">${i+1}</td><td>${esc(t.no||'—')}</td><td class="rt"><b>${esc(t.title||'—')}</b></td><td class="rt">${esc(brief(t))||'—'}</td>
+    A.map((t,i)=>`<tr${tkAsstOnly(t)?' class="mrY"':''}><td class="n">${i+1}</td><td>${esc(tkNoTxt(t)||'—')}</td><td class="rt"><b>${esc(t.title||'—')}</b></td><td class="rt">${esc(brief(t))||'—'}</td>
       <td class="dt">${esc(dmy(tkSent(t))||'—')}</td><td class="dt">${esc(dmy(t.due)||'—')}</td><td>${stat(t)}</td><td class="rt">${pendCell(t)}</td></tr>`).join('')}
     </tbody></table>`;
   const tbl2=DL.length?`<h2 class="psec">ثانياً: الأقسام التي عليها مهام متأخرة</h2>
@@ -11359,6 +11367,13 @@ function tkMorning(){
 
 /* ══════════ تذكير الأقسام: رسالة واحدة لكل قسم بكل مهامه المتأخرة ══════════ */
 /* ══════════ طباعة مهام الأقسام: كل قسم على حدة (المهمة · التاريخ · الرد · التأخر) بنفس شكل تقرير المؤسسات ══════════ */
+/* عنوان طباعة الأقسام داخل مربع عنابي */
+function tkDeptTitle(name){
+  const n=String(name||'').trim();
+  return n?`مهام ومتابعات ${/^قسم\s/.test(n)?'':'قسم '}${n}`:'مهام ومتابعات أقسام إدارة الدعوة والإرشاد الديني';
+}
+const TK_TTL_CSS=`#printArea .tkTtl{display:inline-block;background:#7A1F3D!important;color:#fff!important;font-size:16pt;font-weight:700;padding:2.6mm 9mm;border-radius:3mm;border-bottom:1.2mm solid #CFAE6E;-webkit-print-color-adjust:exact;print-color-adjust:exact;line-height:1.5}
+  #printArea .tkTtl small{display:block;font-size:10pt;font-weight:400;color:#F7E9D0!important}`;
 function tkDeptPrint(o={}){
   const T=offAll('tasks').filter(t=>t&&!t.done&&prdIn(tkSent(t)||t.due,o.R)), mine=!isManager()&&mineDept();
   const G={}; T.forEach(t=>repSecs('tasks',t).forEach(d=>{if(d===TK_ASST||(mine&&d!==mine)||(o.dept&&d!==o.dept)||(o.pend&&!tkPend(t).includes(d)))return; (G[d]=G[d]||[]).push(t)}));
@@ -11384,11 +11399,9 @@ function tkDeptPrint(o={}){
       SUM.map((x,i)=>`<tr><td class="n">${i+1}</td><td class="w rt">${esc(x.d)}</td><td class="n">${x.n}</td><td class="n">${x.nR}</td><td class="n">${x.n-x.nR}</td>
         <td class="n">${x.nL?`<b class="tdLate">${x.nL}</b>`:'0'}</td><td class="n">${x.mx?`${x.mx} يوم`:'—'}</td></tr>`).join('')}
       <tr class="ptot"><td colspan="2">الإجمالي</td><td class="n">${tot('n')}</td><td class="n">${tot('nR')}</td><td class="n">${tot('n')-tot('nR')}</td><td class="n">${tot('nL')}</td><td class="n">${SUM.length?Math.max(...SUM.map(x=>x.mx))+' يوم':'—'}</td></tr></tbody></table></div>`;
-  $('#printArea').innerHTML=`<style>#printArea .tkD td.n,#printArea .tkD th.n{white-space:nowrap!important}#printArea .tdLate{color:#B42318!important}#printArea .tdNo{color:#B42318!important;font-weight:700}#printArea .tdOk{color:#1E7B4F!important;font-weight:700}#printArea .pz td.rt{text-align:right!important}</style><div class="pz pzX tkD">
+  $('#printArea').innerHTML=`<style>${TK_TTL_CSS}#printArea .tkD td.n,#printArea .tkD th.n{white-space:nowrap!important}#printArea .tdLate{color:#B42318!important}#printArea .tdNo{color:#B42318!important;font-weight:700}#printArea .tdOk{color:#1E7B4F!important;font-weight:700}#printArea .pz td.rt{text-align:right!important}</style><div class="pz pzX tkD">
     <div class="pzHead"><img class="wmark wimg" src="${WZ_LOGO}" alt="وزارة الأوقاف والشؤون الإسلامية">
-      <div class="pt"><h1>إدارة الدعوة والإرشاد الديني</h1>
-      <h2>مهام ومتابعات الأقسام</h2>
-      <div class="per">${o.pend?'المهام التي لم يرد عليها القسم':'المهام المفتوحة'} ${o.R?esc(o.R.label):'حتى '+dmy(todayISO())} — ${o.dept?esc(o.dept):mine?esc(mine):'كل قسم على حدة'}</div></div><div class="wsp"></div></div>
+      <div class="pt"><div class="tkTtl">${esc(tkDeptTitle(o.dept||mine||(order.length===1?order[0]:'')))}${o.R?`<small>${esc(o.R.label)}</small>`:''}</div></div><div class="wsp"></div></div>
     ${body}
     <div class="pzFoot">وزارة الأوقاف والشؤون الإسلامية — إدارة الدعوة والإرشاد الديني · تاريخ الطباعة: ${dmy(todayISO())}</div>
   </div>`;
@@ -11398,8 +11411,8 @@ function tkDeptPrint(o={}){
 }
 /* اختيار نطاق الطباعة: كل الأقسام أو قسم بعينه */
 function tkPrintPick(kind){
-  const titles={tbl:'طباعة مهام الأقسام — لم يرد',cards:'طباعة بطاقات الأقسام — لم يرد',all:'طباعة بطاقات الأقسام — تم الرد ولم يرد'};
-  const run=(dept,R)=>{const o={dept:dept||'',pend:kind!=='all',R:R||null}; kind==='tbl'?tkDeptPrint(o):tkDeptCardsPrint(o)};
+  const titles={tbl:'طباعة مهام الأقسام — لم يرد',cards:'طباعة بطاقات الأقسام — لم يرد',all:'طباعة بطاقات الأقسام — تم الرد ولم يرد',stats:'الإحصاءات — المهام التي لم يرد عليها'};
+  const run=(dept,R)=>{const o={dept:dept||'',pend:kind!=='all',stats:kind==='stats',R:R||null}; kind==='tbl'?tkDeptPrint(o):tkDeptCardsPrint(o)};
   const mine=!isManager()&&mineDept();
   const T=offAll('tasks').filter(t=>t&&!t.done), C={};
   T.forEach(t=>repSecs('tasks',t).forEach(d=>{if(d===TK_ASST)return; if(kind!=='all'&&!tkPend(t).includes(d))return; C[d]=(C[d]||0)+1}));
@@ -11454,13 +11467,23 @@ function tkDeptCardsPrint(o={}){
     #printArea .dCard tr.isLate td{background:#FDF3F1!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     #printArea .dcT{display:inline-block;padding:.4mm 2mm;border-radius:3mm;font-weight:700;font-size:8.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     #printArea .dcT.late{background:#FDE7E4!important;color:#B42318!important}#printArea .dcT.ok{background:#E3F3EA!important;color:#1E7B4F!important}#printArea .dcT.pend{background:#FFF4DE!important;color:#8A5A00!important}
+    ${TK_TTL_CSS}
+    #printArea .dcStat{margin:5mm 8mm 0;break-inside:avoid;page-break-inside:avoid;border:1px solid #E6D8C2;border-radius:5mm;background:#fff!important;box-shadow:0 1.2mm 3.5mm rgba(74,20,37,.10);overflow:hidden}
+    #printArea .dcStat h3{margin:0;padding:2.4mm 5mm;background:#F6EEDF!important;color:#4A1425!important;font-size:12pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    #printArea .dcStat table{width:100%;border-collapse:collapse;font-size:10pt}
+    #printArea .dcStat th{background:#7A1F3D!important;color:#fff!important;padding:1.6mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    #printArea .dcStat td{padding:1.5mm;border-bottom:1px solid #EFE4D2;text-align:center}
+    #printArea .dcStat td.rt{text-align:right}
+    #printArea .dcStat tr.ptot td{font-weight:700;background:#FBF6EC!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     #printArea .dcBox{margin:2mm 8mm 0;padding:5mm;border:1px solid #E6D8C2;border-radius:5mm;background:#FFFDF9!important;box-shadow:0 1.2mm 3.5mm rgba(74,20,37,.10);-webkit-print-color-adjust:exact;print-color-adjust:exact}
     #printArea .dcBox .dcGrid{margin:0}
   </style><div class="pz pzX tkD">
     <div class="pzHead"><img class="wmark wimg" src="${WZ_LOGO}" alt="وزارة الأوقاف والشؤون الإسلامية">
-      <div class="pt"><h1>إدارة الدعوة والإرشاد الديني</h1><h2>بطاقات الأقسام — المهام والمتأخر منها</h2>
-      <div class="per">${o.pend?'المهام التي لم يرد عليها':'كل المهام المفتوحة: تم الرد ولم يرد'} حتى تاريخ ${dmy(todayISO())} — ${o.dept?esc(o.dept):mine?esc(mine):S.length===1?esc(S[0].d):'كل الأقسام'}${o.R?' · مهام '+esc(o.R.label):''}</div></div><div class="wsp"></div></div>
+      <div class="pt"><div class="tkTtl">${esc(tkDeptTitle(o.dept||mine||(S.length===1?S[0].d:'')))}${o.R?`<small>${esc(o.R.label)}</small>`:''}</div></div><div class="wsp"></div></div>
     <div class="dcBox"><div class="dcGrid"${S.length===1?' style="grid-template-columns:1fr"':''}>${cards}</div></div>
+    ${o.stats?`<div class="dcStat"><h3>إحصائية المهام التي لم يرد عليها</h3><table><thead><tr><th>م</th><th>القسم</th><th>لم يرد عليها</th><th>متأخرة</th><th>أقصى تأخر</th><th>التذكيرات المرسلة</th></tr></thead><tbody>
+      ${S.map((x,i)=>`<tr><td>${i+1}</td><td class="rt">${esc(x.d)}</td><td>${x.nP}</td><td>${x.nL||'—'}</td><td>${x.mx?x.mx+' يوم':'—'}</td><td>${x.nr||'—'}</td></tr>`).join('')}
+      <tr class="ptot"><td colspan="2">الإجمالي</td><td>${S.reduce((a,x)=>a+x.nP,0)}</td><td>${S.reduce((a,x)=>a+x.nL,0)||'—'}</td><td>${Math.max(0,...S.map(x=>x.mx))?Math.max(...S.map(x=>x.mx))+' يوم':'—'}</td><td>${S.reduce((a,x)=>a+x.nr,0)||'—'}</td></tr></tbody></table></div>`:''}
     <div class="pzFoot">وزارة الأوقاف والشؤون الإسلامية — إدارة الدعوة والإرشاد الديني · تاريخ الطباعة: ${dmy(todayISO())}</div>
   </div>`;
   const t0=document.title; document.title=`بطاقات الأقسام - ${dmy(todayISO())}`;
@@ -11490,7 +11513,7 @@ function tkRemindText(d,L){
   const SEP='━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━';
   const lines=[`م │ المهمة │ الموعد │ التجاوز │ التذكير (عدد مرات الإرسال)`,SEP,
     ...L.map((t,i)=>{const H=tkHist(t,d);
-      return `${i+1} │ ${t.no?t.no+' ':''}${t.title||''} │ ${dmy(t.due)||'—'} │ ${tkLateDays(t)} يوم │ ${H.length} ${tkTimes(H.length)}
+      return `${i+1} │ ${t.no?tkNoTxt(t)+' ':''}${t.title||''} │ ${dmy(t.due)||'—'} │ ${tkLateDays(t)} يوم │ ${H.length} ${tkTimes(H.length)}
       ${H.map(h=>`${tkLbl(h.n)}: ${tkHistDT(h.at)}`).join(' — ')}`}),SEP];
   const maxN=Math.max(...L.map(t=>tkRem(t,d).length+1));
   const escP=maxN>=TK_ESC_ASST?'تصعيد — ':'';
@@ -11505,7 +11528,7 @@ function tkRemindHtml(d,L){
   const th=(x,i)=>`<th width="${W[i]}" bgcolor="#7A1F3D" align="center" valign="middle" style="${F};background:#7A1F3D;color:#ffffff;border:1px solid #5E1830;padding:7px 6px;font-size:16pt;font-weight:bold;text-align:center;mso-line-height-rule:exactly">${x}</th>`;
   const td=(x,al,bg,ex)=>`<td align="${al}" valign="middle"${bg?` bgcolor="${bg}"`:''} style="${F};border:1px solid #CDBCC3;padding:6px 7px;font-size:16pt;text-align:${al==='right'?'right':'center'};${bg?`background:${bg};`:''}${ex||''}">${x}</td>`;
   const rows=L.map((t,i)=>{const n=tkRem(t,d).length+1, bg=i%2?'#FBF5F7':'#FFFFFF';
-    return `<tr>${td(i+1,'center',bg)}${td(esc(t.no||'—'),'center',bg,'white-space:nowrap')}${td(esc(t.title||''),'right',bg)}${td(esc(dmy(tkSent(t))||'—'),'center',bg,'white-space:nowrap')}${
+    return `<tr>${td(i+1,'center',bg)}${td(esc(tkNoTxt(t)||'—'),'center',bg,'white-space:nowrap')}${td(esc(t.title||''),'right',bg)}${td(esc(dmy(tkSent(t))||'—'),'center',bg,'white-space:nowrap')}${
       td(esc(dmy(t.due)||'—'),'center',bg,'white-space:nowrap')}${td(`<b>${tkLateDays(t)} يوماً</b>`,'center',bg,'color:#B42318;white-space:nowrap')}${(()=>{const Hh=tkHist(t,d);
       return td(`<b style="color:#1E7B45">${Hh.length} ${tkTimes(Hh.length)}</b>`+Hh.map(h=>`<br><span style="font-size:13pt;color:#4A5568;white-space:nowrap">${tkLbl(h.n)}: <span dir="ltr">${tkHistDT(h.at)}</span></span>`).join(''),'right',bg)})()}</tr>`}).join('');
   const p=(x,g)=>`<p dir="rtl" align="right" style="${g?MAIL_G:F};font-size:16pt;margin:0 0 8px;text-align:right">${x}</p>`;
@@ -11629,7 +11652,7 @@ function tkRemindDlg(flash){
           <button class="btn" data-rmesc="${gi}" style="padding:2px 10px;min-height:0;margin-inline-start:6px">${icon('up')}رفع للمدير</button></div>`:''}
       ${(R.n>=TK_ESC_HEAD&&!splitMails((M[d]||{}).head).length?`<p class="hint" style="margin:0 0 6px;color:#8c1d18">هذا التذكير ${tkOrd(R.n)}: أضف بريد رئيس القسم من «بريد الأقسام» ليُضاف في النسخة.</p>`:'')}
       <table><thead><tr><th>المهمة</th><th>الموعد</th><th>التجاوز</th><th>التذكير (عدد مرات الإرسال)</th></tr></thead><tbody>${L.map(t=>{const RL=tkRem(t,d), lx=RL[RL.length-1];
-        return `<tr class="tkGoR" data-tkgo="${esc(t.id)}|${esc(d)}" title="اضغط لفتح رد ${esc(d)} على هذه المهمة: تسجيل الرد أو كتابة البيانات"><td>${t.no?`<b>${esc(t.no)}</b> `:''}${esc(t.title||'')} <span class="tkGoHint">${icon('edit')}فتح الرد</span></td>
+        return `<tr class="tkGoR" data-tkgo="${esc(t.id)}|${esc(d)}" title="اضغط لفتح رد ${esc(d)} على هذه المهمة: تسجيل الرد أو كتابة البيانات"><td>${t.no?`<b>${esc(tkNoTxt(t))}</b> `:''}${esc(t.title||'')} <span class="tkGoHint">${icon('edit')}فتح الرد</span></td>
         <td>${esc(dmy(t.due))}</td><td class="late">${tkLateDays(t)} يوم</td>
         <td>${RL.length?`<b style="color:#1E7B45">${RL.length} ${RL.length===1?'مرة':RL.length===2?'مرتان':'مرات'}</b>${RL.map((x,i)=>`<div style="font-size:11.5px;white-space:nowrap;color:var(--ink2)">${tkLbl(i+1)}: ${tkDT(x.at)}</div>`).join('')}`:'<small>لم يُرسَل بعد</small>'}</td></tr>`}).join('')}</tbody></table>
       ${F?`<p class="hint" style="margin:6px 0 0;color:#1E7B45;font-weight:700">${F.html}</p>`:''}
@@ -11778,7 +11801,7 @@ function memoToTask(id){
     updates:[{at:new Date().toISOString(),by:me.name||me.u,txt:`أُنشئت من المذكرة رقم ${m.no||''}`}]};
   OFF().tasks.push(t); m.taskId=t.id;
   sysLog('تحويل مذكرة إلى مهمة',`${m.no||''} → ${t.no}`); save(); aRender();
-  toast(`أُنشئت المهمة ${t.no} بالرقم المرجعي ${t.ref}`);
+  toast(`أُنشئت المهمة ${tkNoTxt(t)} بالرقم المرجعي ${t.ref}`);
   gotoTask(t.id);
 }
 function gotoTask(id){guardDraft(()=>{setView('tasks'); setTimeout(()=>openTask(id),80)})}
@@ -11794,7 +11817,7 @@ const gsNorm=v=>impNorm(ar2en(String(v||'')));
 function gsIndex(){
   const out=[], add=(page,kind,id,title,sub,hay,open,rec)=>out.push({page,kind,id,title,sub,hay:gsNorm(hay),open,rec});
   const can=p=>canSeePlan(p);
-  if(can('tasks'))offAll('tasks').forEach(t=>add('tasks','مهمة',t.id,`${t.no?t.no+' · ':''}${t.title||''}`,
+  if(can('tasks'))offAll('tasks').forEach(t=>add('tasks','مهمة',t.id,`${t.no?tkNoTxt(t)+' · ':''}${t.title||''}`,
     `${taskStatus(t).t}${t.ref?' · المرجع '+t.ref:''}${t.secs&&t.secs.length?' · '+t.secs.join('، '):''}`,
     [t.no,t.title,t.det,t.ref,t.entity,(t.secs||[]).join(' ')].join(' '),()=>gotoTask(t.id),['tasks',t]));
   if(can('arch'))offAll('memos').forEach(m=>add('arch','مذكرة',m.id,`${m.no?m.no+' · ':''}${m.title||''}`,
@@ -12094,10 +12117,10 @@ function fsHtml(F,forPrint){
   if(F.pz)K.push(igK(F.pz.length,'خاطرة ودرس بالمؤسسات اليوم'));
   let H=`<div class="fsK">${K.join('')}</div>`;
   if(F.late)H+=sec('w12','المهام المتأخرة',F.late.length,tb(['رقم','المهمة','الموعد','التأخر','الأقسام التي لم ترد','التذكيرات'],
-    F.late.slice(0,25).map(t=>`<tr${go('t',t.id)}><td>${esc(t.no||'')}</td><td><b>${esc(t.title||'')}</b>${tkAsstOnly(t)?' <span class="tkAsstTag">بقي '+TK_ASST+'</span>':''}</td><td>${esc(dmy(t.due))}</td><td class="lt">${tkLateDays(t)} يوم</td>
+    F.late.slice(0,25).map(t=>`<tr${go('t',t.id)}><td>${esc(tkNoTxt(t)||'')}</td><td><b>${esc(t.title||'')}</b>${tkAsstOnly(t)?' <span class="tkAsstTag">بقي '+TK_ASST+'</span>':''}</td><td>${esc(dmy(t.due))}</td><td class="lt">${tkLateDays(t)} يوم</td>
       <td>${esc(tkPend(t).join('، '))}</td><td>${tkPend(t).map(d=>tkRem(t,d).length).reduce((a,b)=>a+b,0)||'—'}</td></tr>`).join('')),'لا توجد مهام متأخرة');
   if(F.soon)H+=sec('','مستحق اليوم وغداً',F.soon.length,tb(['رقم','المهمة','الموعد','لم يرد'],
-    F.soon.map(t=>`<tr${go('t',t.id)}><td>${esc(t.no||'')}</td><td>${esc(t.title||'')}</td><td>${t.due===F.T?'<b class="lt">اليوم</b>':'غداً'}</td><td>${esc(tkPend(t).join('، ')||'—')}</td></tr>`).join('')),'لا شيء مستحق اليوم أو غداً');
+    F.soon.map(t=>`<tr${go('t',t.id)}><td>${esc(tkNoTxt(t)||'')}</td><td>${esc(t.title||'')}</td><td>${t.due===F.T?'<b class="lt">اليوم</b>':'غداً'}</td><td>${esc(tkPend(t).join('، ')||'—')}</td></tr>`).join('')),'لا شيء مستحق اليوم أو غداً');
   if(F.remDue&&isManager())H+=sec('','أقسام حان تذكيرها',F.remDue.length,tb(['القسم','المهام المتأخرة','التذكير'],
     F.remDue.map(([d,L])=>`<tr${forPrint?'':' data-go="rem:"'}><td>${esc(d)}</td><td>${L.length}</td><td>${tkOrd(tkDeptRemState(d,L).n)}</td></tr>`).join('')),'لا يوجد قسم حان تذكيره');
   if(F.memos)H+=sec('w12','مذكرات الأرشيف بلا رد مكتمل',F.memos.length,tb(['رقم المذكرة','الموضوع','الجهة المرسلة','التاريخ','الأقسام التي لم ترد','الحالة'],
@@ -12164,8 +12187,8 @@ function repWeekly(){
   const tbl=(h,rows)=>`<table class="rpT"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="${h.length}">لا يوجد</td></tr>`}</tbody></table>`;
   const body=`<div class="rpK"><span><b>${newT.length}</b> مهمة جديدة</span><span><b>${doneT.length}</b> مهمة أُنجزت</span><span><b>${lateT.length}</b> متأخرة الآن</span>
       <span><b>${ev.length}</b> فعالية</span><span><b>${sch.length}</b> فعالية مدرسية · ${benS.toLocaleString('en')} مستفيد</span><span><b>${pz.length}</b> خاطرة ودرس بالمؤسسات</span></div>
-    <h2 class="psec">أولاً: ما أُنجز هذا الأسبوع</h2>${tbl(['م','رقم','المهمة','تاريخ الإنجاز','الأقسام'],doneT.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t.no||'')}</td><td class="rt">${esc(t.title||'')}</td><td>${esc(dmy(t.doneAt))}</td><td class="rt">${esc((t.secs||[]).join('، '))}</td></tr>`).join(''))}
-    <h2 class="psec">ثانياً: المهام المتأخرة</h2>${tbl(['م','رقم','المهمة','الموعد','التأخر','لم يرد'],lateT.sort((a,b)=>tkLateDays(b)-tkLateDays(a)).map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t.no||'')}</td><td class="rt">${esc(t.title||'')}</td><td>${esc(dmy(t.due))}</td><td style="color:#B42318;font-weight:700">${tkLateDays(t)} يوم</td><td class="rt">${esc(tkPend(t).join('، '))}</td></tr>`).join(''))}
+    <h2 class="psec">أولاً: ما أُنجز هذا الأسبوع</h2>${tbl(['م','رقم','المهمة','تاريخ الإنجاز','الأقسام'],doneT.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(tkNoTxt(t)||'')}</td><td class="rt">${esc(t.title||'')}</td><td>${esc(dmy(t.doneAt))}</td><td class="rt">${esc((t.secs||[]).join('، '))}</td></tr>`).join(''))}
+    <h2 class="psec">ثانياً: المهام المتأخرة</h2>${tbl(['م','رقم','المهمة','الموعد','التأخر','لم يرد'],lateT.sort((a,b)=>tkLateDays(b)-tkLateDays(a)).map((t,i)=>`<tr><td>${i+1}</td><td>${esc(tkNoTxt(t)||'')}</td><td class="rt">${esc(t.title||'')}</td><td>${esc(dmy(t.due))}</td><td style="color:#B42318;font-weight:700">${tkLateDays(t)} يوم</td><td class="rt">${esc(tkPend(t).join('، '))}</td></tr>`).join(''))}
     <h2 class="psec">ثالثاً: أداء الأقسام هذا الأسبوع</h2>${tbl(['م','القسم','ردود قدّمها','متأخر عليه الآن','تذكيرات أُرسلت إليه'],PL.map(([d,x],i)=>`<tr><td>${i+1}</td><td class="rt">${esc(d)}</td><td>${x.rep}</td><td${x.late?' style="color:#B42318;font-weight:700"':''}>${x.late}</td><td>${x.rem}</td></tr>`).join(''))}
     <h2 class="psec">رابعاً: الميدان هذا الأسبوع</h2>${tbl(['م','الفعالية','القسم','التاريخ','المستفيدون'],ev.sort((a,b)=>String(evFrom(a)).localeCompare(String(evFrom(b)))).map((e,i)=>`<tr><td>${i+1}</td><td class="rt">${esc(e.name||'')}</td><td>${esc(e.dept||'')}</td><td>${esc(dmy(evFrom(e)))}</td><td>${esc(e.ben||'—')}</td></tr>`).join(''))}`;
   repPrint('التقرير الأسبوعي',`من ${dmy(from)} إلى ${dmy(to)}`,body,`التقرير الأسبوعي ${dmy(to)}`);
@@ -12268,9 +12291,11 @@ function dshRender(){
   const tot=P.length, dn=L.reduce((a,x)=>a+x.done,0), lt=L.reduce((a,x)=>a+x.late,0);
   const achAll=(()=>{const v=L.filter(x=>x.ach!==null); return v.length?Math.round(v.reduce((a,x)=>a+x.ach,0)/v.length):0})();
   const st=(n,l,c)=>`<div class="annStat"${c?` style="border-color:${c}"`:''}><div class="n tnum"${c?` style="color:${c}"`:''}>${esc(String(n))}</div><div class="l">${esc(l)}</div></div>`;
+  {const old=document.getElementById('dsh_stats'); if(old)old.remove()}
   $('#dsh_q').innerHTML=[1,2,3,4].map(k=>`<button class="psBtn${k===q?' on':''}" data-dshq="${k}">الربع ${QN[k]}</button>`).join('');
+  setTimeout(()=>{const n=document.getElementById('dsh_statsN'), q=$('#dsh_q'); if(n&&q){n.id='dsh_stats'; q.after(n)}},0);
   box.innerHTML=`
-  <div class="annStats" style="margin-bottom:var(--s3)">
+  <div class="annStats pgChips" id="dsh_statsN">
     ${st(achAll+'%','متوسط الإنجاز السنوي للخطة')}${st(`${dn} / ${tot}`,'مشروع مكتمل')}${st(lt,'مشروع متأخر',lt?'#B42318':'')}
     ${st(lateT.length,'مهمة متأخرة الآن',lateT.length?'#B42318':'')}${st(escT.length,'مهمة مُصعَّدة',escT.length?'#B42318':'')}
     ${st(ev.length+sch.length+pzl.length,'نشاطاً ميدانياً هذا الشهر')}
@@ -12297,7 +12322,7 @@ function dshRender(){
   <div class="dshG2">
   <section class="card"><h2>${icon('alert')}المهام المُصعَّدة والأطول تأخراً</h2><div class="in">${
     escT.length||lateT.length?`<table class="dshT"><thead><tr><th>المهمة</th><th>لم يرد</th><th>التأخر</th><th>التذكيرات</th></tr></thead><tbody>${
-      [...escT,...lateT.filter(t=>!t.esc)].slice(0,12).map(t=>`<tr${t.esc?' style="background:#FDF1F0"':''}><td class="rt">${t.esc?'<span class="chip" style="background:#B42318;color:#fff">مُصعَّدة</span> ':''}${t.no?`<b>${esc(t.no)}</b> `:''}${esc(t.title||'')}</td>
+      [...escT,...lateT.filter(t=>!t.esc)].slice(0,12).map(t=>`<tr${t.esc?' style="background:#FDF1F0"':''}><td class="rt">${t.esc?'<span class="chip" style="background:#B42318;color:#fff">مُصعَّدة</span> ':''}${t.no?`<b>${esc(tkNoTxt(t))}</b> `:''}${esc(t.title||'')}</td>
         <td><small>${esc(tkPend(t).join('، '))}</small></td><td style="color:#B42318;font-weight:700">${tkLateDays(t)} يوم</td>
         <td>${tkPend(t).reduce((a,d)=>a+tkRem(t,d).length,0)}</td></tr>`).join('')}</tbody></table>`
     :'<p class="hint" style="margin:0">لا مهام متأخرة.</p>'}</div></section>
@@ -12330,7 +12355,7 @@ function repNoReply(){
       G.map((x,i)=>{const last=x.L.flatMap(t=>tkRem(t,x.d)).map(r=>r.at).sort().pop();
         return `<tr><td>${i+1}</td><td class="rt">${esc(x.d)}</td><td><b>${x.L.length}</b></td><td style="color:#B42318">${x.max} يوماً</td><td>${x.rem}</td><td>${last?esc(dmy(last.slice(0,10))):'لم يُذكَّر'}</td></tr>`}).join(''))}
     <h2 class="psec">ثانياً: التفاصيل حسب القسم</h2>${G.map(x=>`<h3 class="ptbl">${esc(x.d)} — ${x.L.length} مهمة</h3>${tbl(['م','رقم','المهمة','الموعد','التأخر','التذكيرات'],
-      x.L.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t.no||'')}</td><td class="rt">${esc(t.title||'')}</td><td>${esc(dmy(t.due))}</td><td style="color:#B42318">${tkLateDays(t)} يوماً</td><td>${tkRem(t,x.d).length}</td></tr>`).join(''))}`).join('')}`;
+      x.L.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(tkNoTxt(t)||'')}</td><td class="rt">${esc(t.title||'')}</td><td>${esc(dmy(t.due))}</td><td style="color:#B42318">${tkLateDays(t)} يوماً</td><td>${tkRem(t,x.d).length}</td></tr>`).join(''))}`).join('')}`;
   repPrint('تقرير الأقسام التي لم ترد',`حتى ${dmy(todayISO())}`,body,`من لم يرد ${dmy(todayISO())}`);
 }
 

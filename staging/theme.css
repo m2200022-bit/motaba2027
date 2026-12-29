@@ -939,3 +939,17 @@ html[data-theme] #vTasks .tkTopRow .tkStat::before,html[data-theme] #vTasks .tkT
 /* إبراز بطاقة المهمة عند البحث برقمها */
 #vTasks .tkC.tkHit{box-shadow:0 0 0 3px #C9A227,0 8px 22px rgba(122,31,61,.18)!important;transition:box-shadow .3s}
 .prdBox .g2{margin-top:6px}
+
+/* ══ v101: المؤشرات في كل الصفحات شرائح صغيرة في سطر التبويبات ══ */
+html[data-theme] .tabStatRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+html[data-theme] .tabStatRow>.monthBar,html[data-theme] .tabStatRow>.mWrap{margin:0!important}
+html[data-theme] .view .pgChips{display:flex!important;flex-wrap:wrap;gap:6px!important;grid-template-columns:none!important;margin:0 0 8px!important;align-items:center}
+html[data-theme] .tabStatRow>.pgChips,html[data-theme] .filters>.pgChips{margin:0!important}
+html[data-theme] .view .pgChips>.annStat,html[data-theme] .view .pgChips>.kpi{height:34px!important;min-height:0!important;padding:0 10px!important;gap:6px!important;border-radius:10px!important;
+  display:inline-flex!important;align-items:center!important;flex:0 0 auto!important;width:auto!important;box-shadow:none!important}
+html[data-theme] .view .pgChips>.kpi>div{display:flex!important;align-items:baseline;gap:6px;flex-direction:row}
+html[data-theme] .view .pgChips .n{font-size:15px!important;line-height:1!important;margin:0!important}
+html[data-theme] .view .pgChips .l{font-size:12px!important;margin:0!important;white-space:nowrap;line-height:1.2!important}
+html[data-theme] .view .pgChips .ki{width:20px!important;height:20px!important;min-width:20px!important;border-radius:6px!important;padding:0!important;order:-1}
+html[data-theme] .view .pgChips .ki svg,html[data-theme] .view .pgChips .ki .ic{width:12px!important;height:12px!important}
+html[data-theme] .view .pgChips>.annStat::before,html[data-theme] .view .pgChips>.kpi::before,html[data-theme] .view .pgChips>.annStat::after,html[data-theme] .view .pgChips>.kpi::after{display:none!important}
