@@ -1077,3 +1077,35 @@ html[data-theme] #ov.tkModalOv{z-index:2000!important;background:rgba(30,10,18,.
 .ctIeCnt{display:flex;align-items:center;gap:4px;margin-top:4px}.ctIeCnt input{width:58px!important}.ctIeCnt small{white-space:nowrap;color:#6B5A60}
 .ctIeBtns{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
 .ctIeBtns .rowbtn.ok{color:#0B6B47}.ctIeBtns .rowbtn.del{color:#B42318}
+
+/* ══ v112: مكافحة الإرهاب — «أنجز» أخضر، رأس الطباعة، جدول الإنجاز حسب البند المدموج، أعمدة الأرباع عنابية ══ */
+#vCt .ctSt.ct-done,.ctSt.ct-done{background:#E3F4EA!important;color:#0B6B47!important;border-color:#B9E0C8!important;font-weight:800}
+#printArea .ctRep .kch{background:#E3F4EA!important;color:#0B6B47!important;font-weight:800;padding:.6mm 2.4mm;border-radius:2mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#printArea .pz.ctRep .pblk.ctBox h3.ptbl{justify-content:flex-start!important;flex-wrap:wrap}
+#printArea .pz.ctRep .ctPerS{margin-inline-start:6mm}
+#printArea .pz.ctRep .ctMisB{text-align:center!important}
+.cvColB i,.cvCol.on .cvColB i{background:#8A1538!important}
+.cvCol small{color:#8A1538}
+.cvItemT .cvT{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.cvItemT .cvT th{background:#F4E4E9;color:#7A1F2B;font-weight:800;padding:6px;text-align:center;border-bottom:2px solid #E2C7D0}
+.cvItemT .cvT td{padding:6px;text-align:center;border-bottom:1px solid #F0E6E9}
+.cvItemT .cvT tr.cvTot td{background:#F8EEF1;font-weight:800;color:#7A1F2B}
+.cvItemT .cvPctC{display:flex;align-items:center;gap:8px;min-width:200px}
+.cvItemT .cvPctC .cvBar{flex:1}
+.cvItemT .cvPctC b{min-width:42px}
+#printArea .ctRep .cvItemT .cvT{font-size:9.5pt}
+#printArea .ctRep .cvItemT .cvT th,#printArea .ctRep .cvItemT .cvT td,#printArea .ctRep .cvItemT .cvT tr.cvTot td{-webkit-print-color-adjust:exact;print-color-adjust:exact;padding:1.3mm}
+#vCt tr.ctEditing td:nth-child(2) textarea{min-width:260px}
+.cvGrid>.cvFol{grid-column:1/-1}
+#printArea .pz.ctRep td.c-st .kch{background:#E3F4EA!important;color:#0B6B47!important;border:1px solid #B9E0C8!important}
+#printArea .ctRep .ctStatBox{break-inside:avoid;page-break-inside:avoid}
+#printArea .ctRep .cvGrid{grid-template-columns:1fr 1fr 1fr!important}
+#printArea .ctRep .cvGrid>.cvFol{grid-column:auto}
+#printArea .ctRep .cvItemT .cvT th,#printArea .ctRep .cvItemT .cvT td{padding:.9mm 1.3mm!important}
+#printArea .ctRep .cvKs .cvK{padding:1.6mm!important}
+#printArea .ctRep .cvCols{height:78px!important}#printArea .ctRep .cvColB{height:44px!important;width:26px!important}
+#printArea .ctRep .cvBox{padding:2mm 3mm!important}#printArea .ctRep .cvBox h4{margin:0 0 1.5mm!important;font-size:10pt!important}
+#printArea .ctRep .cvKs{margin-bottom:2mm!important}#printArea .ctRep .cvKs .cvK b{font-size:13pt!important}
+#printArea .ctRep .cvItemT .cvBar{height:7px!important}
+#printArea .ctRep .cvLeg{margin-top:1mm!important}
+#printArea .ctRep .cvRing{zoom:.72}

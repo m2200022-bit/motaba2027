@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=70ff4d0b">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=111">
+<link rel="stylesheet" href="theme.css?v=112">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -215,7 +215,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v111</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v112</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -2956,7 +2956,7 @@ function ctRender(){
   delete state.ctsrch;
   $('#ct_cnt').textContent=`${L.length} إجراء`;
   $('#ct_statsT').textContent=`إحصائية الإنجاز — ${ctPer()}`;
-  $('#ct_stats').innerHTML=all.length?ctVisStats(L)+`<details class="cvDet"><summary>الجدول الرقمي التفصيلي لكل بند</summary>${ctStatsHtml(ctStats(L))}</details>`:`<p class="hint" style="margin:0">لا توجد بنود في ${esc(ctPer())}.</p>`;
+  $('#ct_stats').innerHTML=all.length?ctVisStats(L):`<p class="hint" style="margin:0">لا توجد بنود في ${esc(ctPer())}.</p>`;
   const mgr=isManager();
   $('#ct_add').hidden=!mgr&&!mineDept(); $('#ct_copy').hidden=!mgr; if($('#ct_plan'))$('#ct_plan').hidden=!mgr; $('#ct_imp').hidden=!mgr; $('#ct_meta').hidden=!mgr||!state.ctq;
   const qs=state.ctq?[+state.ctq]:[1,2,3,4];
@@ -2967,8 +2967,8 @@ function ctRender(){
       const first=r.no!==no; no=r.no;
       const ln=ctIsNet(r)?ctLink(r.artNo):'', nt=ctNoteTxt(r);
       return h+`<tr data-ctrow="${esc(r.id)}" class="${first?'ctFirst':''} ${ctNotCls(r)}"><td>${r.no?`<span class="ctNo">${esc(r.no)}</span>`:''}</td><td class="ctAct">${esc(r.act||'')}</td>
-        <td>${esc(r.lvl||'')}</td><td>${esc(ctSecNorm(r.sec))}</td><td>${r.st?ctBadge(r.st):''}${ctCntTxt(r)?`<div class="ctCntB" title="العدد المنفذ من المخطط">العدد ${esc(ctCntTxt(r))}</div>`:''}</td>
-        <td>${esc(ctPubTxt(r))}</td><td>${ctArtNo(r)?`<b>${esc(r.artNo)}</b>${r.readers?`<div class="ctNote">${(+r.readers).toLocaleString('en')} قارئ</div>`:''}`:''}</td>
+        <td>${esc(r.lvl||'')}</td><td>${esc(ctSecNorm(r.sec))}</td><td>${r.st?ctBadge(r.st):''}</td>
+        <td>${esc(ctPubTxt(r))}</td><td>${ctIsNet(r)&&ctArtNo(r)?`<b>${esc(r.artNo)}</b>${r.readers?`<div class="ctNote">${(+r.readers).toLocaleString('en')} قارئ</div>`:''}`:''}</td>
         <td>${ln?`<a class="ctLink" href="${esc(ln)}" target="_blank" rel="noopener">${esc(ln)}</a>`:''}</td>
         <td class="ctAct"><small>${esc(nt)}</small></td>
         <td><div class="ctIeBtns"><button class="rowbtn" data-ctedit="${esc(r.id)}" title="${ctCanEdit(r)?'تعديل في الجدول':'عرض'}">${icon(ctCanEdit(r)?'edit':'info')}</button>${ctCanEdit(r)?`<button class="rowbtn del" data-ctdel="${esc(r.id)}" title="حذف البند">${icon('trash')}</button>`:''}</div></td></tr>`}).join('');
@@ -3083,26 +3083,34 @@ function ctInlineEdit(id){
   document.querySelectorAll('#ct_content tr.ctEditing').forEach(t=>{if(t!==tr)ctRender()});
   const net=ctIsNet(r), mgr=isManager(), pn=ctPlanN(r.act), c=tr.children;
   tr.classList.add('ctEditing');
+  c[0].innerHTML=`<input type="text" data-ie="no" value="${esc(r.no||'')}" style="width:58px">`;
+  c[1].innerHTML=`<textarea data-ie="act" rows="3">${esc(r.act||'')}</textarea><input type="text" data-ie="dom" value="${esc(r.dom||'')}" placeholder="مجالات المكافحة (الهدف الفرعي)" style="margin-top:4px">`;
+  c[2].innerHTML=`<select data-ie="lvl">${withData(['','أساسية','ثانوية'],[r.lvl||'']).map(x=>`<option ${x===(r.lvl||'')?'selected':''}>${esc(x)}</option>`).join('')}</select>`;
   c[3].innerHTML=`<select data-ie="sec" ${mgr?'':'disabled'}>${withData(CT_SECS,[ctSecNorm(r.sec)]).map(x=>`<option ${x===ctSecNorm(r.sec)?'selected':''}>${esc(x)}</option>`).join('')}</select>`;
   c[4].innerHTML=`<select data-ie="st">${[['','—'],...CT_ST.filter(x=>x[0])].map(([k,l])=>`<option value="${k}" ${k===(r.st||'')?'selected':''}>${esc(l)}</option>`).join('')}</select>
     <div class="ctIeCnt"><input type="number" min="0" data-ie="cnt" value="${esc(r.cnt??'')}" placeholder="العدد">${pn?`<small>من ${pn}</small>`:''}</div>`;
   c[5].innerHTML=net?`<input type="date" data-ie="pub" value="${esc(r.pub||'')}">`:esc(ctPubTxt(r));
   c[6].innerHTML=net?`<input type="text" inputmode="numeric" data-ie="artNo" value="${esc(r.artNo||'')}" placeholder="رقم المقال">`:'';
+  c[7].innerHTML=net?`<input type="text" data-ie="artT" value="${esc(r.artT||'')}" placeholder="عنوان المقال"><input type="number" min="0" data-ie="readers" value="${esc(r.readers??'')}" placeholder="عدد القراء" style="margin-top:4px">`:'';
   c[8].innerHTML=`<textarea data-ie="notes" rows="2">${esc(r.notes||'')}</textarea>`;
   c[9].innerHTML=`<div class="ctIeBtns"><button class="rowbtn ok" data-iesave title="حفظ">${icon('check')}</button><button class="rowbtn" data-iecancel title="إلغاء">${icon('close')}</button>
     ${mgr||ctCanEdit(r)?`<button class="rowbtn del" data-iedel title="حذف البند">${icon('trash')}</button>`:''}<button class="rowbtn" data-iefull title="كل البيانات">${icon('edit')}</button></div>`;
   const g=k=>tr.querySelector(`[data-ie="${k}"]`);
   const secPaint=()=>{const n=ctSecNorm(g('sec').value)===CT_SECS[1]; c[5].innerHTML=n?`<input type="date" data-ie="pub" value="${esc(r.pub||'')}">`:`الربع ${QN[+r.q]}`;
-    c[6].innerHTML=n?`<input type="text" inputmode="numeric" data-ie="artNo" value="${esc(r.artNo||'')}" placeholder="رقم المقال">`:''};
+    c[6].innerHTML=n?`<input type="text" inputmode="numeric" data-ie="artNo" value="${esc(r.artNo||'')}" placeholder="رقم المقال">`:'';
+    c[7].innerHTML=n?`<input type="text" data-ie="artT" value="${esc(r.artT||'')}" placeholder="عنوان المقال"><input type="number" min="0" data-ie="readers" value="${esc(r.readers??'')}" placeholder="عدد القراء" style="margin-top:4px">`:''};
   g('sec').onchange=secPaint;
   tr.querySelector('[data-iecancel]').onclick=()=>ctRender();
   tr.querySelector('[data-iefull]').onclick=()=>openCt(id);
   const dl=tr.querySelector('[data-iedel]'); if(dl)dl.onclick=()=>ctDelRec(r);
   const doSave=()=>{const sec=g('sec').value, n=ctSecNorm(sec)===CT_SECS[1];
     if(!mgr&&mineDept()&&ctSecNorm(sec)!==ctSecNorm(mineDept())){toast('القسم المختص يجب أن يكون قسمك',true);return}
+    const act=g('act').value.trim(); if(!act){toast('اكتب نص الإجراءات',true);g('act').focus();return}
+    r.no=g('no').value.trim(); r.act=act; r.dom=g('dom').value.trim(); r.lvl=g('lvl').value;
     r.sec=sec; r.st=g('st').value; const cn=g('cnt').value.trim(); if(cn==='')delete r.cnt; else r.cnt=Math.max(0,+cn||0);
     r.notes=g('notes').value.trim();
-    if(n){const pb=g('pub')&&g('pub').value, an=g('artNo')&&g('artNo').value.replace(/\D/g,''); if(pb)r.pub=pb; else delete r.pub; if(an)r.artNo=an; else delete r.artNo}
+    if(n){const pb=g('pub')&&g('pub').value, an=g('artNo')&&g('artNo').value.replace(/\D/g,''); if(pb)r.pub=pb; else delete r.pub; if(an)r.artNo=an; else delete r.artNo;
+      const at=g('artT')&&g('artT').value.trim(), rd=g('readers')&&g('readers').value; if(at)r.artT=at; else delete r.artT; if(rd==='')delete r.readers; else r.readers=Math.max(0,+rd||0)}
     else{delete r.pub; delete r.artNo}
     sysLog('تعديل بند مكافحة الإرهاب',`${r.y} ر${r.q} ${r.no||''}`); save(); ctRender(); toast('حُفظ التعديل')};
   tr.querySelector('[data-iesave]').onclick=doSave;
@@ -3581,10 +3589,16 @@ function ctNoteTxt(r){
     .replace(/^\s*(?:أنجز|انجز|أُنجز|تم\s*إنجازه|منشور)\s*(?:[،,:\-–]\s*|$)/,'').replace(/^[\s،,.\-–]+|[\s،,.\-–]+$/g,'');
   if(CT_ST.some(([,l])=>l===t)||/^(?:أنجز|انجز|لم ينجز)$/.test(t))t='';
   const nu=x=>String(x||'').replace(/https?:\/\/\S+/g,'').replace(/^المقال المنشور:\s*/,'').replace(/\s{2,}/g,' ').trim();
-  const at=nu(r.artT), parts=[at,nu(t),nu(r.notes),...(r.srcK||[]).map(z=>nu(z.t))].filter(Boolean);
-  return [...new Set(parts)].filter((p,i,a)=>!a.some((q,j)=>j!==i&&q.length>p.length&&q.includes(p))).join(' — ');
+  /* كل عنوان مرة واحدة (تُقسم الملاحظات على « — » وتُوحَّد الهمزات والمسافات قبل المقارنة) */
+  const parts=[nu(r.artT),nu(t),...String(r.notes||'').split(/\s+[—–]\s+|\n+/).map(nu),...(r.srcK||[]).map(z=>nu(z.t))].filter(Boolean);
+  const K=x=>impNorm(x).replace(/[^\p{L}\p{N}]+/gu,''), seen=new Set(), U=[];
+  parts.forEach(x=>{const k=K(x); if(!k||seen.has(k))return; seen.add(k); U.push(x)});
+  const txt=U.filter((p,i,a)=>!a.some((q,j)=>j!==i&&K(q).length>K(p).length&&K(q).includes(K(p)))).join(' — ');
+  /* العدد في الملاحظات حسب العناوين: المنفذ/المخطط (مثل 2/2) */
+  const n=ctCntTot(r), pl=ctPlanN(r.act), c=n?(pl?`${n}/${pl}`:String(n)):'';
+  return [c?`(${c})`:'',txt].filter(Boolean).join(' ');
 }
-const ctCell=(r,k)=>({no:r.no||'',act:r.act||'',lvl:r.lvl||'',sec:ctSecNorm(r.sec),st:ctStCnt(r),pub:ctPubTxt(r),art:ctArtNo(r),
+const ctCell=(r,k)=>({no:r.no||'',act:r.act||'',lvl:r.lvl||'',sec:ctSecNorm(r.sec),st:ctStTxt(r),pub:ctPubTxt(r),art:ctIsNet(r)?ctArtNo(r):'',
   link:ctIsNet(r)?ctLink(r.artNo):'',notes:ctNoteTxt(r)})[k]??'';
 /* مجموعات التقرير: لكل ربع ترويسته وصفوفه (مع صفوف «مجالات المكافحة» فاصلة) */
 function ctGroups(L){
@@ -3606,7 +3620,12 @@ function ctVisStats(L){
   const ring=p=>`<div class="cvRing" style="--p:${p||0}"><b>${p===null?'—':p+'%'}</b></div>`;
   const cards=`<div class="cvKs">${[[T.n,'إجراء في الخطة',''],[T.ok,'منجز','ok'],[T.prog+T.later,'تحت التنفيذ / مؤجل','wip'],[T.not,'لم ينجز','bad'],
     [pct(T.pct),'نسبة الإنجاز','ok'],[T.nArt,'مقال منشور','']].map(([n,l,c])=>`<div class="cvK ${c}"><b>${n}</b><span>${l}</span></div>`).join('')}</div>`;
-  const byItem=`<div class="cvBox"><h4>الإنجاز حسب البند</h4>${S.L.map(o=>`<div class="cvRow"><span class="cvNo">${esc(o.no)}</span>${seg(o)}<span class="cvP">${pct(o.pct)}</span><small class="cvS">${o.ok} من ${o.n-o.none}</small></div>`).join('')}
+  /* الإنجاز حسب البند مدموجاً مع الجدول الرقمي: رقم البند، الإجراءات، الإنجاز، نسبة الإنجاز، المقالات المنشورة */
+  const C=ctStatCols(S).filter(c=>c[2]!=='pct');
+  const cell=(c,o,tot)=>c[2]==='no'?(tot?'الإجمالي':`<span class="cvNo">${esc(o.no)}</span>`):ctStatV(c,o,tot);
+  const pc=o=>`<td class="cvPctC">${seg(o)}<b>${pct(o.pct)}</b></td>`;
+  const byItem=`<div class="cvBox cvItemT"><h4>الإنجاز حسب البند</h4><table class="cvT"><thead><tr>${C.map(c=>`<th>${esc(c[0])}</th>`).join('').replace('<th>المقالات المنشورة</th>','')}<th>نسبة الإنجاز</th>${C.some(c=>c[0]==='المقالات المنشورة')?'<th>المقالات المنشورة</th>':''}</tr></thead><tbody>${
+    [...S.L.map(o=>[o,0]),[T,1]].map(([o,tot])=>`<tr class="${tot?'cvTot':''}">${C.filter(c=>c[0]!=='المقالات المنشورة').map(c=>`<td>${cell(c,o,tot)}</td>`).join('')}${pc(o)}${C.some(c=>c[0]==='المقالات المنشورة')?`<td>${tot?o.nArt:(o.nArt||'')}</td>`:''}</tr>`).join('')}</tbody></table>
     <div class="cvLeg"><span><i class="g"></i>منجز</span><span><i class="a"></i>تحت التنفيذ / مؤجل</span><span><i class="r"></i>لم ينجز</span><span><i class="n"></i>لم يُحدَّد</span></div></div>`;
   const D=CT_SECS.map(sec=>{const R=L.filter(r=>ctSecNorm(r.sec)===sec); return R.length?{sec,S:ctStats(R).T}:null}).filter(Boolean);
   const byDept=`<div class="cvBox"><h4>الإنجاز حسب القسم</h4><div class="cvDepts">${D.map(d=>`<div class="cvDept">${ring(d.S.pct)}<div><b>${esc(d.sec)}</b><small>${d.S.ok} منجز من ${d.S.n-d.S.none}${d.S.not?` · ${d.S.not} لم ينجز`:''}${d.S.nArt?` · ${d.S.nArt} مقال`:''}</small></div></div>`).join('')}</div></div>`;
@@ -3618,7 +3637,7 @@ function ctVisStats(L){
   const arts=AL.length?`<div class="cvBox"><h4>قراءات مقالات الشبكة الإسلامية</h4>${AL.map(a=>`<div class="cvRow"><span class="cvArt" title="${esc(a.t)}">${esc(a.t||('مقال '+a.n))}</span><div class="cvBar"><i class="b" style="width:${(a.rd/mx*100).toFixed(1)}%"></i></div><span class="cvP">${a.rd.toLocaleString('en')}</span></div>`).join('')}</div>`:'';
   const F=L.filter(r=>r.st==='not'||r.st==='prog'||r.st==='later');
   const fol=`<div class="cvBox cvFol"><h4>بنود تحتاج متابعة <span class="cvCnt">${F.length}</span></h4>${F.length?`<ul class="cvList">${F.map(r=>`<li class="${ctNotCls(r)}"><span class="ctSt ct-${r.st}">${esc(CT_STL[r.st])}</span><b>${esc(r.no||'')}</b> ${esc(String(r.act||'').slice(0,110))}${String(r.act||'').length>110?'…':''}<small>${esc(ctNoteTxt(r)||(r.st==='not'?'لم يُذكر سبب عدم الإنجاز':''))}</small></li>`).join('')}</ul>`:'<p class="hint" style="margin:0">لا توجد — كل البنود منجزة.</p>'}</div>`;
-  return `<div class="cvWrap">${cards}<div class="cvGrid">${byItem}${byDept}${byQ}</div>${fol}</div>`;
+  return `<div class="cvWrap">${cards}${byItem}<div class="cvGrid">${byDept}${byQ}${fol}</div></div>`;
 }
 /* ── PDF: نفس تصميم تقرير المؤسسات العقابية — صندوق بحواف ناعمة وظل خفيف لكل ربع ── */
 function ctPrintHtml(L,blank){
@@ -3635,10 +3654,7 @@ function ctPrintHtml(L,blank){
       <table class="ctPT">${cg}${th}<tbody>${body}${blank?'':`<tr class="ptot"><td colspan="${CT_COLS.length}" class="tl">إجمالي الإجراءات<span class="tpl">${g.S.n}</span><span class="ctTotI">المنجز: <b>${g.S.ok}</b>${g.S.pct!==null?` · نسبة الإنجاز: <b>${g.S.pct}%</b>`:''}</span></td></tr>`}</tbody></table></div>
       ${g.M.note?`<p class="ctNoteP">ملحوظة: ${esc(g.M.note)}</p>`:''}`});
   if(!blank){const S=ctStats(L), pct=v=>v===null?'—':v+'%';
-    out+=`<div class="pblk ctBox ctStatBox"><h3 class="ptbl">إحصائية الإنجاز — ${esc(ctPer())}</h3><div class="ctVisP">${ctVisStats(L)}</div></div>
-      <div class="pblk ctBox pKeep"><h3 class="ptbl">الجدول الرقمي لكل بند</h3><table class="ctPT ctPS"><thead><tr>${(()=>{const C=ctStatCols(S); return C.map(h=>`<th>${h[0]}</th>`).join('')+`</tr></thead><tbody>${
-      S.L.map(o=>`<tr>${C.map(c=>`<td>${c[2]==='no'?`<span class="rn">${esc(o.no)}</span>`:ctStatV(c,o)}</td>`).join('')}</tr>`).join('')}
-      <tr class="ptot">${C.map(c=>`<td>${c[2]==='no'?'الإجمالي':ctStatV(c,S.T,1)}</td>`).join('')}</tr>`})()}</tbody></table></div>`}
+    out+=`<div class="pblk ctBox ctStatBox"><h3 class="ptbl">إحصائية الإنجاز — ${esc(ctPer())}</h3><div class="ctVisP">${ctVisStats(L)}</div></div>`}
   return out;
 }
 function ctPdf(blank){
