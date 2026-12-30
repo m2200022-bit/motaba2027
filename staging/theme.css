@@ -1040,3 +1040,6 @@ html[data-theme] .drawer.tkModal .dfoot #dCancel{font-family:'Tajawal',sans-seri
 #printArea .dCard td.tkAct{white-space:nowrap;font-size:9pt}
 html[data-theme] .drawer.tkModal{z-index:2001!important}
 html[data-theme] #ov.tkModalOv{z-index:2000!important;background:rgba(30,10,18,.45)!important;backdrop-filter:blur(2px)}
+
+/* ══ v104: العدد المنفذ في مكافحة الإرهاب ══ */
+.ctCntB{margin-top:3px;font-size:11.5px;font-weight:700;color:#0B6B47;white-space:nowrap}
