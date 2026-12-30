@@ -1065,3 +1065,8 @@ html[data-theme] #ov.tkModalOv{z-index:2000!important;background:rgba(30,10,18,.
 .ctGridT tr.ctgDone td{background:#F1F9F4}
 .ctGridT tr.ctgRO td{opacity:.6}
 .ctGridT tr.ctgHit td{background:#FFF4D6!important;transition:background .4s}
+.ctgAdd2{display:grid;grid-template-columns:minmax(220px,1fr) minmax(260px,1.3fr);gap:10px;align-items:end}
+.ctgAdd2 .fg{margin:0}
+@media (max-width:900px){.ctgAdd2{grid-template-columns:1fr}}
+.ctgOne{margin-top:10px}.ctgOne td{background:#FFFBF0}
+.ctgRowA{display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}

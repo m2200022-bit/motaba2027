@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=dc902f32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=106">
+<link rel="stylesheet" href="theme.css?v=107">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -215,7 +215,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v106</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v107</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -3046,35 +3046,46 @@ function ctGrid(){
     ${mgr?`<button class="btn" type="button" id="ctgImp">${icon('up')}استيراد ملف</button>`:''}
   </div></div>
   <div class="sec"><h3>${icon('plus')}إضافة تنفيذ</h3><div class="in">
-    <div class="ctgAdd">
-      <div class="fg"><label for="ctgT">عنوان البرنامج / المقال المنفذ</label><input type="text" id="ctgT" placeholder="مثال: قواعد احترام الآخر"></div>
-      <div class="fg"><label for="ctgS">القسم</label><select id="ctgS" ${mgr?'':'disabled'}>${CT_SECS.map(x=>`<option ${x===(myS||CT_SECS[0])?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
-      <div class="fg"><label for="ctgP">مكان الإجراء</label><select id="ctgP"></select></div>
-      <div class="fg ctgN"><label for="ctgN">العدد</label><input type="number" id="ctgN" min="1" value="1"></div>
-      <button class="btn btn-p" type="button" id="ctgGo">${icon('plus')}إضافة إلى الجدول</button>
-    </div><div class="hint" id="ctgHit"></div></div></div>
+    <div class="ctgAdd2">
+      <div class="fg"><label for="ctgT">عنوان البرنامج / المقال المنفذ</label><input type="text" id="ctgT" placeholder="اكتب العنوان — مثال: قواعد احترام الآخر"></div>
+      <div class="fg"><label for="ctgP">الإجراء المناسب (يُختار تلقائياً ويمكن تغييره)</label><select id="ctgP"></select></div>
+    </div><div class="hint" id="ctgHit"></div>
+    <div id="ctgRow"></div></div></div>
   <div class="ctgHead" id="ctgHead"></div>
   <div class="ctTW ctgW" id="ctgTbl"></div>`,
   `<button class="btn btn-p" id="dSave">حفظ الجدول</button><button class="btn" id="dCancel">إلغاء</button>`);
   $('#drawer').classList.add('wide');
   $('#dCancel').onclick=closeDrawer;
-  const fillP=sel=>{const sc=$('#ctgS').value, L=W.filter(w=>ctSecNorm(w.p.sec)===sc&&canRow(w.p));
-    $('#ctgP').innerHTML=L.map(w=>`<option value="${w.i}" ${String(w.i)===String(sel)?'selected':''}>${esc((w.p.no?w.p.no+' — ':'')+ctTopic(w.p.act).slice(0,70))}</option>`).join('')||'<option value="">لا إجراءات لهذا القسم</option>'};
+  /* كل إجراءات الخطة (المسموح بها) في قائمة «الإجراء المناسب» */
+  const fillP=sel=>{$('#ctgP').innerHTML='<option value="">— اكتب العنوان أو اختر الإجراء —</option>'+W.filter(w=>canRow(w.p)).map(w=>`<option value="${w.i}" ${String(w.i)===String(sel)?'selected':''}>${esc((w.p.no?w.p.no+' — ':'')+ctTopic(w.p.act).slice(0,70)+' · '+ctSecNorm(w.p.sec).replace(/^قسم\s*/,''))}</option>`).join('')};
+  /* سطر الجدول المطابق: الثابت من الخطة، ويُختار القسم المختص والإجراء والعدد يدوياً */
+  const showRow=()=>{const i=$('#ctgP').value, box=$('#ctgRow'); if(i===''){box.innerHTML='';return}
+    const w=W[+i], p=w.p, t=$('#ctgT').value.trim(), pn=ctPlanN(p.act);
+    box.innerHTML=`<table class="ctT ctGridT ctgOne"><thead><tr><th>مجالات المكافحة<br><small>(الهدف الفرعي)</small></th><th>رقم البند</th><th>الإجراءات</th><th>مستوى المشاركة</th><th>القسم المختص</th><th>الإجراء (الإنجاز)</th><th>العدد</th><th>ملاحظات</th></tr></thead>
+      <tbody><tr><td class="ctgDom">${esc(p.dom||'')}</td><td><span class="ctNo">${esc(p.no||'')}</span></td><td class="ctAct">${esc(p.act)}</td><td>${esc(p.lvl||'')}</td>
+      <td><select id="ctgRS" ${mgr?'':'disabled'}><option value="">— اختر —</option>${withData(CT_SECS,[myS]).map(x=>`<option ${!mgr&&x===myS?'selected':''}>${esc(x)}</option>`).join('')}</select></td>
+      <td><select id="ctgRT">${stOpts('')}</select></td>
+      <td class="ctgCnt"><input type="number" id="ctgRN" min="1" placeholder="0">${pn?`<small>من ${pn}${+w.cnt?` · المسجل ${esc(w.cnt)}`:''}</small>`:''}</td>
+      <td><input type="text" id="ctgRM" value="${esc(t)}"></td></tr></tbody></table>
+      <div class="ctgRowA"><button class="btn btn-p" type="button" id="ctgGo">${icon('check')}اعتماد في الجدول</button><span class="hint">اختر القسم المختص والإجراء والعدد، ثم اعتمد — ويُحفظ مع «حفظ الجدول».</span></div>`;
+    const tr=$(`#ctgTbl tr[data-gi="${w.i}"]`); if(tr){tr.scrollIntoView({block:'nearest'}); tr.classList.add('ctgHit'); setTimeout(()=>tr.classList.remove('ctgHit'),1500)}
+    $('#ctgGo').onclick=()=>{const sec=$('#ctgRS').value, st=$('#ctgRT').value, n=+$('#ctgRN').value, nt=$('#ctgRM').value.trim();
+      if(!sec){toast('اختر القسم المختص',true);$('#ctgRS').focus();return}
+      if(!st){toast('اختر الإجراء (الإنجاز)',true);$('#ctgRT').focus();return}
+      if(!(n>0)){toast('اكتب العدد',true);$('#ctgRN').focus();return}
+      w.sec=sec; w.st=st; w.cnt=String((+w.cnt||0)+n); w.dirty=1; if(t)w.add.push({t,n});
+      if(nt&&!String(w.notes).includes(nt))w.notes=[w.notes,nt].filter(Boolean).join(' — ');
+      $('#ctgT').value=''; fillP(); box.innerHTML=''; $('#ctgHit').innerHTML=`اعتُمد في البند <b>${esc(p.no||'')}</b> — اكتب عنواناً آخر، أو «حفظ الجدول»`; paint();
+      const r2=$(`#ctgTbl tr[data-gi="${w.i}"]`); if(r2){r2.scrollIntoView({block:'center'}); r2.classList.add('ctgHit'); setTimeout(()=>r2.classList.remove('ctgHit'),1800)}; $('#ctgT').focus()}};
   const guess=()=>{const t=$('#ctgT').value.trim(), h=$('#ctgHit'); if(t.length<3){h.textContent='';return}
-    const sc=$('#ctgS').value, C=PL.filter(p=>ctSecNorm(p.sec)===sc&&canRow(p)), m=ctPlanMatch({act:t,sec:sc},C);
-    if(!m){h.innerHTML='<span style="color:#B42318">لم أجد إجراءً مطابقاً لهذا القسم — اختر مكان الإجراء يدوياً</span>';return}
-    fillP(PL.indexOf(m.p)); h.innerHTML=`طوبق بالإجراء <b>${esc((m.p.no?m.p.no+' — ':'')+ctTopic(m.p.act).slice(0,80))}</b>`};
-  let gt=null; $('#ctgT').oninput=()=>{clearTimeout(gt); gt=setTimeout(guess,250)};
-  $('#ctgS').onchange=()=>{fillP(); guess()};
-  $('#ctgGo').onclick=()=>{const t=$('#ctgT').value.trim(), i=$('#ctgP').value; if(i===''){toast('اختر مكان الإجراء',true);return}
-    const w=W[+i], n=Math.max(1,+$('#ctgN').value||1); if(!t){toast('اكتب عنوان البرنامج المنفذ',true);$('#ctgT').focus();return}
-    w.add.push({t,n}); w.st=w.st&&w.st!=='prog'&&w.st!=='later'?w.st:'done'; w.cnt=String((+w.cnt||0)+n); w.dirty=1;
-    if(!String(w.notes).includes(t))w.notes=[w.notes,t].filter(Boolean).join(' — ');
-    $('#ctgT').value=''; $('#ctgN').value='1'; $('#ctgHit').innerHTML=`أُضيف إلى البند <b>${esc(w.p.no||'')}</b> — احفظ الجدول لاعتماده`; paint();
-    const tr=$(`#ctgTbl tr[data-gi="${w.i}"]`); if(tr){tr.scrollIntoView({block:'center'}); tr.classList.add('ctgHit'); setTimeout(()=>tr.classList.remove('ctgHit'),1500)}};
+    const C=PL.filter(canRow), m=ctPlanMatch({act:t},C);
+    if(!m){h.innerHTML='<span style="color:#B42318">لم أجد إجراءً مطابقاً — اختر الإجراء المناسب من القائمة</span>'; fillP(); showRow(); return}
+    fillP(PL.indexOf(m.p)); h.innerHTML=`طوبق بالإجراء <b>${esc((m.p.no?m.p.no+' — ':'')+ctTopic(m.p.act).slice(0,80))}</b>`; showRow()};
+  let gt=null; $('#ctgT').oninput=()=>{clearTimeout(gt); gt=setTimeout(guess,300)};
+  $('#ctgP').onchange=showRow;
   const reload=()=>{if(W.some(w=>w.dirty)&&!confirm('تغيير الربع يلغي ما لم يُحفظ. متابعة؟')){$('#ctgY').value=y;$('#ctgQ').value=q;return}
     y=String($('#ctgY').value||y); q=+$('#ctgQ').value||q; load(); paint(); fillP()};
-  $('#ctgY').onchange=reload; $('#ctgQ').onchange=reload;
+  $('#ctgY').onchange=reload; $('#ctgQ').onchange=reload; $('#ctgRow')&&($('#ctgRow').innerHTML='');
   if($('#ctgImp'))$('#ctgImp').onclick=()=>{state.cty=y; state.ctq=String(q); ctImportDlg()};
   $('#dSave').onclick=()=>{if(!/^\d{4}$/.test(y)){toast('اكتب السنة بأربعة أرقام',true);return}
     let a=0,u=0; const now=new Date().toISOString();
