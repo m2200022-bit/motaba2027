@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=70ff4d0b">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=110">
+<link rel="stylesheet" href="theme.css?v=111">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -215,7 +215,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v110</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v111</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -6231,7 +6231,7 @@ window.addEventListener('afterprint',()=>{
 fetch('assets/wzara-symbol.svg?v=af4fac6d').then(r=>r.ok?r.text():'').then(t=>{if(!t||document.getElementById('i-wzara'))return; const g=document.getElementById('i-logo'); if(g)g.parentNode.insertAdjacentHTML('afterbegin',t)}).catch(()=>{});
 let WZ_LOGO=new URL('assets/wz-logo.jpg?v=fe1e41b6',location.href).href;
 /* شعار إدارة الدعوة والإرشاد الديني (صورة) — يظهر في يسار ترويسة تقرير الفعاليات */
-let DAWAH_LOGO=new URL('assets/dawah-logo.png?v=144ca0cc',location.href).href;
+let DAWAH_LOGO=new URL('assets/dawah-logo.png?v=cbfd7b7e',location.href).href;
 /* الشعاران في ملفين مستقلين: يُحمَّلان مرة واحدة ويُحوَّلان إلى نفس الصيغة المدمجة السابقة */
 (function(){const L=(u,f)=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)})).then(f).catch(()=>{});
  L(WZ_LOGO,d=>WZ_LOGO=d); L(DAWAH_LOGO,d=>DAWAH_LOGO=d)})();
