@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=70ff4d0b">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=112">
+<link rel="stylesheet" href="theme.css?v=113">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -215,7 +215,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v112</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v113</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -3088,11 +3088,20 @@ function ctInlineEdit(id){
   c[2].innerHTML=`<select data-ie="lvl">${withData(['','أساسية','ثانوية'],[r.lvl||'']).map(x=>`<option ${x===(r.lvl||'')?'selected':''}>${esc(x)}</option>`).join('')}</select>`;
   c[3].innerHTML=`<select data-ie="sec" ${mgr?'':'disabled'}>${withData(CT_SECS,[ctSecNorm(r.sec)]).map(x=>`<option ${x===ctSecNorm(r.sec)?'selected':''}>${esc(x)}</option>`).join('')}</select>`;
   c[4].innerHTML=`<select data-ie="st">${[['','—'],...CT_ST.filter(x=>x[0])].map(([k,l])=>`<option value="${k}" ${k===(r.st||'')?'selected':''}>${esc(l)}</option>`).join('')}</select>
-    <div class="ctIeCnt"><input type="number" min="0" data-ie="cnt" value="${esc(r.cnt??'')}" placeholder="العدد">${pn?`<small>من ${pn}</small>`:''}</div>`;
+    <div class="ctIeCnt"><input type="number" min="0" data-ie="cnt" value="${esc(ctCntTot(r)||'')}" placeholder="العدد" title="العدد المنفذ (يمكن تعديله)">${pn?`<small>من ${pn}</small>`:''}</div>`;
   c[5].innerHTML=net?`<input type="date" data-ie="pub" value="${esc(r.pub||'')}">`:esc(ctPubTxt(r));
   c[6].innerHTML=net?`<input type="text" inputmode="numeric" data-ie="artNo" value="${esc(r.artNo||'')}" placeholder="رقم المقال">`:'';
   c[7].innerHTML=net?`<input type="text" data-ie="artT" value="${esc(r.artT||'')}" placeholder="عنوان المقال"><input type="number" min="0" data-ie="readers" value="${esc(r.readers??'')}" placeholder="عدد القراء" style="margin-top:4px">`:'';
-  c[8].innerHTML=`<textarea data-ie="notes" rows="2">${esc(r.notes||'')}</textarea>`;
+  /* الملاحظات كما تظهر (ومنها ما قرأه النظام): كل عنوان قابل للتعديل والحذف، مع إضافة عنوان */
+  const nu=x=>String(x||'').replace(/https?:\/\/\S+/g,'').replace(/^المقال المنشور:\s*/,'').replace(/\s{2,}/g,' ').trim();
+  const procT=nu(String(r.proc||'').replace(/رقم\s*المقال\s*:?\s*\d+/g,'').replace(/^\s*(?:أنجز|انجز|أُنجز|تم\s*إنجازه|منشور)\s*(?:[،,:\-–]\s*|$)/,'').replace(/^[\s،,.\-–]+|[\s،,.\-–]+$/g,''));
+  const NT=[];{const seen=new Set(); [procT&&!CT_ST.some(([,l])=>l===procT)?procT:'',...String(r.notes||'').split(/\s+[—–]\s+|\n+/),...(r.srcK||[]).map(z=>z.t)].map(nu).filter(Boolean)
+    .forEach(t=>{const k=impNorm(t).replace(/[^\p{L}\p{N}]+/gu,''); if(k&&!seen.has(k)){seen.add(k); NT.push(t)}})}
+  const chip=t=>`<div class="ctNChip"><input type="text" data-nt value="${esc(t)}"><button type="button" class="rowbtn del" data-ntdel title="حذف هذا العنوان">${icon('close')}</button></div>`;
+  c[8].innerHTML=`<div class="ctNoteEd">${NT.map(chip).join('')}<div class="ctNAdd"><input type="text" data-ntnew placeholder="إضافة عنوان / ملاحظة"><button type="button" class="rowbtn ok" data-ntadd title="إضافة">${icon('plus')}</button></div>
+    <small class="hint">احذف أو عدّل أي عنوان، ثم عدّل العدد إن لزم واحفظ.</small></div>`;
+  c[8].addEventListener('click',e=>{const d=e.target.closest('[data-ntdel]'); if(d){d.closest('.ctNChip').remove(); return}
+    if(e.target.closest('[data-ntadd]')){const i=c[8].querySelector('[data-ntnew]'), v=i.value.trim(); if(!v)return; i.closest('.ctNAdd').insertAdjacentHTML('beforebegin',chip(v)); i.value=''; i.focus()}});
   c[9].innerHTML=`<div class="ctIeBtns"><button class="rowbtn ok" data-iesave title="حفظ">${icon('check')}</button><button class="rowbtn" data-iecancel title="إلغاء">${icon('close')}</button>
     ${mgr||ctCanEdit(r)?`<button class="rowbtn del" data-iedel title="حذف البند">${icon('trash')}</button>`:''}<button class="rowbtn" data-iefull title="كل البيانات">${icon('edit')}</button></div>`;
   const g=k=>tr.querySelector(`[data-ie="${k}"]`);
@@ -3108,7 +3117,10 @@ function ctInlineEdit(id){
     const act=g('act').value.trim(); if(!act){toast('اكتب نص الإجراءات',true);g('act').focus();return}
     r.no=g('no').value.trim(); r.act=act; r.dom=g('dom').value.trim(); r.lvl=g('lvl').value;
     r.sec=sec; r.st=g('st').value; const cn=g('cnt').value.trim(); if(cn==='')delete r.cnt; else r.cnt=Math.max(0,+cn||0);
-    r.notes=g('notes').value.trim();
+    {const L=[...c[8].querySelectorAll('[data-nt]')].map(i=>i.value.trim()).filter(Boolean), nw=(c[8].querySelector('[data-ntnew]')||{}).value; if(nw&&nw.trim())L.push(nw.trim());
+      const keys=new Set(L.map(t=>ctActKey(t)));
+      r.notes=[...new Set(L)].join(' — '); delete r.srcK; delete r.proc;
+      if(r.cntT){r.cntT=r.cntT.filter(k=>keys.has(k)); if(!r.cntT.length)delete r.cntT}}
     if(n){const pb=g('pub')&&g('pub').value, an=g('artNo')&&g('artNo').value.replace(/\D/g,''); if(pb)r.pub=pb; else delete r.pub; if(an)r.artNo=an; else delete r.artNo;
       const at=g('artT')&&g('artT').value.trim(), rd=g('readers')&&g('readers').value; if(at)r.artT=at; else delete r.artT; if(rd==='')delete r.readers; else r.readers=Math.max(0,+rd||0)}
     else{delete r.pub; delete r.artNo}

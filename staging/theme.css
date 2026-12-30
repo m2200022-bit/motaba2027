@@ -1109,3 +1109,9 @@ html[data-theme] #ov.tkModalOv{z-index:2000!important;background:rgba(30,10,18,.
 #printArea .ctRep .cvItemT .cvBar{height:7px!important}
 #printArea .ctRep .cvLeg{margin-top:1mm!important}
 #printArea .ctRep .cvRing{zoom:.72}
+
+/* ══ v113: تحرير عناوين الملاحظات داخل الجدول ══ */
+.ctNoteEd{display:flex;flex-direction:column;gap:4px;min-width:220px}
+.ctNChip,.ctNAdd{display:flex;gap:4px;align-items:center}
+.ctNChip input,.ctNAdd input{flex:1}
+.ctNoteEd .rowbtn{width:28px;height:28px;flex:0 0 28px}
