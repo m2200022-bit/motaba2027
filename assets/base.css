@@ -155,7 +155,7 @@ input[aria-invalid=true]{border-color:var(--st-late);box-shadow:0 0 0 3px rgba(2
 /* ══ لوحة حالة تعبئة الأقسام (للمدير) ══ */
 .fillGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(172px,1fr));gap:var(--s2)}
 .fillCard{border:1px solid var(--grid);;padding:11px 13px;}
-.fillCard .nm{font-size:13px;font-weight:600;line-height:1.4;margin-bottom:7px;
+.fillCard .nm{font-weight:600;line-height:1.4;margin-bottom:7px;
   display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px;font-size:12.5px}
 .fillCard .pc{display:flex;align-items:baseline;gap:6px;margin-bottom:6px}
 .fillCard .pc b{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -554,11 +554,10 @@ textarea{resize:vertical;min-height:64px;line-height:1.65}
 .evAct button .ic{width:14px;height:14px}.evAct button:hover{background:var(--soft,#F3E9EC)}.evAct button.del{color:#B3261E}
 .evFsec{border:1px solid var(--ring);border-radius:var(--radius,12px);padding:10px 12px;margin-bottom:10px}.evFsec h4{margin:0 0 8px;font-size:13px;color:var(--primary-dark,#5E0E26)}
 /* ── المهام: بطاقات إحصاء بمربع ممتلئ، وأزرار أدوات دائرية، وحلقة الإنجاز ── */
-#vTasks .tkStat{display:flex!important;align-items:center;justify-content:flex-start!important;gap:12px;background:#fff!important;color:inherit!important;border:1px solid #EFE3E6!important;border-radius:12px!important;padding:14px 16px!important;outline:0!important}
+#vTasks .tkStat{display:flex!important;align-items:center;justify-content:flex-start!important;gap:12px;color:inherit!important;padding:14px 16px!important;outline:0!important}
 #vTasks .tkStat .ico{width:46px!important;height:46px!important;border-radius:12px!important;display:flex;align-items:center;justify-content:center;color:#fff!important;flex-shrink:0}
 #vTasks .tkStat .ico .ic{width:22px!important;height:22px!important}
-#vTasks .tkStat .l{font-size:13px!important;color:#7A6267!important;font-weight:600}
-#vTasks .tkStat .n{font-size:26px!important;font-weight:700!important;color:#2B1A1F!important;line-height:1.2;margin:0!important}
+#vTasks .tkStat .n{margin:0!important}
 #vTasks .tkStat.c-all .ico{background:var(--primary,#8A1538)!important}
 #vTasks .tkStat.c-late .ico{background:#A32D2D!important}
 #vTasks .tkStat.c-today .ico{background:#185FA5!important}
@@ -1000,7 +999,7 @@ tr.dirtyRow{background:#fffdf3}
   #printArea>table.pgWrap>tbody>tr{page-break-inside:auto;break-inside:auto}
   #printArea>table.pgWrap>thead{display:table-header-group}
   #printArea>table.pgWrap>tfoot{display:table-footer-group}
-  body{background:#fff;font-size:9px;color:#111}
+  body{font-size:9px}
   .topbar,.sidebar,.periodbar,.wrap,.drawer,.ov,.modal,.toast,.tip,#login,.failBar,
   .dirtyBar,#noPage{display:none!important}
   body{margin:0!important}
@@ -1018,8 +1017,8 @@ tr.dirtyRow{background:#fffdf3}
     border-radius:7px;padding:5px 9px;box-sizing:content-box;
     -webkit-print-color-adjust:exact;print-color-adjust:exact}
   #printArea .phead .pt{flex:1;text-align:center}
-  #printArea h1{font-size:16px;margin:0;font-weight:800;color:#fff;letter-spacing:-.2px}
-  #printArea h2{font-size:11.5px;margin:3px 0 0;font-weight:500;color:#f7eeda}
+  #printArea h1{font-size:16px;margin:0;font-weight:800;letter-spacing:-.2px}
+  #printArea h2{font-size:11.5px;margin:3px 0 0;font-weight:500}
   #printArea .pmeta{font-size:9.5px;color:#f2e6c9;margin-top:3px}
   /* ── شريط الأرقام ── */
   #printArea .pstats{display:flex;gap:0;border:.7px solid #ded3b8;border-radius:6px;
@@ -1126,16 +1125,13 @@ tr.dirtyRow{background:#fffdf3}
   #printArea .pz .pzHead h2{font-family:"Almohanad","Sakkal Majalla",serif;font-size:16pt;font-weight:700;
     color:#000;margin:0 0 2px}
   #printArea .pz .pzHead .per{font-size:16pt;color:#000}
-  #printArea .pz h2.psec{font-family:"Almohanad","Sakkal Majalla",serif;font-size:12pt;font-weight:700;
-    color:#fff!important;background:#075E45!important;text-align:center;padding:4px 8px;margin:8px 0 4px;
+  #printArea .pz h2.psec{font-family:"Almohanad","Sakkal Majalla",serif;font-size:12pt;font-weight:700;text-align:center;padding:4px 8px;margin:8px 0 4px;
     -webkit-print-color-adjust:exact;print-color-adjust:exact}
-  #printArea .pz h3.ptbl{font-family:"Almohanad","Sakkal Majalla",serif;font-size:12pt;font-weight:700;
-    color:#075E45;background:#FBF6EA!important;padding:3px 8px;margin:6px 0 3px;text-align:right;
+  #printArea .pz h3.ptbl{font-family:"Almohanad","Sakkal Majalla",serif;font-size:12pt;font-weight:700;background:#FBF6EA!important;padding:3px 8px;margin:6px 0 3px;text-align:right;
     -webkit-print-color-adjust:exact;print-color-adjust:exact}
   #printArea .pz table{width:100%;border-collapse:collapse;table-layout:auto;font-size:10.5pt;
     border:1.5pt solid #6E5A4E;margin-bottom:8px}
-  #printArea .pz th{font-family:"Almohanad","Sakkal Majalla",serif;font-size:10.5pt;font-weight:700;
-    color:#075E45!important;background:#F4EBDD!important;text-align:center;
+  #printArea .pz th{font-family:"Almohanad","Sakkal Majalla",serif;font-size:10.5pt;font-weight:700;background:#F4EBDD!important;text-align:center;
     border:.25pt solid #A9B7C6;border-bottom:.75pt solid #6E5A4E;padding:2pt 4pt;line-height:1.2}
   #printArea .pz td{font-size:10.5pt;color:#000;text-align:center;border:.25pt solid #C4CFDA;
     padding:1.5pt 4pt;line-height:1.2;vertical-align:middle;overflow-wrap:anywhere;background:#fff!important}
@@ -1639,31 +1635,23 @@ tbody tr:hover{background:#FCF8F1}
   --shadow:0 1px 2px rgba(7,94,69,.05),0 4px 14px rgba(7,94,69,.05);
 }
 @media screen{
-body{background:var(--g-bg);color:var(--g-text)}
 /* القائمة الجانبية: أخضر داكن، والعنصر النشط بخلفية فاتحة ونص أخضر ومؤشر واضح */
-.sidebar{background:linear-gradient(180deg,#075E45 0%,#065440 60%,#054A36 100%)!important;border-left:1px solid rgba(255,255,255,.08)}
-.navGroup{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10);box-shadow:inset 0 2px 0 rgba(184,148,69,.45)}
-.navGroup>h5{color:#E3CF9C}
+.sidebar{border-left:1px solid rgba(255,255,255,.08)}
+.navGroup{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10)}
 .tab{color:rgba(255,255,255,.86)}
 .tab:hover{background:rgba(255,255,255,.08);color:#fff}
-.tab.on{background:var(--g-light)!important;color:var(--g-dark)!important;border-inline-start-color:var(--g-primary)!important;
-  box-shadow:inset -4px 0 0 var(--g-primary),0 4px 12px rgba(0,0,0,.18)}
-.tab.on .tabIc{background:var(--g-primary)!important;color:#fff!important}
+.tab.on{border-inline-start-color:var(--g-primary)!important}
 /* الأزرار: الأساسي أخضر بنص أبيض، والثانوي أبيض بإطار أخضر عند المرور */
-.btn{border-radius:10px}
 .btn:hover:not(:disabled){border-color:var(--g-primary)}
 .btn.btn-p,.btn-p{background:var(--g-primary)!important;border-color:var(--g-primary)!important;color:#fff!important}
 .btn.btn-p:hover:not(:disabled),.btn-p:hover:not(:disabled){background:var(--g-dark)!important;color:#fff!important}
 /* الحقول والقوائم المنسدلة */
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g-primary)!important;box-shadow:0 0 0 3px rgba(11,122,85,.15)!important}
 /* البطاقات والجداول */
-.card{border-color:var(--g-border);border-radius:12px}
-.gridT thead th{background:var(--g-th)!important;color:var(--g-th-ink)!important}
-.gridT tbody tr:hover td{background:var(--g-hover)}
+.card{border-color:var(--g-border)}
 /* شريط الفترة والتبويبات */
 .periodbar{background:var(--g-bg);border-bottom-color:var(--g-border)}
 .qbtn.on,.vt.on{background:var(--grad);border-color:var(--g-dark);color:#fff;box-shadow:inset 0 -2px 0 var(--g-gold)}
-.topbar::after{background:linear-gradient(90deg,#0B7A55,#B89445,#0B7A55)}
 }
 /* ===== تحسينات الوصول والعرض — v47 ===== */
 :focus-visible{outline:2px solid var(--nav,#0B5E45)!important;outline-offset:2px!important;box-shadow:0 0 0 4px #fff!important}
