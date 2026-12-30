@@ -1044,3 +1044,24 @@ html[data-theme] #ov.tkModalOv{z-index:2000!important;background:rgba(30,10,18,.
 /* ══ v104: العدد المنفذ في مكافحة الإرهاب ══ */
 .ctCntB{margin-top:3px;font-size:11.5px;font-weight:700;color:#0B6B47;white-space:nowrap}
 .ctSrcL{font-size:13px;line-height:1.7;padding:6px 0}
+
+/* ══ v106: جدول الخطة الثابت في «إضافة بند» ══ */
+.ctgTop{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.ctgTop .fg{margin:0}.ctgTop input{width:110px}.ctgTop select{width:150px}
+.ctgAdd{display:grid;grid-template-columns:minmax(200px,1.4fr) 170px minmax(200px,1.6fr) 80px auto;gap:10px;align-items:end}
+.ctgAdd .fg{margin:0}
+@media (max-width:900px){.ctgAdd{grid-template-columns:1fr}}
+.ctgHead{text-align:center;margin:4px 0 8px;color:#2B1A20;line-height:1.7}
+.ctgHead b{font-size:16px;color:#4A1425}.ctgPer{display:inline-block;margin-top:4px;padding:2px 12px;border-radius:8px;background:#FBF1D8;color:#6B4E12;font-weight:700;font-size:13px}
+.ctgW{max-height:58vh;overflow:auto}
+.ctGridT th{position:sticky;top:0;z-index:1;background:#1F4E5A!important;color:#fff!important;font-size:12.5px}
+.ctGridT td{vertical-align:middle;font-size:13px}
+.ctGridT .ctgDom{background:#EEF3F5;font-weight:700;font-size:12px;width:140px}
+.ctGridT .ctgSame{border-top-color:transparent!important}
+.ctGridT select,.ctGridT input{min-height:32px;padding:3px 6px;font-size:12.5px;width:100%}
+.ctGridT td.ctgCnt{white-space:nowrap;width:96px}.ctGridT td.ctgCnt input{width:52px;display:inline-block}
+.ctGridT td.ctgCnt small{display:block;color:#6B5A60;font-size:11px}
+.ctGridT .ctgAuto{color:#0B6B47!important;font-weight:700}
+.ctGridT tr.ctgDone td{background:#F1F9F4}
+.ctGridT tr.ctgRO td{opacity:.6}
+.ctGridT tr.ctgHit td{background:#FFF4D6!important;transition:background .4s}
