@@ -1070,3 +1070,5 @@ html[data-theme] #ov.tkModalOv{z-index:2000!important;background:rgba(30,10,18,.
 @media (max-width:900px){.ctgAdd2{grid-template-columns:1fr}}
 .ctgOne{margin-top:10px}.ctgOne td{background:#FFFBF0}
 .ctgRowA{display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}
+.ctgAdd2{grid-template-columns:minmax(220px,1fr) minmax(260px,1.3fr) 190px!important}
+.ctGridT td.ctgSch{font-size:11.5px;color:#6B5A60;font-style:italic;width:120px}
