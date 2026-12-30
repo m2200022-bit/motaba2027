@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=70ff4d0b">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=113">
+<link rel="stylesheet" href="theme.css?v=114">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -215,7 +215,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v113</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v114</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -2968,9 +2968,9 @@ function ctRender(){
       const ln=ctIsNet(r)?ctLink(r.artNo):'', nt=ctNoteTxt(r);
       return h+`<tr data-ctrow="${esc(r.id)}" class="${first?'ctFirst':''} ${ctNotCls(r)}"><td>${r.no?`<span class="ctNo">${esc(r.no)}</span>`:''}</td><td class="ctAct">${esc(r.act||'')}</td>
         <td>${esc(r.lvl||'')}</td><td>${esc(ctSecNorm(r.sec))}</td><td>${r.st?ctBadge(r.st):''}</td>
-        <td>${esc(ctPubTxt(r))}</td><td>${ctIsNet(r)&&ctArtNo(r)?`<b>${esc(r.artNo)}</b>${r.readers?`<div class="ctNote">${(+r.readers).toLocaleString('en')} قارئ</div>`:''}`:''}</td>
+        <td>${esc(ctPubTxt(r))}</td>${ctIsNet(r)?`<td>${ctArtNo(r)?`<b>${esc(r.artNo)}</b>${r.readers?`<div class="ctNote">${(+r.readers).toLocaleString('en')} قارئ</div>`:''}`:''}</td>
         <td>${ln?`<a class="ctLink" href="${esc(ln)}" target="_blank" rel="noopener">${esc(ln)}</a>`:''}</td>
-        <td class="ctAct"><small>${esc(nt)}</small></td>
+        <td class="ctAct"><small>${esc(nt)}</small></td>`:`<td class="ctAct ctNoteW" colspan="3"><small>${esc(nt)}</small></td>`}
         <td><div class="ctIeBtns"><button class="rowbtn" data-ctedit="${esc(r.id)}" title="${ctCanEdit(r)?'تعديل في الجدول':'عرض'}">${icon(ctCanEdit(r)?'edit':'info')}</button>${ctCanEdit(r)?`<button class="rowbtn del" data-ctdel="${esc(r.id)}" title="حذف البند">${icon('trash')}</button>`:''}</div></td></tr>`}).join('');
     return `<section class="card ctQ"><h2>${esc(M.pillar||`الربع ${QN[q]} ${state.cty}`)} <span class="note">${esc(M.period)}</span></h2>
       <div class="in">${M.mission?`<p class="ctMis">${esc(M.mission)}</p>`:''}${R.length?`<div class="ctTW"><table class="ctT"><thead><tr><th>رقم البند</th><th>الإجراءات</th><th>مستوى المشاركة</th><th>القسم المختص</th><th>الإجراء</th><th>تاريخ النشر</th><th>رقم المقال</th><th>رابط المقال</th><th>ملاحظات</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`
@@ -3081,6 +3081,7 @@ function ctInlineEdit(id){
   const r=ctAll().find(x=>x.id===id); if(!r)return; if(!ctCanEdit(r)){openCt(id);return}
   const tr=document.querySelector(`#ct_content tr[data-ctrow="${CSS.escape(id)}"]`); if(!tr){openCt(id);return}
   document.querySelectorAll('#ct_content tr.ctEditing').forEach(t=>{if(t!==tr)ctRender()});
+  {const w=tr.querySelector('td.ctNoteW'); if(w){w.removeAttribute('colspan'); w.classList.remove('ctNoteW'); w.insertAdjacentHTML('beforebegin','<td></td><td></td>')}}
   const net=ctIsNet(r), mgr=isManager(), pn=ctPlanN(r.act), c=tr.children;
   tr.classList.add('ctEditing');
   c[0].innerHTML=`<input type="text" data-ie="no" value="${esc(r.no||'')}" style="width:58px">`;
@@ -3659,7 +3660,9 @@ function ctPrintHtml(L,blank){
   let out='';
   G.forEach(g=>{
     const body=g.rows.map(x=>x.dom!==undefined?`<tr class="ctG"><td colspan="${CT_COLS.length}">مجالات المكافحة (الهدف الفرعي): ${esc(x.dom)}</td></tr>`
-      :`<tr class="${blank?'':ctNotCls(x.r)}">${CT_COLS.map(([k])=>{const v=blank&&CT_FILL.has(k)?'':ctCell(x.r,k);
+      :`<tr class="${blank?'':ctNotCls(x.r)}">${CT_COLS.map(([k])=>{const v=blank&&CT_FILL.has(k)?'':ctCell(x.r,k), sp=!ctIsNet(x.r);
+        /* الإرشاد الديني: لا رقم مقال ولا رابط، فتمتد الملاحظات على العمودين */
+        if(sp&&(k==='art'||k==='link'))return ''; if(sp&&k==='notes')return `<td class="c-notes" colspan="3">${esc(v)}</td>`;
         return `<td class="c-${k}">${k==='link'&&v?`<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>`:k==='no'&&v?`<span class="rn">${esc(v)}</span>`:k==='st'&&v?`<span class="kch">${esc(v)}</span>`:esc(v)}</td>`}).join('')}</tr>`).join('');
     out+=`<div class="pblk ctBox"><h3 class="ptbl">${esc(g.M.pillar||`الربع ${QN[g.q]} ${state.cty}`)}<span class="ctPerS">${esc(g.M.period)}</span></h3>
       ${g.M.mission?`<div class="ctMisB">${esc(g.M.mission)}</div>`:''}
@@ -3711,7 +3714,10 @@ async function ctDocx(blank){
       +(g.M.mission?fullRow(g.M.mission,{span:CT_COLS.length,fill:'FFFFFF',b:false,color:'3B2A2E',sz:21,head:true}):'')+head
       +g.rows.map(x=>{if(x.dom!==undefined)return fullRow('مجالات المكافحة (الهدف الفرعي): '+x.dom,{span:CT_COLS.length,fill:'FBF6EC',color:'5A1520',sz:21});
         const nc=blank?'':ctNotCls(x.r), fill=nc?CT_NOT_FILL[nc]:(bi++%2?'FAFAFA':'');
+        const sp=!ctIsNet(x.r), iA=CT_COLS.findIndex(c=>c[0]==='art');
         return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${CT_COLS.map(([k],i)=>{const v=blank&&CT_FILL.has(k)?'':ctCell(x.r,k);
+          if(sp&&(k==='art'||k==='link'))return '';
+          if(sp&&k==='notes')return tc(gw[iA]+gw[iA+1]+gw[i],P(v?run(v,{sz:19}):'',{jc:'right'}),{fill,span:3});
           const inner=k==='link'&&v?P(link(v),{jc:'left',ltr:true}):P(v?run(v,{sz:k==='notes'?19:20,b:k==='no'||k==='st',color:k==='no'||k==='st'?WINE:''}):'',{jc:k==='act'||k==='notes'?'right':'center'});
           return tc(gw[i],inner,{fill})}).join('')}</w:tr>`}).join('')
       +(blank?'':fullRow(`إجمالي الإجراءات: ${g.S.n}   ·   المنجز: ${g.S.ok}${g.S.pct!==null?`   ·   نسبة الإنجاز: ${g.S.pct}%`:''}`,{span:CT_COLS.length,fill:'F8EEF1'}));
@@ -3789,11 +3795,13 @@ function ctXlsxBook(sheets){
     const sid=c=>xid[(c.s||'body')+'|'+(c.f||'')]??0;
     const rowsXml=s.rows.map((r,ri)=>{const R=ri+1;
       if(r.merge){merges.push(`A${R}:${col(nC-1)}${R}`); const m=r.merge; r=[m,...Array(nC-1).fill({v:'',s:m.s,f:m.f})]; r.h=r.h||s.rows[ri].h}
+      if(Array.isArray(r)&&r.mg)r.mg.forEach(([a,b])=>merges.push(`${col(a)}${R}:${col(b)}${R}`));
       let lines=1;
       const cells=r.map((c,ci)=>{if(c==null)return ''; const ref=col(ci)+R, st=sid(c);
         if(c.link)links.push([ref,c.link]);
         const txt=c.n!==undefined?String(c.n):String(c.v??'');
-        const wch=s.rows[ri].merge?s.w.reduce((a,b)=>a+b,0):(s.w[ci]||12); lines=Math.max(lines,Math.ceil((txt.length*1.05)/Math.max(4,wch))||1);
+        const mgR=Array.isArray(s.rows[ri])&&s.rows[ri].mg&&s.rows[ri].mg.find(([a,b])=>ci>=a&&ci<=b);
+        const wch=s.rows[ri].merge?s.w.reduce((a,b)=>a+b,0):mgR?s.w.slice(mgR[0],mgR[1]+1).reduce((a,b)=>a+b,0):(s.w[ci]||12); lines=Math.max(lines,Math.ceil((txt.length*1.05)/Math.max(4,wch))||1);
         if(c.n!==undefined&&c.n!=='')return `<c r="${ref}" s="${st}"><v>${+c.n}</v></c>`;
         return `<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${xe(txt)}</t></is></c>`}).join('');
       const ht=s.rows[ri].h||Math.min(300,Math.max(20,lines*16));
@@ -3820,8 +3828,11 @@ function ctXlsx(blank){
     const freeze=rows.length, first=rows.length+1; let bi=0;
     g.rows.forEach(x=>{if(x.dom!==undefined){rows.push({merge:{v:'مجالات المكافحة (الهدف الفرعي): '+x.dom,s:'dom'},h:22}); return}
       const nc=blank?'':ctNotCls(x.r), f=nc==='ctNot'?'g':nc==='ctNotR'?'l':(bi++%2?'a':'');
-      rows.push(CT_COLS.map(([k])=>{const v=blank&&CT_FILL.has(k)?'':ctCell(x.r,k);
-        return k==='link'&&v?{v,s:'link',link:v,f}:{v,s:k==='act'||k==='notes'?'body':k==='no'?'no':k==='st'?'stv':'ctr',f}}))});
+      const sp=!ctIsNet(x.r), iA=CT_COLS.findIndex(c=>c[0]==='art'), iN=CT_COLS.findIndex(c=>c[0]==='notes');
+      const row=CT_COLS.map(([k])=>{let v=blank&&CT_FILL.has(k)?'':ctCell(x.r,k);
+        if(sp&&k==='art')v=blank?'':ctCell(x.r,'notes'); if(sp&&(k==='link'||k==='notes'))return {v:'',s:'body',f};
+        return k==='link'&&v?{v,s:'link',link:v,f}:{v,s:k==='act'||k==='notes'||(sp&&k==='art')?'body':k==='no'?'no':k==='st'?'stv':'ctr',f}});
+      if(sp)row.mg=[[iA,iN]]; rows.push(row)});
     const last=rows.length;
     rows.push(blank?{merge:{v:'',s:'tot'},h:8}:{merge:{v:`إجمالي الإجراءات: ${g.S.n}   ·   المنجز: ${g.S.ok}${g.S.pct!==null?`   ·   نسبة الإنجاز: ${g.S.pct}%`:''}`,s:'tot'},h:24});
     if(g.M.note){rows.push([null]); rows.push({merge:{v:'ملحوظة: '+g.M.note,s:'mis'}})}
