@@ -1072,3 +1072,11 @@ html[data-theme] #ov.tkModalOv{z-index:2000!important;background:rgba(30,10,18,.
 .ctgRowA{display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}
 .ctgAdd2{grid-template-columns:minmax(220px,1fr) minmax(260px,1.3fr) 190px!important}
 .ctGridT td.ctgSch{font-size:11.5px;color:#6B5A60;font-style:italic;width:120px}
+
+/* ══ v109: تعديل البند داخل الجدول ══ */
+.ctT tr.ctEditing td{background:#FFFBF0!important;vertical-align:top}
+.ctT tr.ctEditing select,.ctT tr.ctEditing input,.ctT tr.ctEditing textarea{width:100%;min-height:32px;padding:3px 6px;font-size:12.5px;border:1px solid #D9C9B6;border-radius:8px;background:#fff}
+.ctT tr.ctEditing textarea{min-width:160px;resize:vertical}
+.ctIeCnt{display:flex;align-items:center;gap:4px;margin-top:4px}.ctIeCnt input{width:58px!important}.ctIeCnt small{white-space:nowrap;color:#6B5A60}
+.ctIeBtns{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+.ctIeBtns .rowbtn.ok{color:#0B6B47}.ctIeBtns .rowbtn.del{color:#B42318}

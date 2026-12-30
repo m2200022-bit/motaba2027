@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=dc902f32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=108">
+<link rel="stylesheet" href="theme.css?v=109">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -215,7 +215,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v108</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v109</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -1870,6 +1870,12 @@ function offInit(){
   if(!(o.tasks||[]).some(r=>r&&r.led==='flag'&&r.k==='archZero')){
     o.memos=[]; (o.tasks=o.tasks||[]).push({id:'zflag-archzero',led:'flag',k:'archZero',at:new Date().toISOString()});
   }
+  /* مرة واحدة (طلب المستخدم 30-12-2026): إزالة ما أضافته القراءة التلقائية من صفحات النظام إلى مكافحة الإرهاب */
+  if(!(o.tasks||[]).some(r=>r&&r.led==='flag'&&r.k==='ctAutoOff')){
+    o.tasks=(o.tasks||[]).filter(r=>!(r&&r.led==='ct'&&r.auto&&!(+r.cnt)&&!r.notes&&!r.artNo&&!r.proc));
+    (o.tasks||[]).forEach(r=>{if(r&&r.led==='ct'&&r.srcK)delete r.srcK});
+    o.tasks.push({id:'zflag-ctAutoOff',led:'flag',k:'ctAutoOff',at:new Date().toISOString()});
+  }
   /* مرة واحدة (طلب المستخدم 29-12-2026): كل المهام الحالية «لإجراء اللازم» عدا المهمة 065 «للمتابعة» */
   if(!(o.tasks||[]).some(r=>r&&r.led==='flag'&&r.k==='purp065')){
     (o.tasks||[]).forEach(t=>{if(t&&!t.led&&!t.cal&&!t.mailReg&&!t.pagesReg&&+String(t.no||'').replace(/\D/g,'')===65)t.purp='follow'});
@@ -3004,7 +3010,7 @@ function ctAutoSync(){
 }
 function ctRender(){
   if(!$('#ct_content'))return;
-  try{ctAutoSync()}catch(e){console.warn('ctAutoSync',e)}
+  /* القراءة التلقائية من صفحات النظام أُوقفت بطلب المستخدم (30-12-2026) */
   ctInitSel(); ctFill();
   const L=ctView(), all=ctRows(state.cty,state.ctq);
   delete state.ctsrch;
@@ -3020,12 +3026,12 @@ function ctRender(){
       if((r.dom||'')!==dom){dom=r.dom||''; no=null; h+=`<tr class="ctDom"><td colspan="10">${icon('target')} مجال المكافحة: ${esc(dom||'—')}</td></tr>`}
       const first=r.no!==no; no=r.no;
       const ln=ctIsNet(r)?ctLink(r.artNo):'', nt=ctNoteTxt(r);
-      return h+`<tr class="${first?'ctFirst':''} ${ctNotCls(r)}"><td>${r.no?`<span class="ctNo">${esc(r.no)}</span>`:''}</td><td class="ctAct">${esc(r.act||'')}</td>
+      return h+`<tr data-ctrow="${esc(r.id)}" class="${first?'ctFirst':''} ${ctNotCls(r)}"><td>${r.no?`<span class="ctNo">${esc(r.no)}</span>`:''}</td><td class="ctAct">${esc(r.act||'')}</td>
         <td>${esc(r.lvl||'')}</td><td>${esc(ctSecNorm(r.sec))}</td><td>${r.st?ctBadge(r.st):''}${ctCntTxt(r)?`<div class="ctCntB" title="العدد المنفذ من المخطط">العدد ${esc(ctCntTxt(r))}</div>`:''}</td>
         <td>${esc(ctPubTxt(r))}</td><td>${ctArtNo(r)?`<b>${esc(r.artNo)}</b>${r.readers?`<div class="ctNote">${(+r.readers).toLocaleString('en')} قارئ</div>`:''}`:''}</td>
         <td>${ln?`<a class="ctLink" href="${esc(ln)}" target="_blank" rel="noopener">${esc(ln)}</a>`:''}</td>
         <td class="ctAct"><small>${esc(nt)}</small></td>
-        <td><button class="rowbtn" data-ctedit="${esc(r.id)}">${icon(ctCanEdit(r)?'edit':'info')}</button></td></tr>`}).join('');
+        <td><div class="ctIeBtns"><button class="rowbtn" data-ctedit="${esc(r.id)}" title="${ctCanEdit(r)?'تعديل في الجدول':'عرض'}">${icon(ctCanEdit(r)?'edit':'info')}</button>${ctCanEdit(r)?`<button class="rowbtn del" data-ctdel="${esc(r.id)}" title="حذف البند">${icon('trash')}</button>`:''}</div></td></tr>`}).join('');
     return `<section class="card ctQ"><h2>${esc(M.pillar||`الربع ${QN[q]} ${state.cty}`)} <span class="note">${esc(M.period)}</span></h2>
       <div class="in">${M.mission?`<p class="ctMis">${esc(M.mission)}</p>`:''}${R.length?`<div class="ctTW"><table class="ctT"><thead><tr><th>رقم البند</th><th>الإجراءات</th><th>مستوى المشاركة</th><th>القسم المختص</th><th>الإجراء</th><th>تاريخ النشر</th><th>رقم المقال</th><th>رابط المقال</th><th>ملاحظات</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`
         :0?'':`<p class="hint">لا توجد بنود في هذا الربع. ${mgr?'استعمل «نسخ بنود ربع سابق» أو «استيراد من إكسل» أو «إضافة بند».':''}</p>`}
@@ -3123,6 +3129,46 @@ function ctGrid(){
     sysLog('مكافحة الإرهاب — جدول الخطة',`${y} ر${q}: ${a} جديد، ${u} تحديث`); save(); closeDrawer(); ctRender(); toast(`حُفظ: ${a} بنداً جديداً و${u} تحديثاً`)};
   load(); paint(); fillP();
 }
+function ctDelRec(r,after){
+  if(!confirm(`حذف البند ${r.no||''} «${String(r.act||'').slice(0,60)}»؟ يُحفظ في سلة المحذوفات 30 يوماً.`))return false;
+  OFF().tasks=OFF().tasks.filter(x=>x.id!==r.id);
+  OFF().tasks.push({id:uid('zt'),led:'trash',coll:'tasks',y:'',at:new Date().toISOString(),by:me.name||me.u,
+    title:`مكافحة الإرهاب ${r.y} ر${r.q}: ${r.no||''} ${String(r.act||'').slice(0,50)}`,data:r});
+  sysLog('حذف بند مكافحة الإرهاب',`${r.y} ر${r.q} ${r.no||''}`); save(); (after||ctRender)(); toast('حُذف البند (في سلة المحذوفات)'); return true;
+}
+/* ══ تعديل البند داخل الجدول نفسه (كأنك في الصفحة): القسم والإجراء والعدد وتاريخ النشر ورقم المقال والملاحظات، مع حفظ وإلغاء وحذف ══ */
+function ctInlineEdit(id){
+  const r=ctAll().find(x=>x.id===id); if(!r)return; if(!ctCanEdit(r)){openCt(id);return}
+  const tr=document.querySelector(`#ct_content tr[data-ctrow="${CSS.escape(id)}"]`); if(!tr){openCt(id);return}
+  document.querySelectorAll('#ct_content tr.ctEditing').forEach(t=>{if(t!==tr)ctRender()});
+  const net=ctIsNet(r), mgr=isManager(), pn=ctPlanN(r.act), c=tr.children;
+  tr.classList.add('ctEditing');
+  c[3].innerHTML=`<select data-ie="sec" ${mgr?'':'disabled'}>${withData(CT_SECS,[ctSecNorm(r.sec)]).map(x=>`<option ${x===ctSecNorm(r.sec)?'selected':''}>${esc(x)}</option>`).join('')}</select>`;
+  c[4].innerHTML=`<select data-ie="st">${[['','—'],...CT_ST.filter(x=>x[0])].map(([k,l])=>`<option value="${k}" ${k===(r.st||'')?'selected':''}>${esc(l)}</option>`).join('')}</select>
+    <div class="ctIeCnt"><input type="number" min="0" data-ie="cnt" value="${esc(r.cnt??'')}" placeholder="العدد">${pn?`<small>من ${pn}</small>`:''}</div>`;
+  c[5].innerHTML=net?`<input type="date" data-ie="pub" value="${esc(r.pub||'')}">`:esc(ctPubTxt(r));
+  c[6].innerHTML=net?`<input type="text" inputmode="numeric" data-ie="artNo" value="${esc(r.artNo||'')}" placeholder="رقم المقال">`:'';
+  c[8].innerHTML=`<textarea data-ie="notes" rows="2">${esc(r.notes||'')}</textarea>`;
+  c[9].innerHTML=`<div class="ctIeBtns"><button class="rowbtn ok" data-iesave title="حفظ">${icon('check')}</button><button class="rowbtn" data-iecancel title="إلغاء">${icon('close')}</button>
+    ${mgr||ctCanEdit(r)?`<button class="rowbtn del" data-iedel title="حذف البند">${icon('trash')}</button>`:''}<button class="rowbtn" data-iefull title="كل البيانات">${icon('edit')}</button></div>`;
+  const g=k=>tr.querySelector(`[data-ie="${k}"]`);
+  const secPaint=()=>{const n=ctSecNorm(g('sec').value)===CT_SECS[1]; c[5].innerHTML=n?`<input type="date" data-ie="pub" value="${esc(r.pub||'')}">`:`الربع ${QN[+r.q]}`;
+    c[6].innerHTML=n?`<input type="text" inputmode="numeric" data-ie="artNo" value="${esc(r.artNo||'')}" placeholder="رقم المقال">`:''};
+  g('sec').onchange=secPaint;
+  tr.querySelector('[data-iecancel]').onclick=()=>ctRender();
+  tr.querySelector('[data-iefull]').onclick=()=>openCt(id);
+  const dl=tr.querySelector('[data-iedel]'); if(dl)dl.onclick=()=>ctDelRec(r);
+  const doSave=()=>{const sec=g('sec').value, n=ctSecNorm(sec)===CT_SECS[1];
+    if(!mgr&&mineDept()&&ctSecNorm(sec)!==ctSecNorm(mineDept())){toast('القسم المختص يجب أن يكون قسمك',true);return}
+    r.sec=sec; r.st=g('st').value; const cn=g('cnt').value.trim(); if(cn==='')delete r.cnt; else r.cnt=Math.max(0,+cn||0);
+    r.notes=g('notes').value.trim();
+    if(n){const pb=g('pub')&&g('pub').value, an=g('artNo')&&g('artNo').value.replace(/\D/g,''); if(pb)r.pub=pb; else delete r.pub; if(an)r.artNo=an; else delete r.artNo}
+    else{delete r.pub; delete r.artNo}
+    sysLog('تعديل بند مكافحة الإرهاب',`${r.y} ر${r.q} ${r.no||''}`); save(); ctRender(); toast('حُفظ التعديل')};
+  tr.querySelector('[data-iesave]').onclick=doSave;
+  tr.addEventListener('keydown',e=>{if(e.key==='Escape')ctRender(); if(e.key==='Enter'&&e.target.tagName!=='TEXTAREA'){e.preventDefault(); doSave()}});
+  g('st').focus();
+}
 function openCt(id){
   const isNew=!id; const q0=+state.ctq||Math.ceil((new Date().getMonth()+1)/3);
   const rows=ctRows(state.cty,q0), lastR=rows[rows.length-1];
@@ -3149,7 +3195,7 @@ function openCt(id){
     <div class="g2"><div class="fg"><label>القسم المختص</label>${sel('sec',[['',''],...withData(CT_SECS,[ctSecNorm(r.sec)]).map(x=>[x,x])],ctSecNorm(r.sec))}</div>
       <div class="fg"><label>الإجراء (الإنجاز)</label>${sel('st',[['',''],...CT_ST.filter(x=>x[0])],r.st)}</div></div>
     <div class="g2"><div class="fg"><label>العدد المنفذ <span class="hint" id="ctCntP">${ctPlanN(r.act)?'(المخطط '+ctPlanN(r.act)+')':''}</span></label><input type="number" min="0" data-o="cnt" value="${esc(r.cnt??'')}" ${dis}></div>
-      <div class="fg"><label>من صفحات النظام (تلقائي)</label><div class="ctSrcL">${(r.srcK||[]).length?(r.srcK||[]).map(z=>`<div>• ${esc(z.t)} <small>— ${esc(z.s||'')}</small></div>`).join(''):'<small class="hint">لا يوجد</small>'}</div></div></div>
+      <div></div></div>
     <div class="g2"><div class="fg"><label>تاريخ النشر</label><input type="date" data-o="pub" value="${esc(r.pub||'')}" ${dis}><div class="hint" id="ctPubQ" hidden></div></div>
       <div class="fg"><label>رقم المقال</label><input type="text" inputmode="numeric" data-o="artNo" value="${esc(r.artNo||'')}" ${dis}></div></div>
     <div class="fg"><label>رابط المقال</label><input type="url" dir="ltr" data-o="link" value="${esc(r.artNo?ctLink(r.artNo):'')}" placeholder="https://www.islamweb.net/ar/article/…" ${dis}></div>
@@ -3187,12 +3233,7 @@ function openCt(id){
     if(!el('st').value)el('st').value='done'; if(!el('cnt').value)el('cnt').value='1';
     const net=ctIsNet(m.p); if(net){if(!el('artT').value)el('artT').value=v} else el('notes').value=v;
     h.innerHTML=`طوبق بالإجراء <b>${esc((m.p.no?m.p.no+' — ':'')+ctTopic(m.p.act).slice(0,80))}</b> — يُسجَّل منجزاً والعدد 1 (عدّله إن لزم)`},300)}}
-  if($('#dDel'))$('#dDel').onclick=()=>{
-    if(!confirm(`حذف البند ${r.no||''} «${String(r.act||'').slice(0,60)}»؟ يُحفظ في سلة المحذوفات 30 يوماً.`))return;
-    OFF().tasks=OFF().tasks.filter(x=>x.id!==r.id);
-    OFF().tasks.push({id:uid('zt'),led:'trash',coll:'tasks',y:'',at:new Date().toISOString(),by:me.name||me.u,
-      title:`مكافحة الإرهاب ${r.y} ر${r.q}: ${r.no||''} ${String(r.act||'').slice(0,50)}`,data:r});
-    sysLog('حذف بند مكافحة الإرهاب',`${r.y} ر${r.q} ${r.no||''}`); save(); closeDrawer(); ctRender(); toast('حُذف البند (في سلة المحذوفات)')};
+  if($('#dDel'))$('#dDel').onclick=()=>{ctDelRec(r,()=>{closeDrawer(); ctRender()})};
   if($('#dSave'))$('#dSave').onclick=()=>{
     {const pp=!isNew&&ctPlan().L.find(p=>ctActKey(p.act)===ctActKey(r.act)); if(pp){el('dom').value=pp.dom||r.dom||''; el('no').value=pp.no||''; el('act').value=pp.act; el('lvl').value=pp.lvl||''}}
     const act=fv('act'); if(!act){toast('اختر الإجراء من الخطة أو اكتب نص الإجراءات',true);return}
@@ -3985,7 +4026,8 @@ document.addEventListener('change',e=>{const t=e.target; if(!t.closest||!t.close
   else if(t.id==='ct_q')state.ctq=t.value; else if(t.id==='ct_sec')state.ctsec=t.value; else if(t.id==='ct_st')state.ctst=t.value; else return;
   ctRender(); paintHead(); $('#hSub').textContent=subTitle()});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#vCt button'); if(!b||b.closest('.ctMenuL'))return;
-  const ed=b.dataset.ctedit; if(ed){openCt(ed);return}
+  const ed=b.dataset.ctedit; if(ed){ctInlineEdit(ed);return}
+  const cd=b.dataset.ctdel; if(cd){const r=ctAll().find(x=>x.id===cd); if(r)ctDelRec(r); return}
   if(b.id==='ct_out'){ctMenu(b,[['print','طباعة / PDF',()=>ctPdf()],['dl','تنزيل وورد',()=>ctDocx()],['dl','تنزيل إكسل',()=>ctXlsx()]]);return}
   if(b.id==='ct_tpl'){if(!ctView().length){toast('اختر ربعاً فيه بنود — النموذج يُبنى من بنوده',true);return}
     ctMenu(b,[['dl','نموذج تعبئة — إكسل',()=>ctXlsx(true)],['dl','نموذج تعبئة — وورد',()=>ctDocx(true)],['print','نموذج تعبئة — PDF للطباعة',()=>ctPdf(true)]]);return}
