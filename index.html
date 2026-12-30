@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=dc902f32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=104">
+<link rel="stylesheet" href="theme.css?v=105">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -215,7 +215,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v104</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v105</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -2944,8 +2944,49 @@ function ctStatsHtml(S){
     S.L.map(o=>`<tr>${C.map(c=>`<td>${c[2]==='no'?`<span class="ctNo">${esc(o.no)}</span>`:c[2]==='pct'?(o.pct===null?'—':`<span class="ctBar"><i style="width:${o.pct}%"></i></span> ${o.pct}%`):ctStatV(c,o)}</td>`).join('')}</tr>`).join('')
     }<tr class="ctTot">${C.map(c=>`<td>${c[2]==='no'?'الإجمالي':ctStatV(c,S.T,1)}</td>`).join('')}</tr></tbody></table></div>`;
 }
+/* ══ قراءة تلقائية من صفحات النظام: كل برنامج يُسجَّل في فعاليات المدارس أو الفعاليات أو المؤسسات الإصلاحية
+   يُطابَق عنوانه بإجراءات الخطة المعتمدة (تكفي كلمة مشتركة، والنادرة أرجح)، فيُعد الإجراء منجزاً في ربعه ويُضاف العدد.
+   يُحفظ مصدر كل عدّ (srcK) فلا يُعدّ مرتين، ويُنقص إن حُذف المصدر. ══ */
+function ctAutoSrc(){
+  const S=[], qOf=d=>{const m=+String(d||'').slice(5,7); return m?Math.ceil(m/3):0};
+  offAll('schools').forEach(x=>{if(x&&x.date&&(x.topic||x.type))S.push({k:'sc:'+x.id,ch:'sc',t:x.topic||'',t2:x.type||'',y:String(x.date).slice(0,4),q:qOf(x.date),dept:x.dept||'',lbl:'فعاليات المدارس'})});
+  Object.entries(state.years||{}).forEach(([yy,Y])=>(Y.events||[]).forEach((e,i)=>{const d=evFrom(e); if(e&&e.name&&d)S.push({k:'ev:'+(e.id||yy+'-'+i+'-'+ctActKey(e.name).slice(0,20)),ch:'ev',t:e.name,y:String(d).slice(0,4),q:qOf(d),dept:e.dept||'',lbl:'الفعاليات'})}));
+  offAll('prisons').forEach(z=>{const t=z&&(z.title||z.name); const y=String(z&&(z.year||String(z.date||'').slice(0,4))||''), m=+(z&&(z.month||String(z.date||'').slice(5,7)))||0;
+    if(t&&y&&m)S.push({k:'pz:'+z.id,ch:'pz',t,y,q:Math.ceil(m/3),dept:z.sec||'',lbl:'المؤسسات الإصلاحية'})});
+  return S.filter(x=>/^20\d\d$/.test(x.y)&&x.q);
+}
+/* الإجراء الذي يناسب مصدر البرنامج: برامج المدارس للمدارس، والمؤسسات للمؤسسات، والبقية للفعاليات (لا مقالات الشبكة) */
+const ctChOk=(ch,p)=>{const a=impNorm(p.act||''); const sch=/مدارس|مدرس/.test(a), pz=/مؤسس|عقابي|اصلاحي|سجن|نزلاء/.test(a), net=ctIsNet(p)||/مقال/.test(a);
+  return ch==='sc'?sch:ch==='pz'?pz:!sch&&!pz&&!net};
+function ctAutoSync(){
+  if(!isManager())return 0;
+  const PL=ctPlan().L; if(!PL.length)return 0;
+  const want={};   /* مفتاح السجل ← قائمة المصادر */
+  ctAutoSrc().forEach(x=>{
+    const C=PL.filter(p=>ctChOk(x.ch,p)&&(!x.dept||!CT_SECS.includes(ctSecNorm(x.dept))||ctSecNorm(x.dept)===ctSecNorm(p.sec))); if(!C.length)return;
+    const m=ctPlanMatch({act:x.t},C)||(x.t2?ctPlanMatch({act:x.t2},C):null); if(!m||m.score<2)return;
+    const key=`${x.y}|${x.q}|${ctActKey(m.p.act)}`; (want[key]=want[key]||{p:m.p,y:x.y,q:x.q,L:[]}).L.push({k:x.k,t:x.t,s:x.lbl})});
+  let ch=0;
+  /* إزالة مصادر لم تعد تطابق أو حُذفت */
+  ctAll().forEach(r=>{if(!r.srcK||!r.srcK.length)return; const w=want[`${r.y}|${r.q}|${ctActKey(r.act)}`], ok=new Set(w?w.L.map(z=>z.k):[]);
+    const keep=r.srcK.filter(z=>ok.has(z.k)); if(keep.length!==r.srcK.length){r.srcK=keep; ch++}});
+  Object.values(want).forEach(w=>{let r=ctRows(w.y,w.q).find(x=>ctActKey(x.act)===ctActKey(w.p.act)&&!x.artNo);
+    if(!r){r={id:uid('ct'),led:'ct',auto:1,y:String(w.y),q:+w.q,ord:+w.p.ord||100,dom:w.p.dom||'',no:w.p.no||'',act:w.p.act,lvl:w.p.lvl||'',sched:w.p.sched||'',sec:ctSecNorm(w.p.sec),st:'done',at:new Date().toISOString()};
+      OFF().tasks.push(r); ch++;
+      if(!ctMetaRec(w.y,w.q))OFF().tasks.push({id:`ctq-${w.y}-${w.q}`,led:'ctq',y:String(w.y),q:+w.q,pillar:CT_PILLAR,mission:CT_MISSION,period:'',note:CT_NOTE})}
+    r.srcK=r.srcK||[]; const have=new Set(r.srcK.map(z=>z.k));
+    w.L.forEach(z=>{if(have.has(z.k))return; r.srcK.push({k:z.k,t:z.t,s:z.s}); ch++;
+      if(!r.st||r.st==='prog'||r.st==='later')r.st='done'})});
+  /* سجل أُنشئ تلقائياً وفقد كل مصادره ولم يُعدَّل يدوياً: يُزال */
+  const before=OFF().tasks.length; OFF().tasks=OFF().tasks.filter(r=>!(r&&r.led==='ct'&&r.auto&&!(r.srcK||[]).length&&!(+r.cnt)&&!r.notes&&!r.artNo));
+  if(OFF().tasks.length!==before)ch++;
+  ctAll().forEach(r=>{if(r.srcK&&!r.srcK.length)delete r.srcK});
+  if(ch){sysLog('مكافحة الإرهاب — قراءة تلقائية',`${ch} تحديثاً من صفحات النظام`); save()}
+  return ch;
+}
 function ctRender(){
   if(!$('#ct_content'))return;
+  try{ctAutoSync()}catch(e){console.warn('ctAutoSync',e)}
   ctInitSel(); ctFill();
   const L=ctView(), all=ctRows(state.cty,state.ctq);
   delete state.ctsrch;
@@ -2998,7 +3039,8 @@ function openCt(id){
     <div class="fg"><label>الإجراءات</label><textarea data-o="act" rows="3" ${dis}>${esc(r.act||'')}</textarea></div>
     <div class="g2"><div class="fg"><label>القسم المختص</label>${sel('sec',[['',''],...withData(CT_SECS,[ctSecNorm(r.sec)]).map(x=>[x,x])],ctSecNorm(r.sec))}</div>
       <div class="fg"><label>الإجراء</label>${sel('st',[['',''],...CT_ST.filter(x=>x[0])],r.st)}</div></div>
-    <div class="g2"><div class="fg"><label>العدد المنفذ <span class="hint" id="ctCntP">${ctPlanN(r.act)?'(المخطط '+ctPlanN(r.act)+')':''}</span></label><input type="number" min="0" data-o="cnt" value="${esc(r.cnt??'')}" ${dis}></div><div></div></div>
+    <div class="g2"><div class="fg"><label>العدد المنفذ <span class="hint" id="ctCntP">${ctPlanN(r.act)?'(المخطط '+ctPlanN(r.act)+')':''}</span></label><input type="number" min="0" data-o="cnt" value="${esc(r.cnt??'')}" ${dis}></div>
+      <div class="fg"><label>من صفحات النظام (تلقائي)</label><div class="ctSrcL">${(r.srcK||[]).length?(r.srcK||[]).map(z=>`<div>• ${esc(z.t)} <small>— ${esc(z.s||'')}</small></div>`).join(''):'<small class="hint">لا يوجد</small>'}</div></div></div>
     <div class="g2"><div class="fg"><label>تاريخ النشر</label><input type="date" data-o="pub" value="${esc(r.pub||'')}" ${dis}><div class="hint" id="ctPubQ" hidden></div></div>
       <div class="fg"><label>رقم المقال</label><input type="text" inputmode="numeric" data-o="artNo" value="${esc(r.artNo||'')}" ${dis}></div></div>
     <div class="fg"><label>رابط المقال</label><input type="url" dir="ltr" data-o="link" value="${esc(r.artNo?ctLink(r.artNo):'')}" placeholder="https://www.islamweb.net/ar/article/…" ${dis}></div>
@@ -3484,14 +3526,15 @@ const CT_FILL=new Set(['st','pub','art','link','notes']);   /* ما تعبئه �
 const ctStTxt=r=>r.st?CT_STL[r.st]:'';
 /* العدد المخطط من نص الإجراء («عدد 2») والعدد المنفذ (يُقرأ من الملف أو يُدخل يدوياً) */
 const ctPlanN=t=>{const m=impNorm(String(t||'')).match(/عدد\s*[(\[]?\s*(\d+)/); return m?+m[1]:0};
-const ctCntTxt=r=>{const n=+r.cnt||0; if(!n)return ''; const p=ctPlanN(r.act); return p?`${n} من ${p}`:String(n)};
+const ctCntTot=r=>(+r.cnt||0)+((r.srcK||[]).length);
+const ctCntTxt=r=>{const n=ctCntTot(r); if(!n)return ''; const p=ctPlanN(r.act); return p?`${n} من ${p}`:String(n)};
 const ctStCnt=r=>[ctStTxt(r),ctCntTxt(r)?`(العدد ${ctCntTxt(r)})`:''].filter(Boolean).join(' ');
 function ctNoteTxt(r){
   let t=String(r.proc||'').replace(/رقم\s*المقال\s*:?\s*\d+/g,'').replace(/https?:\/\/\S+/g,'')
     .replace(/^\s*(?:أنجز|انجز|أُنجز|تم\s*إنجازه|منشور)\s*(?:[،,:\-–]\s*|$)/,'').replace(/^[\s،,.\-–]+|[\s،,.\-–]+$/g,'');
   if(CT_ST.some(([,l])=>l===t)||/^(?:أنجز|انجز|لم ينجز)$/.test(t))t='';
   const nu=x=>String(x||'').replace(/https?:\/\/\S+/g,'').replace(/^المقال المنشور:\s*/,'').replace(/\s{2,}/g,' ').trim();
-  const at=nu(r.artT), parts=[at,nu(t),nu(r.notes)].filter(Boolean);
+  const at=nu(r.artT), parts=[at,nu(t),nu(r.notes),...(r.srcK||[]).map(z=>nu(z.t))].filter(Boolean);
   return [...new Set(parts)].filter((p,i,a)=>!a.some((q,j)=>j!==i&&q.length>p.length&&q.includes(p))).join(' — ');
 }
 const ctCell=(r,k)=>({no:r.no||'',act:r.act||'',lvl:r.lvl||'',sec:ctSecNorm(r.sec),st:ctStCnt(r),pub:ctPubTxt(r),art:ctArtNo(r),
