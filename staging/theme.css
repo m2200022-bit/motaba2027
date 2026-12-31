@@ -1115,3 +1115,12 @@ html[data-theme] #ov.tkModalOv{z-index:2000!important;background:rgba(30,10,18,.
 .ctNChip,.ctNAdd{display:flex;gap:4px;align-items:center}
 .ctNChip input,.ctNAdd input{flex:1}
 .ctNoteEd .rowbtn{width:28px;height:28px;flex:0 0 28px}
+
+/* ══ v115: جدول الخواطر والدروس الطويل (20–28 صفاً) في صفحة واحدة ══ */
+@media print{
+  #printArea .pz.pzX .xdense td{padding:.4pt 6pt!important;line-height:1.12!important;font-size:9.5pt!important}
+  #printArea .pz.pzX .xdense th{padding:2.5pt 4pt!important}
+  #printArea .pz.pzX .xdense tr.ptot td{padding:2.5pt 16pt!important}
+  #printArea .pz.pzX .xdense .rn,#printArea .pz.pzX .xdense .kch{padding-top:0!important;padding-bottom:0!important;line-height:1.25!important}
+  #printArea .pz.pzX .xdense h3.ptbl{margin-bottom:1.5mm!important;padding-top:1.5mm!important;padding-bottom:1.5mm!important}
+}

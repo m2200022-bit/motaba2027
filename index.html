@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=70ff4d0b">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=114">
+<link rel="stylesheet" href="theme.css?v=115">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -215,7 +215,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v114</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v115</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -6533,7 +6533,7 @@ function pzPrintBody(){
   /* n = عمود ضيّق بقدر محتواه · w = عمود عريض */
   /* الجدول القصير (12 صفاً فأقل) لا يُقسَم بين صفحتين، فلا يبقى صف الإجمالي وحده في صفحة */
   /* o.keep: الجدول كله في صفحة واحدة (يُضغط ارتفاع الصفوف عند كثرتها) */
-  const tbl=(title,heads,body,o={})=>`<div class="pblk${(body.match(/<tr/g)||[]).length<=12||o.keep?' pKeep':''}${o.dense?' dense':''}"><h3 class="ptbl">${esc(title)}</h3><table><thead><tr>${
+  const tbl=(title,heads,body,o={})=>`<div class="pblk${(body.match(/<tr/g)||[]).length<=12||o.keep?' pKeep':''}${o.dense?' dense':''}${o.xdense?' xdense':''}"><h3 class="ptbl">${esc(title)}</h3><table><thead><tr>${
     heads.map(h=>`<th class="${Array.isArray(h)?h[1]:'n'}">${esc(Array.isArray(h)?h[0]:h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
   const d=v=>dmy(v);
   let out='', any=false, nSec=0;
@@ -6557,7 +6557,7 @@ function pzPrintBody(){
         /* الإجمالي: العدد تحت عمود «النوع» بجوار العنوان، والمستفيدون تحت عمودهم */
         +`<tr class="ptot"><td colspan="3" class="tl">إجمالي الخواطر والدروس</td><td class="n tnc"><span class="tpl tin">${L.length}</span></td><td></td>${
           W?`<td></td><td class="n tnc">${wBen?`<span class="tpl tin">${wBen}</span>`:''}</td>`:''}<td></td></tr>`,
-        {keep:L.length<=19,dense:L.length>12});   /* الجدول الطويل يُقسَم بين الصفحات بدل ترك الصفحة الأولى فارغة */
+        {keep:L.length<=25,dense:L.length>12,xdense:L.length>19});   /* حتى 25 صفاً: صفحة واحدة بصفوف أضيق */   /* الجدول الطويل يُقسَم بين الصفحات بدل ترك الصفحة الأولى فارغة */
       if(P.length&&!W){   /* النشاط النسائي لشؤون الدعوة: أسماء الداعيات في عمود «الداعية» بجدول الخواطر، فلا يُطبع جدولها المنفصل */
         /* جدول الوعاظ بعمودين متجاورين كما في النموذج المعتمد */
         const half=Math.ceil(P.length/2), R=[];
