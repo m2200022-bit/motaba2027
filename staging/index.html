@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=70ff4d0b">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=115">
+<link rel="stylesheet" href="theme.css?v=116">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -215,7 +215,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v115</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v116</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -4097,6 +4097,10 @@ function openTaskMail(id){
   const missing=(t.secs||[]).filter(d=>!doneS.includes(d)&&!splitMails((mailReg()[d]||{}).to).length);
   const noTag=t.no?` (مهمة رقم ${tkNoTxt(t)})`:'';
   const withNo=v=>{v=String(v||'').trim(); return !noTag||v.includes(`مهمة رقم ${tkNoTxt(t)}`)?v:(v+noTag).trim()};
+  /* عنوان الرسالة = عنوان المهمة كما هو (ومعه رقم المذكرة)؛ وإن عدّله المستخدم يُضاف إليه رقم المذكرة إن غاب */
+  const mNo=String(t.memoNo||'').trim()||((String(t.title||'').match(/مذكرة\s*رقم\s*([\d\/\-]+)/)||[])[1]||'');
+  const fullT=String(t.title||'').trim()+(mNo&&!String(t.title||'').includes(mNo)?' مذكرة رقم '+mNo:'');
+  const subjOf=v=>{let sb=String(v||'').replace(noTag,'').trim(); if(!sb||fullT.includes(sb))sb=fullT; if(mNo&&!sb.includes(mNo))sb+=' مذكرة رقم '+mNo; return withNo(sb)};
   offDrawer(`رسالة بريد · مهمة رقم ${tkNoTxt(t)}`,t.title||'',`
   ${t.no?`<div class="mNoBar">${icon('tasks')}<span>رقم المهمة</span><b class="tnum">${esc(tkNoTxt(t))}</b><em>${esc(t.title||'')}</em></div>`:''}
   <div class="sec"><h3>${icon('user')}المستلمون</h3><div class="in">
@@ -4111,7 +4115,7 @@ function openTaskMail(id){
         <div class="fg"><label>نسخة (دائماً)</label><input type="text" dir="ltr" style="text-align:left" data-o="mxcc" value="${esc(m.extraCc||'')}"></div>
       </div>
       <p class="hint" style="margin:0">يُحفظ مع هذه المهمة فقط ويُضاف تلقائياً في كل إرسال قادم، ولا يُستبعد عند إنجاز الأقسام.</p></details>
-    <div class="fg"><label>عنوان الرسالة</label><input type="text" data-o="msub" value="${esc(withNo(m.subject||t.title||''))}"></div>
+    <div class="fg"><label>عنوان الرسالة</label><input type="text" data-o="msub" value="${esc(subjOf(m.subject||t.title||''))}"></div>
   </div></div>
   <div class="sec"><h3>${icon('edit')}نص الرسالة ${help('يُحفظ النص مع هذه المهمة فقط ويظهر جاهزاً في الإرسال القادم. اكتب {الرابط} داخل أي جملة ليحلّ الرابط مكانها.')}</h3><div class="in">
     <div class="mEdBar" id="mEdBar">
@@ -4159,7 +4163,7 @@ function openTaskMail(id){
   const fl=()=>{const tot=FILES.reduce((a,f)=>a+f.size,0); $('#mFileL').innerHTML=FILES.map((f,i)=>`<span class="mFile">${esc(f.name)} <small>${(f.size/1048576).toFixed(f.size<1048576?2:1)} م.ب</small><button type="button" data-rmf="${i}" title="إزالة">×</button></span>`).join('')+(FILES.length?`<small class="hint" style="${tot>20*1048576?'color:#B42318':''}">المجموع ${(tot/1048576).toFixed(1)} م.ب${tot>20*1048576?' — قد يرفضه البريد (الحد غالباً 20–25 م.ب)':''}</small>`:'');
     $('#mFileL').querySelectorAll('[data-rmf]').forEach(b=>b.onclick=()=>{FILES.splice(+b.dataset.rmf,1); fl()})};
   $('#mFiles').addEventListener('change',async e=>{const L=[...(e.target.files||[])]; if(!L.length)return; for(const f of L){const b64=await new Promise(res=>{const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]||''); r.readAsDataURL(f)}); FILES.push({name:f.name,type:f.type,size:f.size,b64})} e.target.value=''; fl()});
-  const read=()=>({to:fv('mto'),cc:fv('mcc'),subject:withNo(fv('msub')),body:(ED.innerText||'').replace(/\u00a0/g,' ').replace(/\n{3,}/g,'\n\n').trim(),bodyHtml:mailSanitize(ED.innerHTML),link:fv('mlink'),linkTxt:fv('mlinkTxt'),extraTo:fv('mxto'),extraCc:fv('mxcc')});
+  const read=()=>({to:fv('mto'),cc:fv('mcc'),subject:subjOf(fv('msub')),body:(ED.innerText||'').replace(/\u00a0/g,' ').replace(/\n{3,}/g,'\n\n').trim(),bodyHtml:mailSanitize(ED.innerHTML),link:fv('mlink'),linkTxt:fv('mlinkTxt'),extraTo:fv('mxto'),extraCc:fv('mxcc')});
   /* الرابط: يحلّ مكان {الرابط} داخل الجملة، وإلا يُلحق في آخر الرسالة */
   const plainBody=r=>{if(!r.link)return r.body; const tok=r.linkTxt?`${r.linkTxt}: ${r.link}`:r.link;
     return /\{الرابط\}/.test(r.body)?r.body.replace(/\{الرابط\}/g,r.linkTxt?`${r.linkTxt} (${r.link})`:r.link):`${r.body}\n\n${tok}`};
