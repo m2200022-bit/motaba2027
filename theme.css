@@ -1124,3 +1124,35 @@ html[data-theme] #ov.tkModalOv{z-index:2000!important;background:rgba(30,10,18,.
   #printArea .pz.pzX .xdense .rn,#printArea .pz.pzX .xdense .kch{padding-top:0!important;padding-bottom:0!important;line-height:1.25!important}
   #printArea .pz.pzX .xdense h3.ptbl{margin-bottom:1.5mm!important;padding-top:1.5mm!important;padding-bottom:1.5mm!important}
 }
+
+/* ══ v117: مكافحة الإرهاب — جدول الخطة الأساسي ══ */
+.ctT th small,#printArea .ctRep th small{display:block;font-size:.78em;font-weight:600;opacity:.85;margin-top:2px}
+.ctMisC{text-align:center}
+.ctDomTop{margin:6px 0 10px;padding:8px 12px;border-radius:10px;background:#FBF6EC;border:1px solid #EADFC8;color:#5A1520;font-size:13.5px}
+.ctDomTop .ic{width:15px;height:15px;vertical-align:-3px}
+.ctSecT{color:#8A1538!important;border-bottom:2px solid #C9A24F;padding-bottom:6px}
+.ctT tr.ctEmpty td{background:#FCFBF9}
+.ctStE{color:#9A8B90;font-size:12px}
+.ctT td>div+div{margin-top:3px;padding-top:3px;border-top:1px dashed #EEE4E7}
+.ctEdRow>td{background:#FFFBF2!important;padding:10px!important}
+.ctEdP{border:1px solid #E8D9B8;border-radius:12px;background:#fff;padding:10px 12px}
+.ctEdT{font-weight:800;color:#7A1F2B;margin-bottom:8px}
+.ctEdL{display:flex;flex-direction:column;gap:10px}
+.ctEdC{border:1px solid #EEE4E7;border-radius:10px;padding:8px 10px;background:#FFFDF9}
+.ctEdH{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;color:#4A1425}
+.ctEdG{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px}
+.ctEdG .fg{margin:0}.ctEdG .ctEdW{grid-column:span 2}
+.ctEdG [hidden]{display:none!important}
+.ctEdG input,.ctEdG select,.ctEdG textarea{width:100%;min-height:34px;font-size:13px}
+.ctEdA{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+@media (max-width:900px){.ctEdG{grid-template-columns:1fr 1fr}}
+.cvDoneT{display:block;font-style:normal;font-size:11px;font-weight:800;color:#0B6B47}
+#printArea .ctRep .ctDomB{margin:0 0 1.5mm;padding:1.6mm 3mm;background:#FBF6EC!important;border:1px solid #EADFC8;border-radius:2mm;font-size:10pt;color:#5A1520;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#printArea .ctRep .ctSecH{margin:0 0 2mm!important}
+#printArea .ctRep td>div+div{margin-top:.8mm}
+#printArea .ctRep .kch.kDone{background:#E3F4EA!important;color:#0B6B47!important;border:1px solid #B9E0C8!important}
+#printArea .ctRep td.c-no,#printArea .ctRep td.c-lvl{vertical-align:middle}
+.ctT tr.ctEditing2>td{background:#FFF4D6!important}
+#printArea .pz.ctRep .ctPT th{white-space:normal!important;line-height:1.25!important}
+#printArea .pz.ctRep .ctPT th small{font-size:7.5pt!important}
+#printArea .pz.ctRep .ctPT td.c-st .kch{white-space:normal;display:inline-block;line-height:1.35}

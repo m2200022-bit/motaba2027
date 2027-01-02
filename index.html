@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/base.css?v=70ff4d0b">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="theme.css?v=116">
+<link rel="stylesheet" href="theme.css?v=117">
 <script>/* الهوية البصرية: تُطبَّق فوراً من آخر اختيار محفوظ حتى لا يظهر وميض بألوان أخرى */
 (function(){try{var t=JSON.parse(localStorage.getItem('dawah_theme')||'null'),h=document.documentElement;
  if(t&&t.rev==='h1'){if(t.theme)h.setAttribute('data-theme',t.theme); if(t.shape)h.setAttribute('data-shape',t.shape)}
@@ -215,7 +215,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
   </div>
   <div class="who">
     <div><div class="nm" id="whoName"></div><div class="rl" id="whoRole"></div></div>
-    <span class="verChip" id="appVer" title="رقم إصدار النظام">v116</span>
+    <span class="verChip" id="appVer" title="رقم إصدار النظام">v117</span>
     <span class="netDot whoNet" id="netDot" hidden style="cursor:pointer"><i></i><span class="nl"></span></span>
     <button id="btnNtf" title="الإشعارات: ردود الأقسام" aria-label="الإشعارات" hidden style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="ntfN" hidden></span></button>
     <button id="btnAdmin" title="لوحة المدير" aria-label="لوحة المدير" hidden><svg class="ic"><use href="#i-cog"/></svg></button>
@@ -669,6 +669,7 @@ M2620 1116 c0 -3 9 -10 20 -16 11 -6 20 -8 20 -6 0 3 -9 10 -20 16 -11 6 -20
     <div class="f" style="min-width:160px"><label for="ct_q">الربع</label><select id="ct_q"></select></div>
     <div class="f" style="min-width:170px"><label for="ct_sec">القسم المختص</label><select id="ct_sec"></select></div>
     <div class="f" style="min-width:150px"><label for="ct_st">الحالة</label><select id="ct_st"></select></div>
+    <div class="f" style="min-width:170px"><label for="ct_bysec">عرض التقرير</label><select id="ct_bysec"><option value="">موحّد (كل الأقسام معاً)</option><option value="1">مقسّم: الإرشاد ثم الشبكة</option></select></div>
     <button class="btn" id="ct_imp" title="من إكسل أو وورد أو PDF أو لصق الصفوف — نموذج الخطة الكامل أو أي نموذج مختصر؛ تُطابَق الأعمدة تلقائياً ثم مراجعة قبل الاعتماد"><svg class="ic"><use href="#i-up"/></svg>استيراد (إكسل / وورد / PDF)</button>
     <button class="btn" id="ct_plan" title="البنود المرجعية للخطة: منها تُضاف البنود ويُوضع كل صف مستورد في مكانه"><svg class="ic"><use href="#i-target"/></svg>خطة البنود</button>
     <button class="btn" id="ct_copy" title="يضيف بنود خطة البنود المعتمدة (أو أقرب ربع سابق) إلى الربع المختار بلا الإنجاز"><svg class="ic"><use href="#i-plus"/></svg>إضافة بنود الخطة للربع</button>
@@ -2913,14 +2914,15 @@ function ctStats(rows){
   const M={};
   rows.forEach(r=>{const k=r.no||'غير مرقم';
     const o=M[k]=M[k]||{no:k,n:0,done:0,alt:0,prog:0,later:0,not:0,none:0,arts:new Map(),secs:new Set()};
-    o.n++; o[r.st||'none']++; if(r.sec)o.secs.add(r.sec);
-    if(r.artNo)o.arts.set(r.artNo,Math.max(o.arts.get(r.artNo)||0,+r.readers||0))});
+    o.n++; o[r.st||'none']++; if(r.board&&!r.recs.length)o.emp=(o.emp||0)+1; if(r.sec)o.secs.add(r.sec);
+    if(r.A)r.A.forEach(a=>o.arts.set(a.no,Math.max(o.arts.get(a.no)||0,a.rd))); else if(r.artNo)o.arts.set(r.artNo,Math.max(o.arts.get(r.artNo)||0,+r.readers||0))});
   const L=Object.values(M).sort((a,b)=>ctNoCmp(a.no,b.no));
-  const fin=o=>{o.ok=o.done+o.alt; const base=o.n-o.none; o.pct=base?Math.round(o.ok/base*100):null;
+  const fin=o=>{o.ok=o.done+o.alt; const base=o.n-o.none+(o.emp||0); o.pct=base?Math.round(o.ok/base*100):null;
     o.nArt=o.arts.size; o.readers=[...o.arts.values()].reduce((a,b)=>a+b,0); return o};
   L.forEach(fin);
   const T={no:'الإجمالي',n:0,done:0,alt:0,prog:0,later:0,not:0,none:0,arts:new Map(),secs:new Set()};
-  rows.forEach(r=>{T.n++; T[r.st||'none']++; if(r.artNo)T.arts.set(r.artNo,Math.max(T.arts.get(r.artNo)||0,+r.readers||0))});
+  rows.forEach(r=>{T.n++; T[r.st||'none']++; if(r.board&&!r.recs.length)T.emp=(T.emp||0)+1;
+    if(r.A)r.A.forEach(a=>T.arts.set(a.no,Math.max(T.arts.get(a.no)||0,a.rd))); else if(r.artNo)T.arts.set(r.artNo,Math.max(T.arts.get(r.artNo)||0,+r.readers||0))});
   return {L,T:fin(T)};
 }
 const ctPer=()=>state.ctq?`الربع ${QN[+state.ctq]} ${state.cty}`:`السنة كاملة ${state.cty}`;
@@ -2938,7 +2940,7 @@ const ctBadge=st=>`<span class="ctSt ct-${st||'none'}">${esc(CT_STL[st||''])}</s
 function ctStatCols(S,screen){const T=S.T;
   return [['رقم البند',o=>o.no,'no'],['عدد الإجراءات',o=>o.n],['أنجز',o=>o.done],
     ...(T.alt?[['نُفّذ ببديل',o=>o.alt]]:[]),...(T.prog+T.later?[['تحت التنفيذ / مؤجل',o=>o.prog+o.later]]:[]),...(T.not?[['لم ينجز',o=>o.not]]:[]),
-    ...(screen&&T.none?[['لم يُحدَّد',o=>o.none]]:[]),['نسبة الإنجاز',o=>o.pct===null?'—':o.pct+'%','pct'],['المقالات المنشورة',o=>o.nArt]]}
+    ...(T.none?[['لم يُنفَّذ بعد',o=>o.none]]:[]),['نسبة الإنجاز',o=>o.pct===null?'—':o.pct+'%','pct'],['المقالات المنشورة',o=>o.nArt]]}
 const ctStatV=(c,o,tot)=>{const v=c[1](o); return tot||c[2]?v:(v?v:'')};
 function ctStatsHtml(S){
   const pct=v=>v===null?'—':`${v}%`;
@@ -2952,29 +2954,28 @@ function ctRender(){
   if(!$('#ct_content'))return;
   /* القراءة التلقائية من صفحات النظام أُوقفت بطلب المستخدم (30-12-2026) */
   ctInitSel(); ctFill();
-  const L=ctView(), all=ctRows(state.cty,state.ctq);
-  delete state.ctsrch;
+  const L=ctViewB(), all=ctRows(state.cty,state.ctq);
+  delete state.ctsrch; window.__ctB={}; L.forEach(b=>window.__ctB[b.k]=b);
   $('#ct_cnt').textContent=`${L.length} إجراء`;
+  if($('#ct_bysec'))$('#ct_bysec').value=state.ctbysec?'1':'';
   $('#ct_statsT').textContent=`إحصائية الإنجاز — ${ctPer()}`;
   $('#ct_stats').innerHTML=all.length?ctVisStats(L):`<p class="hint" style="margin:0">لا توجد بنود في ${esc(ctPer())}.</p>`;
   const mgr=isManager();
   $('#ct_add').hidden=!mgr&&!mineDept(); $('#ct_copy').hidden=!mgr; if($('#ct_plan'))$('#ct_plan').hidden=!mgr; $('#ct_imp').hidden=!mgr; $('#ct_meta').hidden=!mgr||!state.ctq;
   const qs=state.ctq?[+state.ctq]:[1,2,3,4];
-  const out=qs.map(q=>{const R=L.filter(r=>+r.q===q); if(!R.length&&!state.ctq)return '';
-    const M=ctMeta(state.cty,q); let dom=null, no=null;
-    const body=R.map(r=>{let h='';
-      if((r.dom||'')!==dom){dom=r.dom||''; no=null; h+=`<tr class="ctDom"><td colspan="10">${icon('target')} مجال المكافحة: ${esc(dom||'—')}</td></tr>`}
-      const first=r.no!==no; no=r.no;
-      const ln=ctIsNet(r)?ctLink(r.artNo):'', nt=ctNoteTxt(r);
-      return h+`<tr data-ctrow="${esc(r.id)}" class="${first?'ctFirst':''} ${ctNotCls(r)}"><td>${r.no?`<span class="ctNo">${esc(r.no)}</span>`:''}</td><td class="ctAct">${esc(r.act||'')}</td>
-        <td>${esc(r.lvl||'')}</td><td>${esc(ctSecNorm(r.sec))}</td><td>${r.st?ctBadge(r.st):''}</td>
-        <td>${esc(ctPubTxt(r))}</td>${ctIsNet(r)?`<td>${ctArtNo(r)?`<b>${esc(r.artNo)}</b>${r.readers?`<div class="ctNote">${(+r.readers).toLocaleString('en')} قارئ</div>`:''}`:''}</td>
-        <td>${ln?`<a class="ctLink" href="${esc(ln)}" target="_blank" rel="noopener">${esc(ln)}</a>`:''}</td>
-        <td class="ctAct"><small>${esc(nt)}</small></td>`:`<td class="ctAct ctNoteW" colspan="3"><small>${esc(nt)}</small></td>`}
-        <td><div class="ctIeBtns"><button class="rowbtn" data-ctedit="${esc(r.id)}" title="${ctCanEdit(r)?'تعديل في الجدول':'عرض'}">${icon(ctCanEdit(r)?'edit':'info')}</button>${ctCanEdit(r)?`<button class="rowbtn del" data-ctdel="${esc(r.id)}" title="حذف البند">${icon('trash')}</button>`:''}</div></td></tr>`}).join('');
-    return `<section class="card ctQ"><h2>${esc(M.pillar||`الربع ${QN[q]} ${state.cty}`)} <span class="note">${esc(M.period)}</span></h2>
-      <div class="in">${M.mission?`<p class="ctMis">${esc(M.mission)}</p>`:''}${R.length?`<div class="ctTW"><table class="ctT"><thead><tr><th>رقم البند</th><th>الإجراءات</th><th>مستوى المشاركة</th><th>القسم المختص</th><th>الإجراء</th><th>تاريخ النشر</th><th>رقم المقال</th><th>رابط المقال</th><th>ملاحظات</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`
-        :0?'':`<p class="hint">لا توجد بنود في هذا الربع. ${mgr?'استعمل «نسخ بنود ربع سابق» أو «استيراد من إكسل» أو «إضافة بند».':''}</p>`}
+  const G=ctGroups(L,!!state.ctbysec);
+  const lines=(arr,fn)=>arr.map(fn).join('');
+  const out=G.map(g=>{const q=g.q, M=g.M;
+    const body=g.rows.map(x=>{const b=x.r, net=ctIsNet(b), can=ctCanEdit(b.recs[0]||{sec:b.sec});
+      return `<tr data-ctb="${esc(b.k)}" class="${x.noSpan?'ctFirst':''} ${ctNotCls(b)}${b.recs.length?'':' ctEmpty'}">${x.noSpan?`<td rowspan="${x.noSpan}">${b.no?`<span class="ctNo">${esc(b.no)}</span>`:''}</td>`:''}<td class="ctAct">${esc(b.act||'')}</td>
+        ${x.lvlSpan?`<td rowspan="${x.lvlSpan}">${esc(b.lvl||'')}</td>`:''}<td>${esc(b.sec)}</td><td>${b.st?`<span class="ctSt ct-${b.st}">${esc(ctStFull(b))}</span>`:'<span class="ctStE">لم يُسجَّل</span>'}</td>
+        ${net?`<td>${lines(b.A,a=>`<div>${esc(dmy(a.pub)||'—')}</div>`)}</td><td>${lines(b.A,a=>`<div><b>${esc(a.no)}</b>${a.rd?` <small class="ctNote">${a.rd.toLocaleString('en')} قارئ</small>`:''}</div>`)}</td>
+        <td>${lines(b.A,a=>`<div><a class="ctLink" href="${esc(a.link)}" target="_blank" rel="noopener">${esc(a.link)}</a></div>`)}</td><td class="ctAct"><small>${esc(b.notes)}</small></td>`
+          :`<td>${b.recs.length?`الربع ${QN[q]}`:''}</td><td class="ctAct ctNoteW" colspan="3"><small>${esc(b.notes)}</small></td>`}
+        <td><div class="ctIeBtns"><button class="rowbtn" data-ctbed="${esc(b.k)}" title="${can?'تعديل / نقل إلى إجراء آخر':'عرض'}">${icon(can?'edit':'info')}</button></div></td></tr>`}).join('');
+    return `<section class="card ctQ">${g.secNo>=0?`<h2 class="ctSecT">${CT_SEC_ORD[g.secNo]||''}: ${esc(g.sec||'أقسام أخرى')}</h2>`:''}<h2>${esc(M.pillar||`الربع ${QN[q]} ${state.cty}`)} <span class="note">${esc(M.period)}</span></h2>
+      <div class="in">${M.mission?`<p class="ctMis ctMisC">${esc(M.mission)}</p>`:''}${g.doms.length?`<p class="ctDomTop">${icon('target')} مجالات المكافحة (الهدف الفرعي): <b>${g.doms.map(esc).join(' · ')}</b></p>`:''}
+        <div class="ctTW"><table class="ctT"><thead><tr><th>رقم البند</th><th>الإجراءات</th><th>مستوى المشاركة<small>أساسية / ثانوية</small></th><th>القسم المختص</th><th>حالة التنفيذ</th><th>تاريخ النشر</th><th>رقم المقال</th><th>رابط المقال</th><th>ملاحظات</th><th></th></tr></thead><tbody>${body}</tbody></table></div>
       ${M.note?`<p class="ctMis"><b>ملحوظة:</b> ${esc(M.note)}</p>`:''}</div></section>`}).join('');
   $('#ct_content').innerHTML=out||`<section class="card"><div class="in"><p class="hint" style="margin:0">لا توجد بنود في ${esc(ctPer())}.</p></div></section>`;
 }
@@ -3077,6 +3078,75 @@ function ctDelRec(r,after){
   sysLog('حذف بند مكافحة الإرهاب',`${r.y} ر${r.q} ${r.no||''}`); save(); (after||ctRender)(); toast('حُذف البند (في سلة المحذوفات)'); return true;
 }
 /* ══ تعديل البند داخل الجدول نفسه (كأنك في الصفحة): القسم والإجراء والعدد وتاريخ النشر ورقم المقال والملاحظات، مع حفظ وإلغاء وحذف ══ */
+/* ══ تعديل صف من جدول الخطة: كل تنفيذ/مقال في الصف له بطاقة — اختيار الإجراء من الخطة (لنقله إلى بند آخر)، والقسم، وحالة التنفيذ،
+   والعدد، وتاريخ النشر ورقم المقال وعنوانه (للشبكة)، والملاحظات؛ مع حذف وإضافة تنفيذ آخر ══ */
+function ctRowEdit(key){
+  const b=(window.__ctB||{})[key]; if(!b)return;
+  const tr=document.querySelector(`#ct_content tr[data-ctb="${CSS.escape(key)}"]`); if(!tr)return;
+  document.querySelectorAll('#ct_content tr.ctEdRow').forEach(x=>x.remove()); document.querySelectorAll('#ct_content tr.ctEditing2').forEach(x=>x.classList.remove('ctEditing2'));
+  const PL=ctPlan().L, mgr=isManager(), mine=mineDept(), myS=mine?ctSecNorm(mine):'';
+  const plOpts=sel=>`<option value="-1" ${sel<0?'selected':''}>— خارج الخطة (اكتب الإجراء) —</option>`+PL.map((p,i)=>`<option value="${i}" ${i===sel?'selected':''}>${esc((p.no?p.no+' — ':'')+ctTopic(p.act).slice(0,70)+' · '+ctSecNorm(p.sec).replace(/^قسم\s*/,''))}</option>`).join('');
+  const chip=t=>`<div class="ctNChip"><input type="text" data-nt value="${esc(t)}"><button type="button" class="rowbtn del" data-ntdel title="حذف">${icon('close')}</button></div>`;
+  const card=(r,i)=>{const pi=PL.findIndex(p=>ctActKey(p.act)===ctActKey(r.act)), sec=ctSecNorm(r.sec||b.sec), net=sec===CT_SECS[1];
+    const NT=String(r.notes||'').split(/\s+[—–]\s+|\n+/).map(x=>x.trim()).filter(Boolean);
+    const can=ctCanEdit(r.id?r:{sec});
+    return `<div class="ctEdC" data-ci="${i}" data-id="${esc(r.id||'')}">
+      <div class="ctEdH"><b>${r.id?(net&&r.artNo?'مقال '+esc(r.artNo):'تنفيذ '+(i+1)):'تنفيذ جديد'}</b>${r.id&&can?`<button type="button" class="rowbtn del" data-edDel title="حذف هذا التنفيذ">${icon('trash')}</button>`:''}</div>
+      <div class="ctEdG">
+        <div class="fg ctEdW"><label>الإجراء في الخطة (لنقله إلى بند آخر اختر إجراءً غيره)</label><select data-e="pi" ${can?'':'disabled'}>${plOpts(pi)}</select></div>
+        <div class="fg" data-free ${pi<0?'':'hidden'}><label>رقم البند</label><input type="text" data-e="no" value="${esc(r.no||b.no||'')}"></div>
+        <div class="fg ctEdW" data-free ${pi<0?'':'hidden'}><label>الإجراءات</label><textarea data-e="act" rows="2">${esc(r.act||b.act||'')}</textarea></div>
+        <div class="fg" data-free ${pi<0?'':'hidden'}><label>مستوى المشاركة</label><select data-e="lvl">${withData(['','أساسية','ثانوية'],[r.lvl||b.lvl||'']).map(x=>`<option ${x===(r.lvl||b.lvl||'')?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
+        <div class="fg"><label>القسم المختص</label><select data-e="sec" ${can&&mgr?'':'disabled'}>${withData(CT_SECS,[sec]).map(x=>`<option ${x===sec?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
+        <div class="fg"><label>حالة التنفيذ</label><select data-e="st" ${can?'':'disabled'}>${[['','—'],...CT_ST.filter(x=>x[0])].map(([k,l])=>`<option value="${k}" ${k===(r.st||'')?'selected':''}>${esc(l)}</option>`).join('')}</select></div>
+        <div class="fg"><label>العدد المنفذ</label><input type="number" min="0" data-e="cnt" value="${esc(r.id?(ctCntTot(r)||''):'1')}" ${can?'':'disabled'}></div>
+        <div class="fg" data-net ${net?'':'hidden'}><label>تاريخ النشر</label><input type="date" data-e="pub" value="${esc(r.pub||'')}" ${can?'':'disabled'}></div>
+        <div class="fg" data-net ${net?'':'hidden'}><label>رقم المقال</label><input type="text" inputmode="numeric" data-e="artNo" value="${esc(r.artNo||'')}" ${can?'':'disabled'}></div>
+        <div class="fg ctEdW" data-net ${net?'':'hidden'}><label>عنوان المقال</label><input type="text" data-e="artT" value="${esc(r.artT||'')}" ${can?'':'disabled'}></div>
+        <div class="fg" data-net ${net?'':'hidden'}><label>عدد القراء</label><input type="number" min="0" data-e="readers" value="${esc(r.readers??'')}" ${can?'':'disabled'}></div>
+        <div class="fg ctEdW"><label>الملاحظات / العناوين المنفذة</label><div class="ctNoteEd">${NT.map(chip).join('')}<div class="ctNAdd"><input type="text" data-ntnew placeholder="إضافة عنوان / ملاحظة"><button type="button" class="rowbtn ok" data-ntadd title="إضافة">${icon('plus')}</button></div></div></div>
+      </div></div>`};
+  const base=b.recs.length?b.recs:[{id:'',no:b.no,act:b.act,lvl:b.lvl,dom:b.dom,sec:b.sec,st:'done'}];
+  const ed=document.createElement('tr'); ed.className='ctEdRow';
+  ed.innerHTML=`<td colspan="10"><div class="ctEdP"><div class="ctEdT">${icon('edit')} ${esc(b.no||'')} — ${esc(ctTopic(b.act).slice(0,90))}</div>
+    <div class="ctEdL">${base.map(card).join('')}</div>
+    <div class="ctEdA"><button type="button" class="btn" data-edAdd>${icon('plus')}إضافة ${ctIsNet(b)?'مقال':'تنفيذ'} لهذا الإجراء</button><span style="flex:1"></span>
+      <button type="button" class="btn btn-p" data-edSave>${icon('check')}حفظ</button><button type="button" class="btn" data-edCancel>إلغاء</button></div></div></td>`;
+  /* لوحة التعديل بعد آخر صف في مجموعة رقم البند (لا تُقطع الخلايا المدموجة) */
+  let at=tr; while(at.nextElementSibling&&!at.nextElementSibling.classList.contains('ctFirst')&&!at.nextElementSibling.classList.contains('ctEdRow'))at=at.nextElementSibling;
+  at.after(ed); tr.classList.add('ctEditing2'); ed.scrollIntoView({block:'nearest'});
+  const wire=c=>{const q=s=>c.querySelector(`[data-e="${s}"]`);
+    q('pi').onchange=()=>{const i=+q('pi').value, p=PL[i]; c.querySelectorAll('[data-free]').forEach(x=>x.hidden=i>=0);
+      if(p){q('no').value=p.no||''; q('act').value=p.act; q('lvl').value=p.lvl||''; if(mgr){q('sec').value=ctSecNorm(p.sec); q('sec').onchange()}}};
+    q('sec').onchange=()=>{const n=ctSecNorm(q('sec').value)===CT_SECS[1]; c.querySelectorAll('[data-net]').forEach(x=>x.hidden=!n)};
+    c.addEventListener('click',e=>{const d=e.target.closest('[data-ntdel]'); if(d){d.closest('.ctNChip').remove();return}
+      if(e.target.closest('[data-ntadd]')){const i=c.querySelector('[data-ntnew]'), v=i.value.trim(); if(!v)return; i.closest('.ctNAdd').insertAdjacentHTML('beforebegin',chip(v)); i.value=''; i.focus()}
+      const dl=e.target.closest('[data-edDel]'); if(dl){const r=ctAll().find(x=>x.id===c.dataset.id); if(r&&ctDelRec(r))return}})};
+  ed.querySelectorAll('.ctEdC').forEach(wire);
+  ed.querySelector('[data-edCancel]').onclick=()=>{ed.remove(); tr.classList.remove('ctEditing2')};
+  ed.querySelector('[data-edAdd]').onclick=()=>{const L2=ed.querySelector('.ctEdL'), n=L2.children.length;
+    L2.insertAdjacentHTML('beforeend',card({id:'',no:b.no,act:b.act,lvl:b.lvl,dom:b.dom,sec:b.sec,st:'done'},n)); wire(L2.lastElementChild)};
+  ed.querySelector('[data-edSave]').onclick=()=>{let a=0,u=0;
+    for(const c of ed.querySelectorAll('.ctEdC')){const q=s=>c.querySelector(`[data-e="${s}"]`), id=c.dataset.id;
+      const r0=id?ctAll().find(x=>x.id===id):null; if(id&&!r0)continue; if(!ctCanEdit(r0||{sec:q('sec').value}))continue;
+      const pi=+q('pi').value, p=PL[pi], act=(p?p.act:q('act').value.trim()); if(!act){toast('اكتب نص الإجراءات أو اختر إجراءً من الخطة',true);q('act').focus();return}
+      const sec=q('sec').value, net=ctSecNorm(sec)===CT_SECS[1];
+      if(!mgr&&myS&&ctSecNorm(sec)!==myS){toast('القسم المختص يجب أن يكون قسمك',true);return}
+      const L=[...c.querySelectorAll('[data-nt]')].map(i=>i.value.trim()).filter(Boolean), nw=c.querySelector('[data-ntnew]').value.trim(); if(nw)L.push(nw);
+      const r=r0||{id:uid('ct'),led:'ct',y:String(b.y),q:+b.q,at:new Date().toISOString()};
+      r.no=p?(p.no||''):q('no').value.trim(); r.act=act; r.lvl=p?(p.lvl||''):q('lvl').value; r.dom=p?(p.dom||r.dom||''):(r.dom||b.dom||''); if(p){r.sched=p.sched||r.sched||''; r.ord=+p.ord||r.ord||pi+1}
+      r.sec=sec; r.st=q('st').value; const cn=q('cnt').value.trim(); if(cn==='')delete r.cnt; else r.cnt=Math.max(0,+cn||0); delete r.srcK; delete r.proc;
+      r.notes=[...new Set(L)].join(' — ');
+      if(net){const pb=q('pub').value, an=q('artNo').value.replace(/\D/g,''), at=q('artT').value.trim(), rd=q('readers').value;
+        if(pb)r.pub=pb; else delete r.pub; if(an)r.artNo=an; else delete r.artNo; if(at)r.artT=at; else delete r.artT; if(rd==='')delete r.readers; else r.readers=Math.max(0,+rd||0);
+        if(r.artNo)delete r.cnt}
+      else{delete r.pub; delete r.artNo}
+      if(!r0){if(!r.st&&!r.notes&&!r.artNo&&!r.cnt)continue; OFF().tasks.push(r); a++} else u++;
+      if(!ctMetaRec(r.y,r.q))OFF().tasks.push({id:`ctq-${r.y}-${r.q}`,led:'ctq',y:String(r.y),q:+r.q,pillar:CT_PILLAR,mission:CT_MISSION,period:'',note:CT_NOTE});
+    }
+    if(!a&&!u){toast('لا تغييرات للحفظ',true);return}
+    sysLog('تعديل بند مكافحة الإرهاب',`${b.y} ر${b.q} ${b.no||''}: ${a} جديد، ${u} تعديل`); save(); ctRender(); toast('حُفظ التعديل')};
+}
 function ctInlineEdit(id){
   const r=ctAll().find(x=>x.id===id); if(!r)return; if(!ctCanEdit(r)){openCt(id);return}
   const tr=document.querySelector(`#ct_content tr[data-ctrow="${CSS.escape(id)}"]`); if(!tr){openCt(id);return}
@@ -3588,7 +3658,7 @@ function ctImportReview(rows,src){
 /* ── أعمدة التقرير (الشاشة والطباعة ووورد وإكسل والنموذج الفارغ) ──
    الإجراء: الحالة فقط (أنجز / تحت التنفيذ …)، وكل نص آخر في الملاحظات.
    الشبكة الإسلامية: تاريخ النشر ورقم المقال ورابط المقال؛ الإرشاد الديني: الربع في «تاريخ النشر». */
-const CT_COLS=[['no','رقم البند',5],['act','الإجراءات',25],['lvl','مستوى المشاركة',7],['sec','القسم المختص',10],['st','الإجراء',8],
+const CT_COLS=[['no','رقم البند',5],['act','الإجراءات',24],['lvl','مستوى المشاركة',8],['sec','القسم المختص',9],['st','حالة التنفيذ',9],
   ['pub','تاريخ النشر',9],['art','رقم المقال',7],['link','رابط المقال',14],['notes','ملاحظات',15]];
 const CT_FILL=new Set(['st','pub','art','link','notes']);   /* ما تعبئه الأقسام في النموذج الفارغ */
 const ctStTxt=r=>r.st?CT_STL[r.st]:'';
@@ -3598,6 +3668,7 @@ const ctCntTot=r=>(+r.cnt||0)+((r.srcK||[]).length);
 const ctCntTxt=r=>{const n=ctCntTot(r); if(!n)return ''; const p=ctPlanN(r.act); return p?`${n} من ${p}`:String(n)};
 const ctStCnt=r=>[ctStTxt(r),ctCntTxt(r)?`(العدد ${ctCntTxt(r)})`:''].filter(Boolean).join(' ');
 function ctNoteTxt(r){
+  if(r&&r.board)return r.notes||'';
   let t=String(r.proc||'').replace(/رقم\s*المقال\s*:?\s*\d+/g,'').replace(/https?:\/\/\S+/g,'')
     .replace(/^\s*(?:أنجز|انجز|أُنجز|تم\s*إنجازه|منشور)\s*(?:[،,:\-–]\s*|$)/,'').replace(/^[\s،,.\-–]+|[\s،,.\-–]+$/g,'');
   if(CT_ST.some(([,l])=>l===t)||/^(?:أنجز|انجز|لم ينجز)$/.test(t))t='';
@@ -3607,19 +3678,54 @@ function ctNoteTxt(r){
   const K=x=>impNorm(x).replace(/[^\p{L}\p{N}]+/gu,''), seen=new Set(), U=[];
   parts.forEach(x=>{const k=K(x); if(!k||seen.has(k))return; seen.add(k); U.push(x)});
   const txt=U.filter((p,i,a)=>!a.some((q,j)=>j!==i&&K(q).length>K(p).length&&K(q).includes(K(p)))).join(' — ');
-  /* العدد في الملاحظات حسب العناوين: المنفذ/المخطط (مثل 2/2) */
-  const n=ctCntTot(r), pl=ctPlanN(r.act), c=n?(pl?`${n}/${pl}`:String(n)):'';
-  return [c?`(${c})`:'',txt].filter(Boolean).join(' ');
+  return txt;
 }
-const ctCell=(r,k)=>({no:r.no||'',act:r.act||'',lvl:r.lvl||'',sec:ctSecNorm(r.sec),st:ctStTxt(r),pub:ctPubTxt(r),art:ctIsNet(r)?ctArtNo(r):'',
+/* وحدة العدد من نص الإجراء: «عدد 2 مقطع دعوي في …» ← «مقطع دعوي» */
+const ctUnit=t=>{const a=String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)), m=a.match(/عدد\s*[(\[]?\s*\d+\s*([^)\]\/:،,]*)/); if(!m)return '';
+  const out=[]; for(const w of m[1].trim().split(/\s+/)){if(!w||/^(في|على|من|عن|بعنوان|خلال|ضمن|لل)$/.test(w))break; out.push(w); if(out.length===2)break} return out.join(' ')};
+/* حالة التنفيذ مع العدد: «أنجز 2/2 مقطع دعوي» */
+const ctStFull=b=>{if(!b.st)return ''; const n=+b.cnt||0, pl=ctPlanN(b.act), u=ctUnit(b.act);
+  return [CT_STL[b.st],n?(pl?`${n}/${pl}`:String(n)):'',n?u:''].filter(Boolean).join(' ')};
+const ctStFullB=b=>ctStFull(b.board?b:{st:b.st,cnt:ctCntTot(b),act:b.act});
+function ctBoard(y,q){
+  const R=ctRows(y,q), PL=ctPlan().L, used=new Set(), rows=[];
+  const mk=(p,recs,pi)=>{const f=recs[0]||p, net=ctIsNet(f), sts=recs.map(r=>r.st||'');
+    const st=sts.includes('done')?'done':sts.includes('alt')?'alt':sts.find(Boolean)||'';
+    const A=[]; recs.filter(r=>ctIsNet(r)&&String(r.artNo||'').trim()).sort((a,b)=>String(a.pub||'').localeCompare(String(b.pub||''))).forEach(r=>{
+      if(!A.some(x=>x.no===String(r.artNo).trim()))A.push({no:String(r.artNo).trim(),pub:r.pub||'',link:ctLink(r.artNo),t:r.artT||'',rd:+r.readers||0})});
+    const cnt=A.length+recs.filter(r=>!(ctIsNet(r)&&r.artNo)).reduce((a,r)=>a+ctCntTot(r),0);
+    const K=x=>impNorm(x).replace(/[^\p{L}\p{N}]+/gu,''), seen=new Set(), N=[];
+    recs.forEach(r=>String(ctNoteTxt(r)||'').split(/\s+[—–]\s+/).forEach(x=>{x=x.trim(); const k=K(x); if(k&&!seen.has(k)){seen.add(k); N.push(x)}}));
+    return {board:1,y:String(y),q:+q,pi,recs,ids:recs.map(r=>r.id),no:(recs[0]&&recs[0].no)||p.no||'',act:(recs[0]&&recs[0].act)||p.act||'',lvl:(recs[0]&&recs[0].lvl)||p.lvl||'',
+      dom:(recs[0]&&recs[0].dom)||p.dom||'',sched:p.sched||'',sec:ctSecNorm(f.sec),st,cnt,A,notes:N.join(' — '),artNo:A.length?A[0].no:'',readers:A.reduce((a,x)=>a+x.rd,0)}};
+  const hit=R.some(r=>PL.some(p=>ctActKey(p.act)===ctActKey(r.act)));
+  const withPlan=hit||(!R.length&&+y>=2026);
+  if(withPlan)PL.forEach((p,pi)=>{const recs=R.filter(r=>!used.has(r.id)&&ctActKey(r.act)===ctActKey(p.act)); recs.forEach(r=>used.add(r.id)); rows.push(mk(p,recs,pi))});
+  const ex={}, order=[]; R.filter(r=>!used.has(r.id)).forEach(r=>{const k=(ctActKey(r.act)||r.id)+'|'+(r.no||''); if(!ex[k]){ex[k]=[];order.push(k)} ex[k].push(r)});
+  order.forEach(k=>rows.push(mk(ex[k][0],ex[k],-1)));
+  return rows.map((b,i)=>({...b,k:`${y}|${q}|${i}`})).sort((a,b)=>ctNoCmp(a.no,b.no)||(a.pi<0)-(b.pi<0)||a.pi-b.pi);
+}
+function ctViewB(){
+  const sec=state.ctsec||'', st=state.ctst??'*', qs=state.ctq?[+state.ctq]:[1,2,3,4];
+  return qs.flatMap(q=>ctBoard(state.cty,q)).filter(b=>(!sec||b.sec===sec)&&(st==='*'||(b.st||'')===st));
+}
+const ctCell=(r,k)=>r.board?({no:r.no,act:r.act,lvl:r.lvl,sec:r.sec,st:ctStFull(r),
+  pub:ctIsNet(r)?r.A.map(a=>dmy(a.pub)||'—').join('\n'):(r.recs.length?`الربع ${QN[r.q]||''}`:''),art:ctIsNet(r)?r.A.map(a=>a.no).join('\n'):'',
+  link:ctIsNet(r)?r.A.map(a=>a.link).join('\n'):'',notes:r.notes})[k]??'':({no:r.no||'',act:r.act||'',lvl:r.lvl||'',sec:ctSecNorm(r.sec),st:ctStTxt(r),pub:ctPubTxt(r),art:ctIsNet(r)?ctArtNo(r):'',
   link:ctIsNet(r)?ctLink(r.artNo):'',notes:ctNoteTxt(r)})[k]??'';
 /* مجموعات التقرير: لكل ربع ترويسته وصفوفه (مع صفوف «مجالات المكافحة» فاصلة) */
-function ctGroups(L){
-  const qs=state.ctq?[+state.ctq]:[1,2,3,4];
-  return qs.map(q=>{const R=L.filter(r=>+r.q===q); if(!R.length)return null; const M=ctMeta(state.cty,q), out=[]; let dom=null, no=null;
-    R.forEach(r=>{if((r.dom||'')!==dom){dom=r.dom||''; no=null; if(dom)out.push({dom})}
-      out.push({r,first:r.no!==no}); no=r.no});
-    return {q,M,rows:out,S:ctStats(R).T}}).filter(Boolean);
+function ctGroups(L,bySec){
+  const qs=state.ctq?[+state.ctq]:[1,2,3,4], G=[];
+  qs.forEach(q=>{const RQ=L.filter(r=>+r.q===q); if(!RQ.length)return; const M=ctMeta(state.cty,q);
+    const parts=bySec?CT_SECS.map(sc=>[sc,RQ.filter(r=>r.sec===sc)]).concat([['',RQ.filter(r=>!CT_SECS.includes(r.sec))]]).filter(x=>x[1].length):[['',RQ]];
+    parts.forEach(([sec,R],pi)=>{
+      const K=x=>impNorm(x).replace(/\s+/g,' ').trim(), doms=[]; R.forEach(r=>{const d=String(r.dom||'').trim(); if(d&&!doms.some(x=>K(x)===K(d)))doms.push(d)});
+      /* دمج رقم البند (والمستوى داخله) للصفوف المتتالية */
+      const out=R.map(r=>({r,noSpan:0,lvlSpan:0}));
+      for(let i=0;i<out.length;){let j=i; while(j+1<out.length&&out[j+1].r.no===out[i].r.no&&out[i].r.no)j++; out[i].noSpan=j-i+1;
+        for(let a=i;a<=j;){let b=a; while(b+1<=j&&out[b+1].r.lvl===out[a].r.lvl)b++; out[a].lvlSpan=b-a+1; a=b+1} i=j+1}
+      G.push({q,M,sec,secNo:bySec?pi:-1,doms,rows:out,S:ctStats(R).T})})});
+  return G;
 }
 const ctFileBase=()=>`${CT_TITLE} - ${ctPer()}${state.ctsec?' - '+state.ctsec:''}`.replace(/[\\/:*?"<>|]/g,'-');
 /* ── لون البند الذي «لم ينجز»: أخضر واضح حتى يُكتب سبب عدم الإنجاز في الملاحظات، ثم أخضر خفيف ── */
@@ -3642,10 +3748,10 @@ function ctVisStats(L){
     <div class="cvLeg"><span><i class="g"></i>منجز</span><span><i class="a"></i>تحت التنفيذ / مؤجل</span><span><i class="r"></i>لم ينجز</span><span><i class="n"></i>لم يُحدَّد</span></div></div>`;
   const D=CT_SECS.map(sec=>{const R=L.filter(r=>ctSecNorm(r.sec)===sec); return R.length?{sec,S:ctStats(R).T}:null}).filter(Boolean);
   const byDept=`<div class="cvBox"><h4>الإنجاز حسب القسم</h4><div class="cvDepts">${D.map(d=>`<div class="cvDept">${ring(d.S.pct)}<div><b>${esc(d.sec)}</b><small>${d.S.ok} منجز من ${d.S.n-d.S.none}${d.S.not?` · ${d.S.not} لم ينجز`:''}${d.S.nArt?` · ${d.S.nArt} مقال`:''}</small></div></div>`).join('')}</div></div>`;
-  const Q=[1,2,3,4].map(q=>{const R=ctRows(state.cty,q).filter(r=>!state.ctsec||ctSecNorm(r.sec)===state.ctsec); return {q,p:R.length?ctStats(R).T.pct:null,has:R.length>0}});
-  const byQ=`<div class="cvBox"><h4>تطور الإنجاز عبر أرباع ${esc(state.cty)}</h4><div class="cvCols">${Q.map(x=>`<div class="cvCol${+state.ctq===x.q?' on':''}"><div class="cvColB"><i style="height:${x.p||0}%"></i></div><b>${x.has&&x.p!==null?x.p+'%':'—'}</b><small>الربع ${QN[x.q]}</small></div>`).join('')}</div></div>`;
+  const Q=[1,2,3,4].map(q=>{const has=ctRows(state.cty,q).length>0, R=has?ctBoard(state.cty,q).filter(r=>!state.ctsec||r.sec===state.ctsec):[]; return {q,p:R.length?ctStats(R).T.pct:null,has:R.length>0}});
+  const byQ=`<div class="cvBox"><h4>تطور الإنجاز عبر أرباع ${esc(state.cty)}</h4><div class="cvCols">${Q.map(x=>`<div class="cvCol${+state.ctq===x.q?' on':''}"><div class="cvColB"><i style="height:${x.p||0}%"></i></div><b>${x.has&&x.p!==null?x.p+'%':'—'}</b>${x.has&&x.p===100?'<em class="cvDoneT">مكتمل</em>':''}<small>الربع ${QN[x.q]}</small></div>`).join('')}</div></div>`;
   const TT={}; ctAll().forEach(r=>{if(r.artNo&&r.artT)TT[r.artNo]=r.artT});
-  const A=new Map(); L.forEach(r=>{if(r.artNo&&ctIsNet(r)){const o=A.get(r.artNo)||{n:r.artNo,t:'',rd:0}; o.t=o.t||r.artT||TT[r.artNo]||''; o.rd=Math.max(o.rd,+r.readers||0); A.set(r.artNo,o)}});
+  const A=new Map(); L.forEach(r=>{if(r.board)return; if(r.artNo&&ctIsNet(r)){const o=A.get(r.artNo)||{n:r.artNo,t:'',rd:0}; o.t=o.t||r.artT||TT[r.artNo]||''; o.rd=Math.max(o.rd,+r.readers||0); A.set(r.artNo,o)}});
   const AL=[...A.values()].sort((a,b)=>b.rd-a.rd).slice(0,8), mx=Math.max(1,...AL.map(a=>a.rd));
   const arts=AL.length?`<div class="cvBox"><h4>قراءات مقالات الشبكة الإسلامية</h4>${AL.map(a=>`<div class="cvRow"><span class="cvArt" title="${esc(a.t)}">${esc(a.t||('مقال '+a.n))}</span><div class="cvBar"><i class="b" style="width:${(a.rd/mx*100).toFixed(1)}%"></i></div><span class="cvP">${a.rd.toLocaleString('en')}</span></div>`).join('')}</div>`:'';
   const F=L.filter(r=>r.st==='not'||r.st==='prog'||r.st==='later');
@@ -3653,27 +3759,31 @@ function ctVisStats(L){
   return `<div class="cvWrap">${cards}${byItem}<div class="cvGrid">${byDept}${byQ}${fol}</div></div>`;
 }
 /* ── PDF: نفس تصميم تقرير المؤسسات العقابية — صندوق بحواف ناعمة وظل خفيف لكل ربع ── */
+const CT_HEAD_HTML=c=>c[0]==='lvl'?'مستوى المشاركة<small>أساسية / ثانوية</small>':esc(c[1]);
+const CT_SEC_ORD=['أولاً','ثانياً','ثالثاً'];
 function ctPrintHtml(L,blank){
-  const G=ctGroups(L); if(!G.length)return '';
+  const G=ctGroups(L,!!state.ctbysec); if(!G.length)return '';
   const cg=`<colgroup>${CT_COLS.map(c=>`<col style="width:${c[2]}%">`).join('')}</colgroup>`;
-  const th=`<thead><tr>${CT_COLS.map(c=>`<th>${esc(c[1])}</th>`).join('')}</tr></thead>`;
+  const th=`<thead><tr>${CT_COLS.map(c=>`<th>${CT_HEAD_HTML(c)}</th>`).join('')}</tr></thead>`;
+  const lines=(v,k)=>String(v).split('\n').map(x=>k==='link'&&x?`<div><a href="${esc(x)}" target="_blank" rel="noopener">${esc(x)}</a></div>`:`<div>${esc(x)}</div>`).join('');
   let out='';
   G.forEach(g=>{
-    const body=g.rows.map(x=>x.dom!==undefined?`<tr class="ctG"><td colspan="${CT_COLS.length}">مجالات المكافحة (الهدف الفرعي): ${esc(x.dom)}</td></tr>`
-      :`<tr class="${blank?'':ctNotCls(x.r)}">${CT_COLS.map(([k])=>{const v=blank&&CT_FILL.has(k)?'':ctCell(x.r,k), sp=!ctIsNet(x.r);
+    const body=g.rows.map(x=>`<tr class="${blank?'':ctNotCls(x.r)}">${CT_COLS.map(([k])=>{const v=blank&&CT_FILL.has(k)?'':ctCell(x.r,k), sp=!ctIsNet(x.r);
+        if(k==='no'){if(!x.noSpan)return ''; return `<td class="c-no" rowspan="${x.noSpan}">${v?`<span class="rn">${esc(v)}</span>`:''}</td>`}
+        if(k==='lvl'){if(!x.lvlSpan)return ''; return `<td class="c-lvl" rowspan="${x.lvlSpan}">${esc(v)}</td>`}
         /* الإرشاد الديني: لا رقم مقال ولا رابط، فتمتد الملاحظات على العمودين */
         if(sp&&(k==='art'||k==='link'))return ''; if(sp&&k==='notes')return `<td class="c-notes" colspan="3">${esc(v)}</td>`;
-        return `<td class="c-${k}">${k==='link'&&v?`<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>`:k==='no'&&v?`<span class="rn">${esc(v)}</span>`:k==='st'&&v?`<span class="kch">${esc(v)}</span>`:esc(v)}</td>`}).join('')}</tr>`).join('');
-    out+=`<div class="pblk ctBox"><h3 class="ptbl">${esc(g.M.pillar||`الربع ${QN[g.q]} ${state.cty}`)}<span class="ctPerS">${esc(g.M.period)}</span></h3>
+        return `<td class="c-${k}">${(k==='pub'||k==='art'||k==='link')&&String(v).includes('\n')?lines(v,k):k==='link'&&v?`<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>`:k==='st'&&v?`<span class="kch${x.r.st==='done'?' kDone':''}">${esc(v)}</span>`:esc(v)}</td>`}).join('')}</tr>`).join('');
+    out+=`<div class="pblk ctBox">${g.secNo>=0?`<h2 class="psec ctSecH">${CT_SEC_ORD[g.secNo]||''}: ${esc(g.sec||'أقسام أخرى')}</h2>`:''}<h3 class="ptbl">${esc(g.M.pillar||`الربع ${QN[g.q]} ${state.cty}`)}<span class="ctPerS">${esc(g.M.period)}</span></h3>
       ${g.M.mission?`<div class="ctMisB">${esc(g.M.mission)}</div>`:''}
+      ${g.doms.length?`<div class="ctDomB">مجالات المكافحة (الهدف الفرعي): <b>${g.doms.map(esc).join(' · ')}</b></div>`:''}
       <table class="ctPT">${cg}${th}<tbody>${body}${blank?'':`<tr class="ptot"><td colspan="${CT_COLS.length}" class="tl">إجمالي الإجراءات<span class="tpl">${g.S.n}</span><span class="ctTotI">المنجز: <b>${g.S.ok}</b>${g.S.pct!==null?` · نسبة الإنجاز: <b>${g.S.pct}%</b>`:''}</span></td></tr>`}</tbody></table></div>
       ${g.M.note?`<p class="ctNoteP">ملحوظة: ${esc(g.M.note)}</p>`:''}`});
-  if(!blank){const S=ctStats(L), pct=v=>v===null?'—':v+'%';
-    out+=`<div class="pblk ctBox ctStatBox"><h3 class="ptbl">إحصائية الإنجاز — ${esc(ctPer())}</h3><div class="ctVisP">${ctVisStats(L)}</div></div>`}
+  if(!blank){out+=`<div class="pblk ctBox ctStatBox"><h3 class="ptbl">إحصائية الإنجاز — ${esc(ctPer())}</h3><div class="ctVisP">${ctVisStats(L)}</div></div>`}
   return out;
 }
 function ctPdf(blank){
-  const L=ctView(); const body=ctPrintHtml(L,blank); if(!body){toast('لا توجد بنود لطباعتها',true);return}
+  const L=ctViewB(); const body=ctPrintHtml(L,blank); if(!body){toast('لا توجد بنود لطباعتها',true);return}
   $('#printArea').innerHTML=`<div class="pz pzX ctRep">
     <div class="pzHead ctHead"><img class="wmark wimg" src="${WZ_LOGO}" alt="وزارة الأوقاف والشؤون الإسلامية">
       <div class="pt"><h1>${esc(CT_TITLE)}</h1><h2>إدارة الدعوة والإرشاد الديني</h2><div class="per">${esc((blank?'نموذج تعبئة — ':'')+ctPer())}${state.ctsec?' · '+esc(state.ctsec):''}</div></div><div class="wsp"></div></div>
@@ -3682,7 +3792,7 @@ function ctPdf(blank){
 }
 /* ── وورد: تصميم تقرير المؤسسات (إطار عنابي، عنوان الجدول بخلفية وردية، صفوف متناوبة، خطوط داخلية رفيعة جداً) ── */
 async function ctDocx(blank){
-  const L=ctView(), G=ctGroups(L); if(!G.length){toast('لا توجد بنود للتصدير',true);return}
+  const L=ctViewB(), G=ctGroups(L,!!state.ctbysec); if(!G.length){toast('لا توجد بنود للتصدير',true);return}
   const logo=await logoPng(792,336).catch(()=>null);
   const F='Sakkal Majalla', W=16838-2*454, links=[], WINE='8A1538';
   const rp=(o={})=>`<w:rPr><w:rFonts w:ascii="${F}" w:hAnsi="${F}" w:cs="${F}"/>${o.b?'<w:b/><w:bCs/>':''}${o.color?`<w:color w:val="${o.color}"/>`:''}${o.u?'<w:u w:val="single"/>':''}<w:sz w:val="${o.sz||21}"/><w:szCs w:val="${o.sz||21}"/>${o.ltr?'':'<w:rtl/>'}</w:rPr>`;
@@ -3694,10 +3804,10 @@ async function ctDocx(blank){
     <w:tblBorders><w:top ${out_}/><w:left ${out_}/><w:bottom ${out_}/><w:right ${out_}/><w:insideH ${thin}/><w:insideV ${thin}/></w:tblBorders>
     <w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr>
     <w:tblGrid>${cols.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rowsXml}</w:tbl>`+P('',{af:80,bf:0});
-  const tc=(w,inner,o={})=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.span>1?`<w:gridSpan w:val="${o.span}"/>`:''}${o.fill?`<w:shd w:val="clear" w:color="auto" w:fill="${o.fill}"/>`:''}<w:vAlign w:val="center"/></w:tcPr>${inner}</w:tc>`;
+  const tc=(w,inner,o={})=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.span>1?`<w:gridSpan w:val="${o.span}"/>`:''}${o.vm==='r'?'<w:vMerge w:val="restart"/>':o.vm==='c'?'<w:vMerge/>':''}${o.fill?`<w:shd w:val="clear" w:color="auto" w:fill="${o.fill}"/>`:''}<w:vAlign w:val="center"/></w:tcPr>${inner}</w:tc>`;
   const fullRow=(txt,o)=>`<w:tr><w:trPr>${o.head?'<w:tblHeader/>':''}<w:cantSplit/></w:trPr>${tc(W,P(run(txt,{b:o.b!==false,color:o.color||WINE,sz:o.sz||24}),{jc:'right'}),{span:o.span,fill:o.fill})}</w:tr>`;
   const gw=CT_COLS.map(c=>Math.round(W*c[2]/100));
-  const head=`<w:tr><w:trPr><w:tblHeader/><w:cantSplit/><w:trHeight w:val="400"/></w:trPr>${CT_COLS.map((c,i)=>tc(gw[i],P(run(c[1],{b:true,color:WINE,sz:20}),{jc:'center'}),{fill:'F4E4E9'})).join('')}</w:tr>`;
+  const head=`<w:tr><w:trPr><w:tblHeader/><w:cantSplit/><w:trHeight w:val="400"/></w:trPr>${CT_COLS.map((c,i)=>tc(gw[i],P(run(c[1],{b:true,color:WINE,sz:20}),{jc:'center'})+(c[0]==='lvl'?P(run('أساسية / ثانوية',{color:WINE,sz:16}),{jc:'center',bf:0,af:0}):''),{fill:'F4E4E9'})).join('')}</w:tr>`;
   let body='';
   const pic=logo?`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="1512000" cy="641455"/><wp:docPr id="1" name="logo"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="1" name="logo.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdLogo"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1512000" cy="641455"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`:'';
   const c1=Math.round(W*.2), c2=W-2*c1, nb='<w:tcBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/></w:tcBorders>';
@@ -3710,21 +3820,26 @@ async function ctDocx(blank){
   G.forEach((g,gi)=>{
     if(gi)body+=`<w:p><w:r><w:br w:type="page"/></w:r></w:p>`;
     let bi=0;
+    if(g.secNo>=0)body+=P(run(`${CT_SEC_ORD[g.secNo]||''}: ${g.sec||'أقسام أخرى'}`,{b:true,color:WINE,sz:28}),{jc:'right',af:60});
     const rows=fullRow([g.M.pillar||`الربع ${QN[g.q]} ${state.cty}`,g.M.period].filter(Boolean).join('   —   '),{span:CT_COLS.length,fill:'F8EEF1',head:true})
-      +(g.M.mission?fullRow(g.M.mission,{span:CT_COLS.length,fill:'FFFFFF',b:false,color:'3B2A2E',sz:21,head:true}):'')+head
-      +g.rows.map(x=>{if(x.dom!==undefined)return fullRow('مجالات المكافحة (الهدف الفرعي): '+x.dom,{span:CT_COLS.length,fill:'FBF6EC',color:'5A1520',sz:21});
+      +(g.M.mission?`<w:tr><w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>${tc(W,P(run(g.M.mission,{color:'3B2A2E',sz:21}),{jc:'center'}),{span:CT_COLS.length,fill:'FFFFFF'})}</w:tr>`:'')
+      +(g.doms.length?fullRow('مجالات المكافحة (الهدف الفرعي): '+g.doms.join(' · '),{span:CT_COLS.length,fill:'FBF6EC',color:'5A1520',sz:21,head:true}):'')+head
+      +g.rows.map(x=>{
         const nc=blank?'':ctNotCls(x.r), fill=nc?CT_NOT_FILL[nc]:(bi++%2?'FAFAFA':'');
         const sp=!ctIsNet(x.r), iA=CT_COLS.findIndex(c=>c[0]==='art');
         return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${CT_COLS.map(([k],i)=>{const v=blank&&CT_FILL.has(k)?'':ctCell(x.r,k);
+          if(k==='no'||k==='lvl'){const sp2=k==='no'?x.noSpan:x.lvlSpan; if(!sp2)return tc(gw[i],P(''),{vm:'c'});
+            return tc(gw[i],P(v?run(v,{sz:20,b:k==='no',color:k==='no'?WINE:''}):'',{jc:'center'}),{vm:sp2>1?'r':''})}
           if(sp&&(k==='art'||k==='link'))return '';
           if(sp&&k==='notes')return tc(gw[iA]+gw[iA+1]+gw[i],P(v?run(v,{sz:19}):'',{jc:'right'}),{fill,span:3});
-          const inner=k==='link'&&v?P(link(v),{jc:'left',ltr:true}):P(v?run(v,{sz:k==='notes'?19:20,b:k==='no'||k==='st',color:k==='no'||k==='st'?WINE:''}):'',{jc:k==='act'||k==='notes'?'right':'center'});
+          const L2=String(v).split('\n').filter((z,zi,a)=>z||a.length===1);
+          const inner=k==='link'&&v?L2.map(u=>P(link(u),{jc:'left',ltr:true})).join(''):L2.map(z=>P(z?run(z,{sz:k==='notes'?19:20,b:k==='st',color:k==='st'?(x.r.st==='done'?'0B6B47':WINE):''}):'',{jc:k==='act'||k==='notes'?'right':'center'})).join('');
           return tc(gw[i],inner,{fill})}).join('')}</w:tr>`}).join('')
       +(blank?'':fullRow(`إجمالي الإجراءات: ${g.S.n}   ·   المنجز: ${g.S.ok}${g.S.pct!==null?`   ·   نسبة الإنجاز: ${g.S.pct}%`:''}`,{span:CT_COLS.length,fill:'F8EEF1'}));
     body+=tbl(gw,rows);
     if(g.M.note)body+=P(run('ملحوظة: '+g.M.note,{sz:20,color:'4A3B3F'}),{bf:0,af:60});
   });
-  if(!blank){const S=ctStats(L), pct=v=>v===null?'—':v+'%', C=ctStatCols(S), H=C.map(c=>c[0]);
+  if(!blank){const S=ctStats(L), pct=v=>v===null?'—':v+'%', C=ctStatCols(S).concat([['بنود تحتاج متابعة',o=>o.not+o.prog+o.later||'']]).filter(c=>c[0]!=='بنود تحتاج متابعة'), H=C.map(c=>c[0]);
     const sw=H.map(()=>Math.round(W/H.length));
     body+=`<w:p><w:r><w:br w:type="page"/></w:r></w:p>`;
     body+=tbl(sw,fullRow('إحصائية الإنجاز — '+ctPer(),{span:H.length,fill:'F8EEF1',head:true})+`<w:tr><w:trPr><w:tblHeader/></w:trPr>${H.map((h,i)=>tc(sw[i],P(run(h,{b:true,color:WINE,sz:20}),{jc:'center'}),{fill:'F4E4E9'})).join('')}</w:tr>`+
@@ -3796,6 +3911,7 @@ function ctXlsxBook(sheets){
     const rowsXml=s.rows.map((r,ri)=>{const R=ri+1;
       if(r.merge){merges.push(`A${R}:${col(nC-1)}${R}`); const m=r.merge; r=[m,...Array(nC-1).fill({v:'',s:m.s,f:m.f})]; r.h=r.h||s.rows[ri].h}
       if(Array.isArray(r)&&r.mg)r.mg.forEach(([a,b])=>merges.push(`${col(a)}${R}:${col(b)}${R}`));
+      if(ri===0&&s.vm)s.vm.forEach(([c,a,b])=>merges.push(`${col(c)}${a}:${col(c)}${b}`));
       let lines=1;
       const cells=r.map((c,ci)=>{if(c==null)return ''; const ref=col(ci)+R, st=sid(c);
         if(c.link)links.push([ref,c.link]);
@@ -3819,24 +3935,29 @@ ${links.length?`<hyperlinks>${links.map(([ref],i)=>`<hyperlink ref="${ref}" r:id
   return files;
 }
 function ctXlsx(blank){
-  const L=ctView(), G=ctGroups(L); if(!G.length){toast('لا توجد بنود للتصدير',true);return}
+  const L=ctViewB(), G=ctGroups(L,!!state.ctbysec); if(!G.length){toast('لا توجد بنود للتصدير',true);return}
   const W=[9,52,12,18,14,14,12,34,40], sheets=[];
   G.forEach(g=>{
     const rows=[{merge:{v:CT_TITLE,s:'title'},h:30},{merge:{v:'إدارة الدعوة والإرشاد الديني',s:'sub'},h:22},{merge:{v:(blank?'نموذج تعبئة — ':'')+`الربع ${QN[g.q]} ${state.cty}`+(state.ctsec?' · '+state.ctsec:''),s:'sub'}},[null],
+      ...(g.secNo>=0?[{merge:{v:`${CT_SEC_ORD[g.secNo]||''}: ${g.sec||'أقسام أخرى'}`,s:'box'},h:26}]:[]),
       {merge:{v:[g.M.pillar||`الربع ${QN[g.q]} ${state.cty}`,g.M.period].filter(Boolean).join('   —   '),s:'box'},h:26},...(g.M.mission?[{merge:{v:g.M.mission,s:'mis'},h:22}]:[]),
-      CT_COLS.map(c=>({v:c[1],s:'head'}))];
+      ...(g.doms.length?[{merge:{v:'مجالات المكافحة (الهدف الفرعي): '+g.doms.join(' · '),s:'dom'},h:22}]:[]),
+      CT_COLS.map(c=>({v:c[0]==='lvl'?'مستوى المشاركة\nأساسية / ثانوية':c[1],s:'head'}))];
     const freeze=rows.length, first=rows.length+1; let bi=0;
-    g.rows.forEach(x=>{if(x.dom!==undefined){rows.push({merge:{v:'مجالات المكافحة (الهدف الفرعي): '+x.dom,s:'dom'},h:22}); return}
+    const vm=[], iNo=CT_COLS.findIndex(c=>c[0]==='no'), iLv=CT_COLS.findIndex(c=>c[0]==='lvl');
+    g.rows.forEach(x=>{const R0=rows.length+1;
+      if(x.noSpan>1)vm.push([iNo,R0,R0+x.noSpan-1]); if(x.lvlSpan>1)vm.push([iLv,R0,R0+x.lvlSpan-1]);
       const nc=blank?'':ctNotCls(x.r), f=nc==='ctNot'?'g':nc==='ctNotR'?'l':(bi++%2?'a':'');
       const sp=!ctIsNet(x.r), iA=CT_COLS.findIndex(c=>c[0]==='art'), iN=CT_COLS.findIndex(c=>c[0]==='notes');
       const row=CT_COLS.map(([k])=>{let v=blank&&CT_FILL.has(k)?'':ctCell(x.r,k);
         if(sp&&k==='art')v=blank?'':ctCell(x.r,'notes'); if(sp&&(k==='link'||k==='notes'))return {v:'',s:'body',f};
-        return k==='link'&&v?{v,s:'link',link:v,f}:{v,s:k==='act'||k==='notes'||(sp&&k==='art')?'body':k==='no'?'no':k==='st'?'stv':'ctr',f}});
+        if((k==='no'&&!x.noSpan)||(k==='lvl'&&!x.lvlSpan))v='';
+        return k==='link'&&v?{v,s:'link',link:String(v).split('\n')[0],f}:{v,s:k==='act'||k==='notes'||(sp&&k==='art')?'body':k==='no'?'no':k==='st'?'stv':'ctr',f}});
       if(sp)row.mg=[[iA,iN]]; rows.push(row)});
     const last=rows.length;
     rows.push(blank?{merge:{v:'',s:'tot'},h:8}:{merge:{v:`إجمالي الإجراءات: ${g.S.n}   ·   المنجز: ${g.S.ok}${g.S.pct!==null?`   ·   نسبة الإنجاز: ${g.S.pct}%`:''}`,s:'tot'},h:24});
     if(g.M.note){rows.push([null]); rows.push({merge:{v:'ملحوظة: '+g.M.note,s:'mis'}})}
-    sheets.push({name:`الربع ${QN[g.q]} ${state.cty}`,rows,w:W,freeze,dv:blank?{ref:`E${first}:E${last}`,list:CT_ST.filter(x=>x[0]).map(x=>x[1])}:null});
+    sheets.push({name:`الربع ${QN[g.q]} ${state.cty}${g.secNo>=0?' - '+String(g.sec||'أخرى').replace(/^قسم\s*/,'').slice(0,14):''}`.slice(0,31),rows,w:W,freeze,vm,dv:blank?{ref:`E${first}:E${last}`,list:CT_ST.filter(x=>x[0]).map(x=>x[1])}:null});
   });
   if(!blank){const S=ctStats(L), pct=v=>v===null?'—':v+'%';
     const rows=[{merge:{v:CT_TITLE,s:'title'},h:30},{merge:{v:'إدارة الدعوة والإرشاد الديني',s:'sub'}},[null],{merge:{v:'إحصائية الإنجاز — '+ctPer(),s:'box'},h:26},
@@ -3955,10 +4076,11 @@ function ctMenu(btn,items){
 }
 document.addEventListener('change',e=>{const t=e.target; if(!t.closest||!t.closest('#vCt'))return;
   if(t.id==='ct_y'){state.cty=t.value; if(state.ctq&&!ctRows(t.value,state.ctq).length){const q=[4,3,2,1].find(q=>ctRows(t.value,q).length); state.ctq=q?String(q):state.ctq}}
-  else if(t.id==='ct_q')state.ctq=t.value; else if(t.id==='ct_sec')state.ctsec=t.value; else if(t.id==='ct_st')state.ctst=t.value; else return;
+  else if(t.id==='ct_q')state.ctq=t.value; else if(t.id==='ct_sec')state.ctsec=t.value; else if(t.id==='ct_st')state.ctst=t.value; else if(t.id==='ct_bysec')state.ctbysec=t.value; else return;
   ctRender(); paintHead(); $('#hSub').textContent=subTitle()});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#vCt button'); if(!b||b.closest('.ctMenuL'))return;
   const ed=b.dataset.ctedit; if(ed){ctInlineEdit(ed);return}
+  const be=b.dataset.ctbed; if(be){ctRowEdit(be);return}
   const cd=b.dataset.ctdel; if(cd){const r=ctAll().find(x=>x.id===cd); if(r)ctDelRec(r); return}
   if(b.id==='ct_out'){ctMenu(b,[['print','طباعة / PDF',()=>ctPdf()],['dl','تنزيل وورد',()=>ctDocx()],['dl','تنزيل إكسل',()=>ctXlsx()]]);return}
   if(b.id==='ct_tpl'){if(!ctView().length){toast('اختر ربعاً فيه بنود — النموذج يُبنى من بنوده',true);return}
